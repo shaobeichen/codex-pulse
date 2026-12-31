@@ -29,7 +29,11 @@ struct Fingerprint {
         return value
     }
     func score(_ samples: [String]) throws -> String? {
-        guard samples.count == 3, let js = JSContext(),
+        guard samples.count == 3 else { throw ProbeError.invalid }
+        return try analyze(samples).candidate
+    }
+    func analyze(_ samples: [String]) throws -> (candidate: String?, ranking: [Match]) {
+        guard (1...3).contains(samples.count), let js = JSContext(),
               let bank = try? String(contentsOf: resources.appendingPathComponent("unified_bank.json"), encoding: .utf8),
               let src = try? String(contentsOf: resources.appendingPathComponent("fingerprint-core.mjs"), encoding: .utf8)
         else { throw ProbeError.bank }
@@ -44,9 +48,16 @@ struct Fingerprint {
         js.setObject(bank, forKeyedSubscript: "bankText" as NSString)
         js.setObject(samples, forKeyedSubscript: "samples" as NSString)
         let value = js.evaluateScript("analyzeGlobalOutputs(samples.map(text => ({text})), JSON.parse(bankText))")
-        guard js.exception == nil, let result = value, result.forProperty("used_outputs")?.toInt32() == 3,
+        guard js.exception == nil, let result = value, result.forProperty("used_outputs")?.toInt32() == Int32(samples.count),
               let candidate = result.forProperty("accepted_model") else { throw ProbeError.bank }
-        return candidate.isString ? candidate.toString() : nil
+        guard let rows = result.forProperty("results")?.toArray() as? [Object] else { throw ProbeError.bank }
+        let ranking = rows.prefix(3).compactMap { row -> Match? in
+            guard let name = row["model"] as? String,
+                  let weight = row["in_library_probability"] as? Double, (0...1).contains(weight) else { return nil }
+            return Match(model:name, in_library_probability:weight)
+        }
+        guard !ranking.isEmpty else { throw ProbeError.bank }
+        return (candidate.isString ? candidate.toString() : nil, ranking)
     }
 }
 

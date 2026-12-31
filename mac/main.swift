@@ -8,6 +8,7 @@ let args = CommandLine.arguments
 if args.contains("--status") {
     let current = Monitor(root: sessions).poll()
     let assessment = Assessment(current, records: RecentTests.load())
+    print("composer:", AXIsProcessTrusted() ? "accessibility enabled" : "clipboard fallback")
     print(assessment.title, assessment.reason, current.model, current.effort, current.execution,
           "completed=\(current.completed.count)", "alerts=\(current.completed.filter { $0.alerts }.count)",
           "load=\(current.loadPercent ?? -1)%")

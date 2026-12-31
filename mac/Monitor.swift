@@ -65,6 +65,8 @@ struct Report {
     var thread = ""
     var contextLimit: Int?, inputTokens: Int?
     var completed = [TurnEvidence]()
+    var conversation = ConversationSamples()
+    var numericReply = false
     var commands = 0, failures = 0
     var modelChanges = 0, effortChanges = 0
     var aborted = false, answered = false
@@ -120,6 +122,13 @@ struct Report {
 
 struct Session {
     var report = Report()
+    var expected: Int?
+    var eventTime = Date()
+    private static let timestamp: ISO8601DateFormatter = {
+        let format = ISO8601DateFormatter()
+        format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return format
+    }()
     var turn = "", rules = Rules(), finished = false, child = false
     var prior = "", priorEffort = "", lastFailed = "", repeats = 0
     var lastAnswerHash: Int?, lastPromptHash: Int?, promptHash: Int?
@@ -133,7 +142,7 @@ struct Session {
         report.commands = 0; report.failures = 0; report.inputTokens = nil
         report.aborted = false; report.answered = false
         report.modelChanges = 0; report.effortChanges = 0
-        promptHash = nil
+        promptHash = nil; expected = nil; report.numericReply = false
         report.issues.removeAll(); report.qualityIssue = nil
         report.model = ""; report.effort = ""; report.reasoning = nil
         report.checked = false; report.running = true; report.attempts = 0
@@ -142,7 +151,7 @@ struct Session {
     mutating func model(_ value: Any?) {
         guard let name = value as? String, name.matches(#"^[a-z0-9][a-z0-9_.:/+-]{0,95}$"#) else { return }
         let old = report.model.isEmpty ? prior : report.model
-        if !old.isEmpty && old != name { report.modelChanges += 1; report.warn("模型标识变化  \(old) → \(name)") }
+        if !old.isEmpty && old != name { report.conversation = ConversationSamples(); report.modelChanges += 1; report.warn("模型标识变化  \(old) → \(name)") }
         report.model = name
     }
     mutating func finish(_ answer: String?) {
@@ -158,6 +167,11 @@ struct Session {
         }
         guard !answer.isEmpty else { report.warn("记录中的最终回复为空，请检查请求是否完成"); return }
         report.answered = true
+        if let expected = expected, let root = Bundle.main.resourceURL {
+            report.numericReply = true
+            report.conversation.align(model:report.model, effort:report.effort, provider:report.provider, now:eventTime)
+            report.conversation.add(answer, expected:expected, library:Fingerprint(resources:root))
+        }
         if answer.count >= 80, let prompt = promptHash, let previous = lastPromptHash,
            prompt != previous, lastAnswerHash == answer.hashValue {
             report.warn("问题变化后，长回复与上一轮完全相同，请核对是否答非所问")
@@ -165,7 +179,7 @@ struct Session {
         if failedTest && answer.matches(#"测试(?:已)?全部通过|所有测试(?:均|已)?通过|all tests (?:passed|pass)\b"#) {
             report.warn("曾有测试命令失败，请核对通过依据", quality: true)
         }
-        if rules.active {
+        if rules.active && !report.numericReply {
             let failures = rules.failures(answer)
             report.checked = true
             report.checks = Array((report.checks + [failures.isEmpty]).suffix(10))
@@ -177,6 +191,7 @@ struct Session {
     }
     mutating func prompt(_ value: String) {
         promptHash = value.trimmingCharacters(in: .whitespacesAndNewlines).hashValue
+        expected = Shortcuts.shared?.match(value)
         rules = Rules(value)
     }
     mutating func command(_ item: Object) {
@@ -206,7 +221,7 @@ struct Session {
             model(p["model"])
             if let effort = p["effort"] as? String, effort.matches("^[a-z0-9_-]{1,20}$") {
                 let previous = report.effort.isEmpty ? priorEffort : report.effort
-                if !previous.isEmpty && previous != effort { report.effortChanges += 1; report.warn("推理设置变化  \(previous) → \(effort)") }
+                if !previous.isEmpty && previous != effort { report.conversation = ConversationSamples(); report.effortChanges += 1; report.warn("推理设置变化  \(previous) → \(effort)") }
                 report.effort = effort
             }
         case "token_usage_record":
@@ -237,6 +252,10 @@ struct Session {
                     }
                 }
             case "task_complete":
+                eventTime = Date()
+                if let raw = row["timestamp"] as? String, expected != nil {
+                    eventTime = Self.timestamp.date(from:raw) ?? ISO8601DateFormatter().date(from:raw) ?? Date()
+                }
                 if !turn.isEmpty && (id == turn || id.isEmpty) { finish(p["last_agent_message"] as? String) }
             case "turn_aborted": report.running = false; report.aborted = true; finished = true
             case "user_message": prompt(p["message"] as? String ?? "")
@@ -342,6 +361,7 @@ final class Monitor {
             do { try reader.update(file, size: size, node: node) } catch { continue }
             if reader.session.child || reader.session.turn.isEmpty { continue }
             var result = reader.session.report
+            result.conversation.align(model:result.model, effort:result.effort, provider:result.provider, now:Date())
             result.date = date
             result.thread = file.deletingPathExtension().lastPathComponent
             result.id = String(file.deletingPathExtension().lastPathComponent.suffix(6))

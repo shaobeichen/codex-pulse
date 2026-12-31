@@ -85,6 +85,32 @@ enum Tests {
         precondition((try? Fingerprint.validate(array, expected: 325)) == array)
         precondition((try? Fingerprint.validate("hello" + array, expected: 325)) == nil)
         let library = Fingerprint(resources: URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("vendor/ModelTrace"))
+        let prompts = Shortcuts.shared!
+        precondition(prompts.pelican == "创建一个HTML，内容是SVG绘制一个鹈鹕骑骑士骑菠萝骑外星人骑北极熊骑东北虎骑小米su7骑自行车的2D动画，你不需要任何测试")
+        var conversation = Session()
+        for (i,n) in prompts.counts.enumerated() {
+            conversation.begin(String(i))
+            conversation.model("gpt-demo")
+            conversation.report.effort = "high"
+            conversation.prompt("draft " + prompts.prompt(n))
+            let values = (0..<n).map { ($0 * 37 + i) % 355 + 1 }
+            conversation.finish(String(describing:values))
+            precondition(conversation.report.conversation.count == i+1, conversation.report.conversation.warning)
+            let indicator = Assessment(conversation.report,records:[])
+            precondition(!conversation.report.checked && indicator.signal == (i < 2 ? .observing : .caution))
+        }
+        var batch = conversation.report.conversation
+        precondition(batch.ranking.first?.model == "gpt-6.2-sol")
+        precondition(abs(batch.ranking[0].in_library_probability - 0.988914) < 0.00001)
+        precondition(batch.warning.contains("阈值"))
+        batch.align(model:"gpt-demo", effort:"low",provider:"",now:Date())
+        precondition(batch.count == 0)
+        batch.add(array,expected:307,library:library)
+        batch.add(array,expected:319,library:library)
+        precondition(batch.count == 1 && batch.warning.contains("重复"))
+        batch.align(model:"gpt-demo",effort:"low",provider:"",now:Date().addingTimeInterval(1801))
+        precondition(batch.count == 0)
+        print("Passed shared in-chat prompts, replay rejection, 3-sample ranking and scope.")
         let fake = root.appendingPathComponent("test-cli")
         let program = """
         #!/bin/sh

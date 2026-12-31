@@ -89,6 +89,19 @@ struct Assessment {
         let onlyCompaction = !r.issues.isEmpty && r.issues.allSatisfy { $0.hasPrefix("上下文已压缩") }
         if let issue = r.qualityIssue {
             signal = .risk; title = r.headline; reason = issue
+        } else if r.numericReply && (!r.conversation.warning.isEmpty || r.conversation.count > 0) {
+            let batch = r.conversation
+            if !batch.warning.isEmpty {
+                signal = .caution; title = "数字指纹 · 请复核"; reason = batch.warning
+            } else if batch.count < 3 {
+                signal = .observing; title = "数字指纹 · \(batch.count)/3"
+                reason = "已列出候选，再发 \(3-batch.count) 次数字题查看库内权重。"
+            } else {
+                let matched = r.model == batch.ranking.first?.model
+                signal = matched ? .verified : .caution
+                title = matched ? "会话指纹与模型相符" : "会话指纹与标识不同"
+                reason = "首位候选 \(batch.ranking.first?.model ?? "—")。同一会话的上下文可能影响结果。"
+            }
         } else if let quick = quick, let misses = quick.misses, !misses.isEmpty {
             signal = misses.count >= 2 ? .risk : .caution
             title = quick.summary; reason = quick.explanation + "。建议复测。"

@@ -15,6 +15,8 @@ final class PulseState: ObservableObject {
         didSet { UserDefaults.standard.set(showBadge, forKey: "showComposerBadge") }
     }
     @Published var placement = "估算位置"
+    var insertPrompt: ((String) -> Void)?
+    @Published var composerMessage = ""
     var resetPlacement: (() -> Void)?
     var probe: Probe?
     @Published var selection = TestKind.quick
@@ -125,67 +127,70 @@ struct Panel: View {
                     .font(.system(size: 12)).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             }.padding(14).frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 12).fill(state.color.opacity(0.11)))
-            VStack(spacing: 11) {
-                line("cpu", "模型标识", r.model.isEmpty ? "未知" : r.model)
-                line("slider.horizontal.3", "推理设置", r.effort.isEmpty ? "未知" : r.effort)
-                if let tokens = r.reasoning { line("bolt", "本轮推理 Token", String(tokens)) }
-                if let load = r.loadPercent {
-                    line("rectangle.stack", "最近请求输入 / 窗口", "约 \(load)%")
-                }
-                if r.commands > 0 { line("terminal", "本轮命令正常退出", "\(r.commands - r.failures) / \(r.commands)") }
-                if r.compactions > 0 { line("arrow.down.right.and.arrow.up.left", "已观察到压缩", "\(r.compactions) 次") }
-                if !r.checks.isEmpty { line("checkmark.circle", "明确要求通过", "\(r.checks.filter { $0 }.count) / \(r.checks.count)") }
-                if !r.completed.isEmpty {
-                    HStack {
-                        Text("最近 \(r.completed.count) 轮").font(.callout)
-                        Spacer()
-                        Text("\(r.completed.filter { $0.alerts }.count) 轮有提醒").font(.caption).foregroundColor(.secondary)
-                    }
-                    HStack(spacing: 4) {
-                        ForEach(Array(r.completed.enumerated()), id: \.offset) { _, evidence in
-                            Capsule().fill(evidence.alerts ? Color.orange : Color.teal.opacity(0.65)).frame(height: 5)
-                        }
-                    }.help("从左到右按完成时间排列。橙色有提醒，青色未触发规则。")
-                    Text("仅检查设置变化和可见行为，不能证明答案正确。")
-                        .font(.caption).foregroundColor(.secondary).frame(maxWidth:.infinity, alignment:.leading)
-                }
-            }.padding(.horizontal, 3)
-            Divider()
+            if let prompts = Shortcuts.shared { QuickPanel(state:state, prompts:prompts) }
             Group {
-                ForEach(result.samples, id: \.kind) { record in
-                    HStack {
-                        Text(record.date.formatted(date: .omitted, time: .shortened))
-                        Text(record.summary).fontWeight(.medium)
-                        Spacer()
-                    }.font(.callout)
-                }
-                if !result.samples.isEmpty {
-                    Text("独立请求 · 同会话同设置下保留 30 分钟").font(.caption).foregroundColor(.secondary)
-                }
-                if state.asking {
-                    Text("\(state.selection == .quick ? "用 4 道随机题检查筛选、计算、排序和约束推理" : "用 ModelTrace 比较数字指纹")。用本机 Codex 的默认登录向 \(captured.model) 发出 \(state.selection.cost) 次独立请求，消耗额度，不带原对话。")
-                        .font(.callout).fixedSize(horizontal: false, vertical: true)
-                    HStack {
-                        Button("取消") { state.asking = false }.buttonStyle(.plain).padding(.horizontal, 8)
-                        Spacer()
-                        Button("开始\(state.selection.label)") { state.start(captured) }.buttonStyle(PrimaryAction())
+                VStack(spacing: 11) {
+                    line("cpu", "模型标识", r.model.isEmpty ? "未知" : r.model)
+                    line("slider.horizontal.3", "推理设置", r.effort.isEmpty ? "未知" : r.effort)
+                    if let tokens = r.reasoning { line("bolt", "本轮推理 Token", String(tokens)) }
+                    if let load = r.loadPercent {
+                        line("rectangle.stack", "最近请求输入 / 窗口", "约 \(load)%")
                     }
-                } else {
-                    if !state.progress.isEmpty {
-                        Text(state.progress).font(.callout).fixedSize(horizontal: false, vertical: true)
+                    if r.commands > 0 { line("terminal", "本轮命令正常退出", "\(r.commands - r.failures) / \(r.commands)") }
+                    if r.compactions > 0 { line("arrow.down.right.and.arrow.up.left", "已观察到压缩", "\(r.compactions) 次") }
+                    if !r.checks.isEmpty { line("checkmark.circle", "明确要求通过", "\(r.checks.filter { $0 }.count) / \(r.checks.count)") }
+                    if !r.completed.isEmpty {
+                        HStack {
+                            Text("最近 \(r.completed.count) 轮").font(.callout)
+                            Spacer()
+                            Text("\(r.completed.filter { $0.alerts }.count) 轮有提醒").font(.caption).foregroundColor(.secondary)
+                        }
+                        HStack(spacing: 4) {
+                            ForEach(Array(r.completed.enumerated()), id: \.offset) { _, evidence in
+                                Capsule().fill(evidence.alerts ? Color.orange : Color.teal.opacity(0.65)).frame(height: 5)
+                            }
+                        }.help("从左到右按完成时间排列。橙色有提醒，青色未触发规则。")
+                        Text("仅检查设置变化和可见行为，不能证明答案正确。")
+                            .font(.caption).foregroundColor(.secondary).frame(maxWidth:.infinity, alignment:.leading)
                     }
-                    if state.working {
-                        Button("停止检测") { state.probe?.cancel() }
+                }.padding(.horizontal, 3)
+                Divider()
+                Group {
+                    ForEach(result.samples, id: \.kind) { record in
+                        HStack {
+                            Text(record.date.formatted(date: .omitted, time: .shortened))
+                            Text(record.summary).fontWeight(.medium)
+                            Spacer()
+                        }.font(.callout)
+                    }
+                    if !result.samples.isEmpty {
+                        Text("独立请求 · 同会话同设置下保留 30 分钟").font(.caption).foregroundColor(.secondary)
+                    }
+                    if state.asking {
+                        Text("\(state.selection == .quick ? "用 4 道随机题检查筛选、计算、排序和约束推理" : "用 ModelTrace 比较数字指纹")。忽略用户配置，可能与当前路由不同。用本机 Codex 的默认登录向 \(captured.model) 发出 \(state.selection.cost) 次独立请求，消耗额度，不带原对话。")
+                            .font(.callout).fixedSize(horizontal: false, vertical: true)
+                        HStack {
+                            Button("取消") { state.asking = false }.buttonStyle(.plain).padding(.horizontal, 8)
+                            Spacer()
+                            Button("开始\(state.selection.label)") { state.start(captured) }.buttonStyle(PrimaryAction())
+                        }
                     } else {
-                        HStack(spacing: 8) {
-                            Button { state.ask(.quick) } label: {
-                                Text("能力快测 · 1 次").frame(maxWidth:.infinity).padding(.vertical,4)
-                            }.buttonStyle(PrimaryAction())
-                            Button { state.ask(.fingerprint) } label: {
-                                Text("模型指纹 · 3 次").frame(maxWidth:.infinity).padding(.vertical,8)
-                                    .background(RoundedRectangle(cornerRadius:7).fill(Color.secondary.opacity(0.12)))
-                            }.buttonStyle(.plain)
-                        }.disabled(r.model.isEmpty || state.paused)
+                        if !state.progress.isEmpty {
+                            Text(state.progress).font(.callout).fixedSize(horizontal: false, vertical: true)
+                        }
+                        if state.working {
+                            Button("停止检测") { state.probe?.cancel() }
+                        } else {
+                            HStack(spacing: 8) {
+                                Button { state.ask(.quick) } label: {
+                                    Text("能力快测 · 1 次").frame(maxWidth:.infinity).padding(.vertical,4)
+                                }.buttonStyle(PrimaryAction())
+                                Button { state.ask(.fingerprint) } label: {
+                                    Text("模型指纹 · 3 次").frame(maxWidth:.infinity).padding(.vertical,8)
+                                        .background(RoundedRectangle(cornerRadius:7).fill(Color.secondary.opacity(0.12)))
+                                }.buttonStyle(.plain)
+                            }.disabled(r.model.isEmpty || state.paused)
+                        }
                     }
                 }
             }

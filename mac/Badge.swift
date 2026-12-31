@@ -210,12 +210,35 @@ final class ComposerBadge {
         button.target = self; button.action = #selector(clicked)
         button.onHover = { [weak self] inside in self?.hover(inside) }
         button.move = { [weak self] point, done in self?.move(point, done) }
+        state.insertPrompt = { [weak self] prompt in self?.fill(prompt) }
         state.resetPlacement = { [weak self] in
             UserDefaults.standard.removeObject(forKey: "composerOffset")
             self?.lastCheck = .distantPast; self?.located = nil
         }
         timer = Timer.scheduledTimer(withTimeInterval: 0.22, repeats: true) { [weak self] _ in self?.update() }
         update()
+    }
+    private func fill(_ prompt: String) {
+        let target = host
+        let wasMenu = menuPopover.isShown
+        state.composerMessage = ""
+        func copyFallback() {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(prompt,forType:.string)
+            state.composerMessage = "未能确认输入框，已复制。请在当前会话按 ⌘V。"
+        }
+        guard AXIsProcessTrusted(), let target = target,
+              let app = NSRunningApplication(processIdentifier:target.pid),
+              !app.isHidden else { copyFallback(); return }
+        details.dismiss()
+        if wasMenu { menuPopover.performClose(nil) }
+        app.activate(options:[])
+        DispatchQueue.main.asyncAfter(deadline:.now()+0.16) { [weak self] in
+            guard let self = self else { return }
+            if Host.current()?.frame == target.frame, Composer.insert(prompt,pid:target.pid) { return }
+            copyFallback()
+            if Host.current()?.pid == target.pid { self.details.present(above:self.panel) }
+        }
     }
     private func move(_ point: CGPoint, _ done: Bool) {
         guard let host = host else { return }
