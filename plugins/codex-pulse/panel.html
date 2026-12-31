@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex Pulse</title>
+<style>
+:root{color-scheme:light dark;--ink:#142234;--muted:#566578;--soft:#eff3f7;--link:#135cc1;--tint:#e5efff}
+@media(prefers-color-scheme:dark){:root{--ink:#f1f4fa;--muted:#bcc7d6;--soft:#ffffff10;--link:#90bcff;--tint:#80b6ff20}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+main{max-width:540px;margin:auto;padding:16px;display:grid;gap:12px}
+header,section,nav,summary{display:flex;align-items:center;gap:10px}
+header{font-weight:700;font-size:19px;letter-spacing:-.4px}
+section{background:var(--soft);padding:13px;border-radius:13px;flex-wrap:wrap;overflow-wrap:anywhere}
+h2{font-size:17px;margin:0}
+.small,.hint,summary{font-size:13px;color:var(--muted)}
+.small{font-size:12px;margin-top:6px}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:9px 12px;background:var(--tint);color:var(--link);font-weight:550}
+button:disabled{opacity:.6}
+nav button{flex:1;min-width:0}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+summary{cursor:pointer;list-style:none;font-weight:600;padding:6px 1px;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:0 4px 3px}
+details[open] summary:after{transform:rotate(225deg);margin-top:5px}
+details section{margin-top:9px;justify-content:space-between}
+#state{--status:#778494;background:color-mix(in srgb,var(--status) 11%,transparent);flex-wrap:nowrap}
+#state[data-grade=clear]{--status:#0c9b6a}
+#state[data-grade=caution]{--status:#cc8b00}
+#state[data-grade=risk]{--status:#df414d}
+#mark{display:grid;place-items:center;border-radius:50%;width:28px;height:28px;flex:none;background:var(--status);color:white;font-weight:700;font-size:18px}
+#time{margin-left:auto}
+textarea{width:100%;font:inherit;padding:10px;border-radius:8px;min-height:110px}
+</style>
+</head>
+<body>
+<main>
+<div><header><img src="data:image/png;base64,PULSE_ICON" width="30" height="30" alt="">Codex Pulse</header>
+<div class="small"><span data-t="star"></span> · <a data-t="cta" href="https://github.com/shaobeichen/codex-pulse" target="_blank" rel="noopener"></a></div></div>
+<section id="state" aria-live="polite"><span id="mark" aria-hidden="true">…</span><div><h2 id="title"></h2><div class="hint" id="reason"></div></div></section>
+<section class="hint"><span data-t="latest"></span><span id="time">—</span></section>
+<nav><button id="copy" data-t="probe"></button><button id="refresh" data-t="refresh"></button></nav>
+<textarea id="fallback" readonly hidden></textarea>
+<details><summary data-t="more"></summary>
+<section><span data-t="model"></span><strong id="model">—</strong></section>
+<section><span data-t="effort"></span><strong id="effort">—</strong></section>
+<section class="hint" data-t="about"></section>
+<section><a href="https://github.com/shaobeichen/codex-pulse/blob/main/docs/plugin.md" target="_blank" rel="noopener" data-t="guide"></a><a target="_blank" rel="noopener" href="https://lm.ikale.io/">Dubias ↗</a></section>
+</details>
+</main>
+<script>
+const table={
+star:['顺手留颗 Star，作者能高兴一整天','A star would make our day','Star で応援してもらえると嬉しいです'],
+cta:['行，给你一颗 Star','Star on GitHub','Star を贈る'],
+latest:['本机最近完成的检查','Latest local check','この端末の最新の検査'],
+idle:['等待可核验的回复','Waiting for a checkable reply','検証できる回答を待っています'],
+clear:['未见降智迹象','No signs of decline','劣化の兆候なし'],
+caution:['疑似轻度降智','Possible quality drop','品質低下の可能性'],
+risk:['明显异常，疑似降智','Likely quality drop','品質低下の疑いが強い'],
+noReply:['未收到最终回复','No final reply','最終回答がありません'],
+noRule:['没有可核验的要求，可复制短测题试试','No checkable instructions. Try a short test.','検証できる指示がありません。テストをお試しください'],
+correct:['短测回答正确','Short test passed','テストに正解'],
+incorrect:['短测答案有误','Incorrect test answer','テストに不正解'],
+pass:['可核验要求已通过','Checked instructions passed','指示を満たしました'],
+miss:['漏掉明确要求','Missed an instruction','指示の見落とし'],
+empty:['在 Codex 的 Hooks 设置中审核后，新开对话试试','Review Hooks in Codex, then start a new chat.','Hooks を確認して新しい会話を始めてください'],
+unavailable:['无法读取检查结果，请检查本地插件和 Hooks','Check local plugin and hook access.','プラグインと Hooks を確認してください'],
+probe:['复制短测题','Copy test','問題をコピー'],copied:['已复制，粘贴后发送','Copied. Paste in chat.','コピー済み。会話に貼り付けてください'],
+refresh:['刷新结果','Refresh','更新'],more:['更多功能','More options','その他の機能'],
+model:['记录的模型','Logged model','記録されたモデル'],effort:['推理设置','Reasoning effort','推論設定'],
+about:['这里显示本机最近完成的检查，多会话时可能来自其他对话。只检查明确指令和短测答案。','The most recent local check may be from another chat. Only explicit requirements and test answers are graded.','最新の検査は別の会話の場合があります。明示的な指示とテストの回答のみを検証します。'],
+guide:['使用说明 ↗','User guide ↗','使い方 ↗'],
+question:PROBE_LIST
+};
+const $=id=>document.getElementById(id);
+let lang=1, last={grade:'idle',reason:'empty'}, next=0;
+const pending=new Map(), t=k=>table[k][lang];
+function render(data){
+  last=data;
+  $('state').dataset.grade=data.grade;
+  $('title').textContent=t(data.grade);
+  $('mark').textContent=({clear:'✓',idle:'…'})[data.grade]||'!';
+  $('reason').textContent=t(data.reason);
+  $('time').textContent=data.completed?new Date(data.completed*1000).toLocaleString(document.documentElement.lang):'—';
+  for(const k of ['model','effort']) $(k).textContent=data[k]||'—';
+}
+function localize(locale){
+  lang=/^zh/i.test(locale)?0:/^ja/i.test(locale)?2:1;
+  document.documentElement.lang=['zh-CN','en','ja'][lang];
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  $('fallback').setAttribute('aria-label',t('probe'));
+  render(last);
+}
+localize(navigator.language);
+const post=msg=>parent.postMessage({jsonrpc:'2.0',...msg},'*');
+function request(method,params){
+  const id=++next;
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{pending.delete(id);reject()},8000);
+    pending.set(id,m=>{clearTimeout(timer);m.error?reject():resolve(m.result)});
+    post({method,params,id});
+  });
+}
+function receive(result){
+  render(result?._meta?.pulse||{grade:'idle',reason:'unavailable'});
+}
+window.addEventListener('message',e=>{
+  const m=e.data;
+  if(e.source!==parent||m?.jsonrpc!=='2.0')return;
+  if(!m.method && pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);return}
+  if(m.method==='ui/notifications/tool-result')receive(m.params);
+  if(m.method==='ui/notifications/host-context-changed'&&m.params?.locale)localize(m.params.locale);
+  if(m.method==='ping')post({id:m.id,result:{}});
+  if(m.method==='ui/resource-teardown')post({id:m.id,result:{}});
+});
+$('refresh').onclick=async()=>{
+  $('refresh').disabled=true;
+  try{receive(await request('tools/call',{name:'refresh_pulse',arguments:{}}))}catch{receive(null)}
+  finally{$('refresh').disabled=false}
+};
+$('copy').onclick=async()=>{
+  const numbers=[];
+  for(let i=0;i<8;i++) numbers.push(10+Math.floor(Math.random()*45)*2+(i%2));
+  const text=t('question').replace('{}','['+numbers.join(', ')+']');
+  $('fallback').hidden=true;
+  try{await navigator.clipboard.writeText(text);$('copy').textContent=t('copied');setTimeout(()=>$('copy').textContent=t('probe'),2600)}
+  catch{$('fallback').value=text;$('fallback').hidden=false;$('fallback').select()}
+};
+if(parent!==window){
+  document.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();request('ui/open-link',{url:a.href}).catch(()=>{})});
+  request('ui/initialize',{appInfo:{name:'Codex Pulse',version:'0.3.0'},appCapabilities:{},protocolVersion:'2026-01-26'}).then(init=>{
+    localize(init.hostContext?.locale||navigator.language);
+    post({method:'ui/notifications/initialized',params:{}});
+    new ResizeObserver(()=>post({method:'ui/notifications/size-changed',params:{height:document.querySelector('main').offsetHeight}})).observe(document.querySelector('main'));
+  }).catch(()=>receive(null));
+}
+</script>
+</body>
+</html>

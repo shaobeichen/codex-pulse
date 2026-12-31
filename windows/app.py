@@ -66,20 +66,25 @@ class Pulse:
         root.configure(bg="white")
         root.resizable(False,False)
         root.protocol("WM_DELETE_WINDOW", root.destroy)
-        def label(text="", size=10, bold=False, color="#222b39"):
-            w = tk.Label(root, text=text, fg=color, bg="white", anchor="w", justify="left",
-                         wraplength=368, font=("Microsoft YaHei UI",size,"bold" if bold else "normal"))
-            w.pack(fill="x", padx=18, pady=4)
-            return w
+        brand = tk.Frame(root,bg="white")
+        brand.pack(fill="x",padx=16,pady=(14,0))
+        self.logo = tk.PhotoImage(file=str(ROOT/"plugins/codex-pulse/assets/pulse.png")).subsample(6)
+        root.iconphoto(True,self.logo)
+        tk.Label(brand,image=self.logo,bg="white").pack(side="left")
+        tk.Label(brand,text="Codex Pulse",bg="white",fg="#162233",font=("Segoe UI",15,"bold")).pack(side="left",padx=6)
         invite = tk.Frame(root,bg="white")
-        invite.pack(padx=14,pady=(12,5))
+        invite.pack(padx=14,pady=(2,5),anchor="w")
         tk.Label(invite,text=t("star")+"  ·",bg="white",fg="#536377",
                  font=("Microsoft YaHei UI",9)).pack(side="left")
         tk.Button(invite,text=t("starLink"),relief="flat",bg="white",activebackground="#eef5ff",
                   cursor="hand2",fg="#1154ac",font=("Microsoft YaHei UI",9,"underline"),
                   command=lambda:webbrowser.open("https://github.com/shaobeichen/codex-pulse")).pack(side="left")
-        self.status = label(size=16,bold=True)
-        self.data = label(color="#536377")
+        self.quality = tk.Frame(root)
+        self.quality.pack(fill="x",padx=18,pady=(4,1))
+        self.status = tk.Label(self.quality,font=("Microsoft YaHei UI",14,"bold"),anchor="w")
+        self.status.pack(fill="x",padx=10,pady=(8,0))
+        self.data = tk.Label(self.quality,font=("Microsoft YaHei UI",10),fg="#435166",anchor="w",wraplength=340)
+        self.data.pack(fill="x",padx=10,pady=(1,8))
         self.match = tk.Frame(root,bg="#f3f6fa")
         self.match.pack(fill="x",padx=18,pady=8)
         self.model = tk.Label(self.match,bg="#f3f6fa",fg="#162233",font=("Segoe UI",10,"bold"),wraplength=175)
@@ -87,19 +92,25 @@ class Pulse:
         self.weight = tk.Label(self.match,bg="#f3f6fa",fg="#334562",font=("Segoe UI",10),wraplength=177)
         self.weight.pack(side="right",padx=8)
         self.actions = tk.Frame(root,bg="white")
-        self.actions.pack(fill="x",padx=16,pady=(5,14))
+        self.actions.pack(fill="x",padx=16,pady=(3,5))
         for name,cmd in [(t("pelican"),lambda:self.insert(0)),(t("numbers"),lambda:self.insert(self.n))]:
             tk.Button(self.actions,text=name,command=cmd,relief="flat",bg="#e5f0ff",fg="#1154ac",
                       font=("Microsoft YaHei UI",10,"bold"),pady=7).pack(side="left",expand=True,fill="x",padx=2)
-        self.more = tk.Menubutton(self.actions,text="•••",relief="flat",bg="#f3f6fa",pady=8)
-        self.more.pack(side="right",padx=2)
-        self.menu = tk.Menu(self.more,tearoff=False)
-        self.menu.add_command(label="—",state="disabled")
-        self.menu.add_command(label=t("weight"),state="disabled")
-        self.menu.add_command(label="Dubias ↗",command=lambda:webbrowser.open("https://lm.ikale.io/"))
-        self.menu.add_command(label=t("help"),command=lambda:webbrowser.open("https://github.com/shaobeichen/codex-pulse"))
-        self.more.config(menu=self.menu)
         self.feedback = tk.Label(root,bg="white",fg="#536377",font=("Microsoft YaHei UI",9))
+        self.more = tk.Button(root,text=t("menu")+"   ▾",command=self.toggle_options,relief="flat",
+                              bg="white",fg="#536377",anchor="w",cursor="hand2",padx=5,pady=6)
+        self.more.pack(fill="x",padx=14,pady=(0,8))
+        self.options = tk.Frame(root,bg="white")
+        self.session = tk.Label(self.options,bg="#f3f6fa",fg="#334562",padx=10,pady=9,
+                                wraplength=346,anchor="w",justify="left")
+        self.session.pack(fill="x")
+        tk.Label(self.options,text=t("weight"),padx=10,pady=9,wraplength=346,anchor="w",
+                 justify="left",bg="#f3f6fa",fg="#334562").pack(fill="x",pady=7)
+        links = tk.Frame(self.options,bg="white")
+        links.pack(fill="x")
+        for title,url in [(t("help"),"https://github.com/shaobeichen/codex-pulse"),("Dubias","https://lm.ikale.io/")]:
+            tk.Button(links,text=title+"  ↗",bg="#f3f6fa",fg="#1154ac",relief="flat",cursor="hand2",pady=6,
+                      command=lambda dest=url:webbrowser.open(dest)).pack(side="left",expand=True,fill="x",padx=1)
         self.badge = tk.Toplevel(root)
         self.badge.withdraw()
         self.badge.overrideredirect(True)
@@ -120,6 +131,24 @@ class Pulse:
         self.show("",Session())
         self.refresh()
         self.poll()
+
+    def toggle_options(self):
+        if self.options.winfo_manager():
+            self.options.pack_forget()
+            self.more.config(text=t("menu")+"   ▾")
+        else:
+            self.options.pack(fill="x",padx=18,pady=(0,14))
+            self.more.config(text=t("menu")+"   ▴")
+            self.root.update_idletasks()
+            # Keep the expanded window above the work area's bottom edge.
+            work = wt.RECT()
+            if user.SystemParametersInfoW(48,0,ctypes.byref(work),0):
+                x,y = self.root.winfo_rootx(),self.root.winfo_rooty()
+                if work.left <= x < work.right and work.top <= y < work.bottom:
+                    bottom = y+self.root.winfo_reqheight()+12
+                    if bottom > work.bottom:
+                        user.SetWindowPos(int(str(self.root.wm_frame()),0),None,self.root.winfo_x(),
+                                          max(work.top,self.root.winfo_y()+work.bottom-bottom),0,0,0x15)
 
     def press(self,e):
         self.anchor = (e.x_root,e.y_root)
@@ -170,17 +199,20 @@ class Pulse:
         mark = {"#087951":"✓","#676b76":"…","#be8600":"!","#cc3544":"!"}[color]
         self.dot.config(bg=color,text=mark)
         self.hint.config(text=title+" · "+reason)
-        self.status.config(fg=color,text=mark+"  "+title)
+        tint = {"#087951":"#e8f7ef","#676b76":"#f3f6fa","#be8600":"#fff6dd","#cc3544":"#ffeff1"}[color]
+        self.quality.config(bg=tint)
+        self.data.config(bg=tint)
+        self.status.config(bg=tint,fg=color,text=mark+"  "+title)
         self.data.config(text=reason)
         model,weight = s.identity()
         self.model.config(text=model)
         self.weight.config(text=weight)
-        self.menu.entryconfigure(0,label=f"#{sid or '—'}    {s.model}  {s.effort}")
+        self.session.config(text=t("session")+f"  #{sid or '—'}    {s.model}  {s.effort}")
         self.n = s.batch.next_size()
 
     def message(self,text):
         self.feedback.config(text=text)
-        self.feedback.pack(padx=12,pady=(0,10))
+        self.feedback.pack(before=self.more,padx=12,pady=(0,10))
         self.root.after(6000,self.feedback.pack_forget)
 
     def refresh(self):
@@ -235,12 +267,19 @@ if __name__ == "__main__":
     if "--smoke" in sys.argv:
         from unittest.mock import patch
         controls = [widget for widget in window.winfo_children() if isinstance(widget, (tk.Label,tk.Frame))]
-        invite = controls[0].winfo_children()
+        assert controls[0].winfo_children()[1].cget("text") == "Codex Pulse"
+        assert panel.logo.width() == 32
+        invite = controls[1].winfo_children()
         assert invite[1].cget("text") == t("starLink")
         with patch.object(webbrowser, "open") as navigate:
             invite[1].invoke()
             navigate.assert_called_once_with("https://github.com/shaobeichen/codex-pulse")
         assert controls.index(panel.actions) > controls.index(panel.match)
         assert len(panel.match.winfo_children()) == 2
+        assert not panel.options.winfo_manager()
+        panel.more.invoke()
+        assert panel.options.winfo_manager() == "pack"
+        panel.more.invoke()
+        assert not panel.options.winfo_manager()
         window.after(900,window.destroy)
     window.mainloop()

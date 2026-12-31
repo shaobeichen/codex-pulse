@@ -6,7 +6,7 @@ on:
       - 'shared/**'
       - 'vendor/ModelTrace/**'
       - 'tests/*.py'
-      - 'plugins/codex-pulse/pulse.py'
+      - 'plugins/codex-pulse/**'
       - '.github/workflows/windows.yml'
 permissions:
   contents: read

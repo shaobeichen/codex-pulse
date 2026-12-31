@@ -306,6 +306,7 @@ final class ComposerBadge {
         hover(false)
         if details.isVisible { details.dismiss(); return }
         if menuPopover.isShown { menuPopover.performClose(nil) }
+        state.expanded = false
         details.present(above: panel)
     }
     private func hover(_ inside: Bool) {

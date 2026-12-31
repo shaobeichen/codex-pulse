@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 APP="$PWD/build/Codex Pulse.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/modules
 cp mac/Info.plist "$APP/Contents/"
-cp shared/ui.json shared/prompts.json vendor/ModelTrace/LICENSE vendor/ModelTrace/*.json vendor/ModelTrace/*.mjs "$APP/Contents/Resources/"
+cp plugins/codex-pulse/assets/pulse.png shared/ui.json shared/prompts.json vendor/ModelTrace/LICENSE vendor/ModelTrace/*.json vendor/ModelTrace/*.mjs "$APP/Contents/Resources/"
 export MACOSX_DEPLOYMENT_TARGET=13.0
 xcrun swiftc -module-cache-path "$PWD/build/modules" -O mac/*.swift -o "$APP/Contents/MacOS/CodexPulse"
 codesign --force --sign - "$APP"

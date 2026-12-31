@@ -4,6 +4,7 @@ import UserNotifications
 
 final class PulseState: ObservableObject {
     @Published var report = Report()
+    @Published var expanded = false
     @Published var progress = ""
     @Published var working = false
     @Published var paused = false
@@ -42,7 +43,7 @@ final class PulseState: ObservableObject {
         }
     }
     func ask(_ kind: TestKind) {
-        selection = kind; captured = report; asking = true; progress = ""
+        expanded = false; selection = kind; captured = report; asking = true; progress = ""
     }
     func toggleAlerts() {
         if alerts {
@@ -102,28 +103,83 @@ struct Panel: View {
     var r: Report { state.report }
     let repository = URL(string:"https://github.com/shaobeichen/codex-pulse")!
 
+    private var brand: some View {
+        VStack(alignment:.leading,spacing:6) {
+            HStack(spacing:8) {
+                if let path = Bundle.main.url(forResource:"pulse",withExtension:"png"),
+                   let logo = NSImage(contentsOf:path) {
+                    Image(nsImage:logo).resizable().frame(width:27,height:27).accessibilityHidden(true)
+                }
+                Text("Codex Pulse").font(.system(size:17,weight:.bold))
+            }
+            HStack(spacing:4) {
+                Text(t("star")).foregroundColor(.secondary)
+                Text("·").foregroundColor(.secondary)
+                Link(t("starLink"),destination:repository).foregroundColor(.blue).fontWeight(.medium)
+            }.font(.system(size:11.5)).lineLimit(1).minimumScaleFactor(0.82)
+        }
+    }
+
+    private func block<Content:View>(_ color:Color = Color.secondary.opacity(0.09),
+                                     @ViewBuilder body:() -> Content) -> some View {
+        body().frame(maxWidth:.infinity,alignment:.leading).padding(10)
+            .background(RoundedRectangle(cornerRadius:11).fill(color))
+    }
+
     private var options: some View {
-        Menu {
-            if !r.id.isEmpty {
-                Text("#" + r.id + " · " + r.model + " · " + r.effort)
-                if let load = r.loadPercent { Text(t("long",load)) }
+        VStack(alignment:.leading,spacing:9) {
+            Button { state.expanded.toggle() } label: {
+                HStack {
+                    Label(t("menu"),systemImage:"slider.horizontal.3")
+                    Spacer()
+                    Image(systemName:state.expanded ? "chevron.up" : "chevron.down")
+                }.padding(.vertical,5).contentShape(Rectangle())
+            }.buttonStyle(.plain).foregroundColor(.secondary)
+            if state.expanded {
+                if !r.id.isEmpty {
+                    block {
+                        VStack(alignment:.leading,spacing:6) {
+                            HStack {
+                                Text(t("session") + "  #" + r.id)
+                                Spacer()
+                                if let load = r.loadPercent { Text(t("long",load)) }
+                            }.foregroundColor(.secondary)
+                            Text(r.model + "   " + r.effort).fontWeight(.medium)
+                        }
+                    }
+                }
+                block {
+                    VStack(alignment:.leading,spacing:10) {
+                        Button { state.ask(.fingerprint) } label: {
+                            Label(t("probe"),systemImage:"touchid")
+                        }.disabled(state.paused || state.working || r.model.isEmpty)
+                    }.buttonStyle(.plain)
+                }
+                block {
+                    VStack(alignment:.leading,spacing:10) {
+                        Button { state.paused.toggle() } label: {
+                            Label(t(state.paused ? "resume" : "pause"),systemImage:state.paused ? "play" : "pause")
+                        }
+                        Toggle(isOn:Binding(get:{state.alerts},set:{ _ in state.toggleAlerts() })) {
+                            HStack { Label(t("alerts"),systemImage:"bell"); Spacer() }
+                        }
+                        Toggle(isOn:$state.showBadge) {
+                            HStack { Label(t("badge"),systemImage:"waveform.path.ecg"); Spacer() }
+                        }
+                        if state.showBadge && state.placement == "手动定位" {
+                            Button(t("reposition")) { state.resetPlacement?() }.foregroundColor(.accentColor)
+                        }
+                    }.toggleStyle(.switch).controlSize(.small).buttonStyle(.plain)
+                }
+                block {
+                    HStack {
+                        Link(destination:repository) { Label(t("help"),systemImage:"book") }.foregroundColor(.blue)
+                        Spacer()
+                        Link(destination:URL(string:"https://lm.ikale.io/")!) { Label("Dubias",systemImage:"arrow.up.right") }.foregroundColor(.blue)
+                    }
+                }
             }
-            Button(t("probe")) { state.ask(.fingerprint) }
-                .disabled(state.paused || state.working || r.model.isEmpty)
-            Button(t(state.paused ? "resume" : "pause")) { state.paused.toggle() }
-            Toggle(t("alerts"),isOn:Binding(get:{state.alerts},set:{ _ in state.toggleAlerts() }))
-            Toggle(t("badge"),isOn:$state.showBadge)
-            if state.showBadge && state.placement == "手动定位" {
-                Button(t("reposition")) { state.resetPlacement?() }
-            }
-            if !state.canInsert { Button(t("guide")) { state.showGuide?() } }
-            Divider()
-            Link("Dubias",destination:URL(string:"https://lm.ikale.io/")!)
-            Link(t("help"),destination:repository)
-        } label: {
-            Image(systemName:"ellipsis").font(.system(size:16,weight:.semibold))
-                .frame(width:26,height:26).contentShape(Rectangle())
-        }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help(t("menu"))
+        }.font(.system(size:12.5))
     }
 
     private var fingerprint: some View {
@@ -146,28 +202,22 @@ struct Panel: View {
     }
 
     var body: some View {
-        VStack(alignment:.leading,spacing:13) {
-            HStack(spacing:4) {
-                Text(t("star")).foregroundColor(.secondary)
-                Text("·").foregroundColor(.secondary)
-                Link(t("starLink"),destination:repository).foregroundColor(.blue).fontWeight(.medium)
-            }.font(.system(size:11.5)).lineLimit(1).minimumScaleFactor(0.84)
-                .frame(maxWidth:.infinity)
-            HStack(spacing:11) {
-                Image(systemName:state.badgeSymbol).font(.system(size:22,weight:.semibold))
-                    .foregroundColor(state.color).frame(width:42,height:42)
-                    .background(Circle().fill(state.color.opacity(0.13)))
-                VStack(alignment:.leading,spacing:4) {
-                    Text(state.paused ? t("paused") : result.title)
-                        .font(.system(size:18,weight:.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                    if !state.paused && !result.reason.isEmpty {
-                        Text(result.reason).foregroundColor(.secondary).font(.system(size:12))
+        VStack(alignment:.leading,spacing:10) {
+            brand
+            block(state.color.opacity(0.09)) {
+                HStack(spacing:10) {
+                    Image(systemName:state.badgeSymbol).font(.system(size:24,weight:.semibold))
+                        .foregroundColor(state.color).frame(width:32)
+                    VStack(alignment:.leading,spacing:3) {
+                        Text(state.paused ? t("paused") : result.title)
+                            .font(.system(size:17,weight:.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        if !state.paused && !result.reason.isEmpty {
+                            Text(result.reason).foregroundColor(.secondary).font(.system(size:12))
+                        }
                     }
                 }
-                Spacer(minLength:0)
-                options
             }.help("Codex Pulse · " + r.model + " " + r.effort)
-            fingerprint
+            block { fingerprint }
             if state.asking {
                 Text(t("confirm",state.selection.label,state.captured.model,state.selection.cost))
                     .font(.callout).fixedSize(horizontal:false,vertical:true)
@@ -186,6 +236,7 @@ struct Panel: View {
                 if !state.progress.isEmpty { Text(state.progress).font(.callout).foregroundColor(.secondary) }
                 if let prompts = Shortcuts.shared { QuickPanel(state:state,prompts:prompts) }
             }
+            if !state.working && !state.asking { options }
             if state.notificationError { Text(t("alertFailed")).font(.callout) }
         }.padding(16).frame(width:354).fixedSize(horizontal:false,vertical:true)
     }
@@ -228,6 +279,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         badge?.dismissDetails()
         if popover.isShown { popover.performClose(nil); return }
         guard let button = item.button else { return }
+        state.expanded = false
         NSApp.activate(ignoringOtherApps: true)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
     }

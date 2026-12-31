@@ -203,6 +203,7 @@ def evaluate(state, event):
     label, changes = configuration(state, event, pending)
     answer = event.get("last_assistant_message")
     parts = []
+    grade, reason = "idle", "noReply"
     if not isinstance(answer, str) or not answer.strip():
         parts.append(tr("未获取到最终回复，无法判断", "No final reply to check", "最終回答がありません"))
     elif rules:
@@ -211,6 +212,8 @@ def evaluate(state, event):
         history = state.get(key, [])
         history = (history + [bool(errors)])[-5:]
         state[key] = history
+        grade = ("risk" if sum(history) >= 2 else "caution") if errors else "clear"
+        reason = ("incorrect" if errors else "correct") if key == "probes" else ("miss" if errors else "pass")
         title = tr("短测", "Check", "テスト") if key == "probes" else tr("明确要求", "Instructions", "指示")
         if errors:
             parts.append(tr("建议复核", "Review suggested", "要確認"))
@@ -223,9 +226,13 @@ def evaluate(state, event):
         if errors and sum(history) >= 2:
             parts.append(tr("多次偏差，建议新开对话复测", "Repeated misses. Retry in a fresh chat.", "複数回の誤り。新しい会話で再確認してください"))
     else:
+        grade, reason = "idle", "noRule"
         parts.append(tr("无可自动核验的要求，质量未知", "No automatically checkable instructions", "自動で検証できる指示がありません"))
     if pending.get("turn") == turn and pending.get("failures"):
         parts.append(tr("本轮有 {} 次请求失败", "Failed requests this turn · {}", "失敗したリクエスト · {}").format(pending["failures"]))
+    # Keep an immutable snapshot for the local panel, separate from pending turns.
+    state["last"] = dict(grade=grade, reason=reason, completed=time.time(),
+                         model=state.get("model",""), effort=state.get("effort",""))
     return " · ".join(parts + (changes or [label]))
 
 
