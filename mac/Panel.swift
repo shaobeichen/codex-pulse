@@ -8,6 +8,7 @@ final class PulseState: ObservableObject {
     @Published var working = false
     @Published var paused = false
     @Published var asking = false
+    var captured = Report()
     @Published var notificationError = false
     @Published var alerts = UserDefaults.standard.bool(forKey: "alerts")
     @Published var showBadge = (UserDefaults.standard.object(forKey: "showComposerBadge") as? Bool) ?? true {
@@ -55,9 +56,20 @@ final class PulseState: ObservableObject {
     }
 }
 
+private struct PrimaryAction: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.padding(.vertical, 4).padding(.horizontal, 10)
+            .foregroundColor(.white)
+            .background(RoundedRectangle(cornerRadius: 7).fill(Color.blue))
+            .opacity(enabled ? (configuration.isPressed ? 0.72 : 1) : 0.45)
+            .contentShape(Rectangle())
+    }
+}
+
 struct Panel: View {
     @ObservedObject var state: PulseState
-    @State private var captured = Report()
+    private var captured: Report { state.captured }
     var r: Report { state.report }
     var headline: String { state.paused ? "已暂停观察" : r.headline }
     func line(_ icon: String, _ label: String, _ value: String) -> some View {
@@ -112,9 +124,9 @@ struct Panel: View {
                 Text("用本机 Codex CLI 对 \(captured.model) 发起 3 次独立请求，会消耗额度。使用默认 OpenAI 登录，不附带原聊天。仅作指纹参考。")
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Button("取消") { state.asking = false }
+                    Button("取消") { state.asking = false }.buttonStyle(.plain).padding(.horizontal, 8)
                     Spacer()
-                    Button("开始 3 次抽测") { state.start(captured) }.buttonStyle(.borderedProminent)
+                    Button("开始 3 次抽测") { state.start(captured) }.buttonStyle(PrimaryAction())
                 }
             } else {
                 if !state.progress.isEmpty {
@@ -122,13 +134,13 @@ struct Panel: View {
                 }
                 Button(action: {
                     if state.working { state.probe?.cancel() }
-                    else { captured = r; state.asking = true }
+                    else { state.captured = r; state.asking = true }
                 }) {
                     HStack {
                         Image(systemName: state.working ? "stop.circle" : "waveform.path.ecg")
                         Text(state.working ? "停止检测" : "深度检测").fontWeight(.medium)
                     }.frame(maxWidth: .infinity).padding(.vertical, 4)
-                }.buttonStyle(.borderedProminent).disabled(!state.working && (r.model.isEmpty || state.paused))
+                }.buttonStyle(PrimaryAction()).disabled(!state.working && (r.model.isEmpty || state.paused))
             }
             HStack {
                 Toggle("输入框旁显示图标", isOn: $state.showBadge).toggleStyle(.switch).controlSize(.small)
@@ -177,6 +189,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
     func applicationWillTerminate(_ notification: Notification) { state.probe?.cancel() }
     @objc func toggle() {
+        badge?.dismissDetails()
         if popover.isShown { popover.performClose(nil); return }
         guard let button = item.button else { return }
         NSApp.activate(ignoringOtherApps: true)

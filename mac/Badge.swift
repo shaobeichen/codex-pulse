@@ -154,7 +154,7 @@ private final class ModelLocator {
         let app = AXUIElementCreateApplication(host.pid)
         AXUIElementSetMessagingTimeout(app, 0.06)
         let started = Date()
-        for y in [44, 33, 61, 85] {
+        for y in [37, 44, 61, 85] {
             for collapsed in [false, true] {
                 guard let estimate = Placement.icon(in: host.frame, model: nil, offset: nil, collapsed: collapsed) else { continue }
                 for dx in [65, 126, 25, 178] {
@@ -183,7 +183,8 @@ final class ComposerBadge {
     private let bubble = PassivePanel(size: .zero)
     private let button = BadgeButton(frame: CGRect(x: 0, y: 0, width: Placement.side, height: Placement.side))
     private let state: PulseState
-    private let details: NSPopover
+    private let menuPopover: NSPopover
+    private let details: BadgeDetails
     private let locator = ModelLocator()
     private let queue = DispatchQueue(label: "pulse.model.location", qos: .userInitiated)
     private var timer: Timer?
@@ -199,7 +200,8 @@ final class ComposerBadge {
         return CGPoint(x: pair[0], y: pair[1])
     }
     init(_ state: PulseState, _ details: NSPopover) {
-        self.state = state; self.details = details
+        self.state = state; self.menuPopover = details
+        self.details = BadgeDetails(state: state)
         panel.contentView = button; bubble.ignoresMouseEvents = true
         button.target = self; button.action = #selector(clicked)
         button.onHover = { [weak self] inside in self?.hover(inside) }
@@ -225,12 +227,18 @@ final class ComposerBadge {
         host = nil; located = nil; dragging = false
     }
     private func update() {
-        if !state.showBadge { hide(); return }
-        if details.isShown {
+        if !state.showBadge { details.dismiss(); hide(); return }
+        if menuPopover.isShown { hover(false); return }
+        if details.isVisible {
             hover(false)
             if let app = NSWorkspace.shared.frontmostApplication, app.processIdentifier != ProcessInfo.processInfo.processIdentifier,
-               app.processIdentifier != host?.pid { hide() }
-            return
+               app.processIdentifier != host?.pid { details.dismiss(); hide(); return }
+            if let current = Host.current(), current.frame != host?.frame {
+                details.dismiss()
+            } else {
+                details.fit(above: panel)
+                return
+            }
         }
         guard !dragging else { return }
         guard let current = Host.current() else { hide(); return }
@@ -265,10 +273,12 @@ final class ComposerBadge {
         }
         if !panel.isVisible { panel.orderFrontRegardless() }
     }
+    func dismissDetails() { details.dismiss() }
     @objc private func clicked() {
         hover(false)
-        if details.isShown { details.performClose(nil); return }
-        details.show(relativeTo: button.bounds, of: button, preferredEdge: .maxY)
+        if details.isVisible { details.dismiss(); return }
+        if menuPopover.isShown { menuPopover.performClose(nil) }
+        details.present(above: panel)
     }
     private func hover(_ inside: Bool) {
         hoverJob?.cancel()
@@ -278,12 +288,12 @@ final class ComposerBadge {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18, execute: job)
     }
     private func showBubble() {
-        guard panel.isVisible, !details.isShown, panel.frame.contains(NSEvent.mouseLocation) else { return }
+        guard panel.isVisible, !details.isVisible, !menuPopover.isShown, panel.frame.contains(NSEvent.mouseLocation) else { return }
         let view = NSHostingView(rootView: HintView(message: state.hint))
         let size = view.fittingSize
         let screen = panel.screen?.visibleFrame ?? panel.frame.insetBy(dx: -300, dy: -100)
         let x = max(screen.minX + 4, min(panel.frame.midX - size.width / 2, screen.maxX - size.width - 4))
-        let y = min(panel.frame.maxY + 4, screen.maxY - size.height)
+        let y = min(panel.frame.maxY + 10, screen.maxY - size.height)
         bubble.contentView = view
         bubble.setFrame(CGRect(origin: CGPoint(x:x, y:y), size:size), display: true)
         bubble.orderFrontRegardless()

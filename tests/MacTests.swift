@@ -14,6 +14,25 @@ enum Tests {
         precondition(Placement.icon(in: next, model: selector, offset: nil, collapsed: false) == nil)
         precondition(Placement.icon(in: .zero, model: nil, offset: nil, collapsed: false) == nil)
         precondition(Placement.cocoa(CGRect(x: -100, y: 30, width: 120, height: 760), mainTop: 900).minY == 110)
+        let estimated = Placement.icon(in: window, model: nil, offset: nil, collapsed: false)!
+        precondition(estimated.midY == window.minY + 37)
+        let displays = [
+            (CGRect(x: 0, y: 0, width: 1470, height: 956), CGRect(x: 0, y: 66, width: 1470, height: 857)),
+            (CGRect(x: -1366, y: -90, width: 1366, height: 768), CGRect(x: -1298, y: -90, width: 1298, height: 741)),
+            (CGRect(x: 0, y: 0, width: 1024, height: 600), CGRect(x: 0, y: 90, width: 1024, height: 480))
+        ]
+        for (screen, visible) in displays {
+            for x in [visible.minX + 8, visible.midX, visible.maxX - 32] {
+                let anchor = CGRect(x: x, y: visible.minY + 24, width: 26, height: 26)
+                for height in [420, 525, 790] {
+                    let size = CGSize(width: 354, height: height)
+                    let rect = Placement.details(anchor: anchor, size: size, screen: screen, visible: visible)
+                    precondition(visible.insetBy(dx: 16, dy: 16).contains(rect))
+                    precondition(rect.minY >= anchor.maxY + 36 && rect.minY >= screen.minY + 96)
+                    precondition(rect.width == size.width && rect.height > 0 && rect.height <= size.height)
+                }
+            }
+        }
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try fm.createDirectory(at: root, withIntermediateDirectories: false)
