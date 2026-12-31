@@ -1,6 +1,6 @@
 {
   "name": "codex-pulse",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "在对话中提醒模型变化、上下文压缩和可验证的回复偏差。",
   "hooks": "./hooks/hooks.json",
   "interface": {

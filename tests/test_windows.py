@@ -5,12 +5,23 @@ import shutil
 import subprocess
 import tempfile
 import time
+import string
 import unittest
 
-from windows.monitor import Batch, PROMPTS, Reader, Session, numbers, t, TEMPLATES
+from windows.monitor import Batch, PROMPTS, Reader, Session, numbers, t, TEMPLATES, TRANSLATIONS
 
 
 class WindowsMonitor(unittest.TestCase):
+    def test_languages(self):
+        for key, values in TRANSLATIONS.items():
+            self.assertEqual(set(values), {"en","ja","zh"}, key)
+            formats = set()
+            for value in values.values():
+                self.assertTrue(value.strip(), key)
+                fields = [field for _,field,_,_ in string.Formatter().parse(value) if field is not None]
+                formats.add(tuple(sorted(fields)))
+            self.assertEqual(len(formats), 1, key)
+
     def test_scope_and_duplicates(self):
         batch = Batch()
         def fake(items):

@@ -15,17 +15,10 @@ TRANSLATIONS = json.loads((ROOT / "shared/ui.json").read_text("utf8"))
 TEMPLATES = json.loads((ROOT / "shared/prompts.json").read_text("utf8"))
 
 
-def system_language():
-    override = os.environ.get("PULSE_LANGUAGE")
-    if not override and os.name == "nt":
-        import ctypes
-        primary = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3ff
-        return {4:"zh",17:"ja"}.get(primary,"en")
-    lang = re.split("[-_]", override or "en")[0].lower()
-    return lang if lang in ("zh","ja") else "en"
-
-
-LANG = system_language()
+_spec = importlib.util.spec_from_file_location("rules", ROOT / "plugins/codex-pulse/pulse.py")
+rules = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(rules)
+LANG = rules.language()
 PROMPTS = {**TEMPLATES, **TEMPLATES.get(LANG, {})}
 
 
@@ -33,9 +26,6 @@ def t(key, *args):
     return TRANSLATIONS[key][LANG].format(*args)
 
 
-_spec = importlib.util.spec_from_file_location("rules", ROOT / "plugins/codex-pulse/pulse.py")
-rules = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(rules)
 MAX_LINE = 2 * 1024 * 1024
 TAIL = 16 * 1024 * 1024
 

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 PLUGIN = Path(__file__).resolve().parents[1] / "plugins" / "codex-pulse"
 sys.path.insert(0, str(PLUGIN))
@@ -14,6 +15,9 @@ import pulse
 
 class PulseTest(unittest.TestCase):
     def setUp(self):
+        env = patch.dict(os.environ, PULSE_LANGUAGE="zh-CN")
+        env.start()
+        self.addCleanup(env.stop)
         home = tempfile.TemporaryDirectory()
         self.addCleanup(home.cleanup)
         self.root = Path(home.name)
@@ -23,6 +27,14 @@ class PulseTest(unittest.TestCase):
         result = pulse.handle({**event, **extra}, self.root)
         self.assertLessEqual(set(result), {"systemMessage"})
         return result.get("systemMessage", "")
+
+    def test_hook_languages(self):
+        for code, expected in (("ja-JP", "要確認"), ("en_US", "Review suggested"), ("fr", "Review suggested")):
+            with patch.dict(os.environ, PULSE_LANGUAGE=code):
+                self.emit("UserPromptSubmit", prompt=pulse.new_probe())
+                msg = self.emit("Stop", last_assistant_message="[]")
+                self.assertIn(expected, msg)
+                self.assertNotIn("短测", msg)
 
     def test_changes_are_not_diagnoses(self):
         self.assertIn("开始监测", self.emit("UserPromptSubmit", reasoning_effort="high"))
