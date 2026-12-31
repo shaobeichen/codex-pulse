@@ -3,11 +3,14 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key><string>io.github.shaobeichen.codexpulse</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array><string>en</string><string>zh-Hans</string><string>ja</string></array>
     <key>CFBundleName</key><string>Codex Pulse</string>
     <key>CFBundleExecutable</key><string>CodexPulse</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>7</string>
-    <key>CFBundleShortVersionString</key><string>0.5.1</string>
+    <key>CFBundleVersion</key><string>8</string>
+    <key>CFBundleShortVersionString</key><string>0.6.0</string>
     <key>LSUIElement</key><true/>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>NSHighResolutionCapable</key><true/>

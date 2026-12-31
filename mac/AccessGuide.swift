@@ -41,29 +41,29 @@ struct AccessGuide: View {
     var body: some View {
         VStack(alignment:.leading,spacing:15) {
             if state.canInsert {
-                Text("已开启自动填入").font(.title2).fontWeight(.semibold)
-                Text("回到 Codex，点浮标，选择「鹈鹕生图」或「数字指纹」。确认草稿后再发送。")
+                Text(t("enabled")).font(.title2).fontWeight(.semibold)
+                Text(t("enabledNote"))
                     .fixedSize(horizontal:false,vertical:true)
             } else {
-                Text("让 Pulse 直接填入提示词").font(.title2).fontWeight(.semibold)
-                Text("辅助功能允许应用控制其他应用。Pulse 用它定位模型按钮和填写草稿，不会自动发送。")
+                Text(t("guideTitle")).font(.title2).fontWeight(.semibold)
+                Text(t("guideIntro"))
                     .foregroundColor(.secondary).fixedSize(horizontal:false,vertical:true)
-                step("1","打开辅助功能设置","系统设置 → 隐私与安全性 → 辅助功能")
-                step("2","打开 Codex Pulse 旁的开关","找不到应用？点下方「在访达中显示」，将 Codex Pulse.app 拖进辅助功能列表，也可以点列表下的「＋」添加。")
-                step("3","按系统提示确认","使用触控 ID 或输入 Mac 密码。授权后此窗口会自动更新。")
-                if openFailed { Text("未能直达，请按第 1 步手动打开。").foregroundColor(.orange) }
+                step("1",t("openSettings"),t("path"))
+                step("2",t("enable"),t("addApp"))
+                step("3",t("auth"),t("authNote"))
+                if openFailed { Text(t("manual")).foregroundColor(.orange) }
                 HStack {
-                    Button("打开辅助功能设置",action:openSettings).buttonStyle(GuideAction(primary:true))
-                    Button("在访达中显示") {
+                    Button(t("openSettings"),action:openSettings).buttonStyle(GuideAction(primary:true))
+                    Button(t("finder")) {
                         NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
                     }.buttonStyle(GuideAction())
                 }
             }
             Divider()
             HStack {
-                if !state.canInsert { Text("也可以只复制，用 ⌘V 粘贴。").font(.callout).foregroundColor(.secondary) }
+                if !state.canInsert { Text(t("instead")).font(.callout).foregroundColor(.secondary) }
                 Spacer()
-                Button(state.canInsert ? "完成" : "暂不开启",action:close).buttonStyle(GuideAction()).keyboardShortcut(.cancelAction)
+                Button(state.canInsert ? t("done") : t("skip"),action:close).buttonStyle(GuideAction()).keyboardShortcut(.cancelAction)
             }
         }.padding(20).frame(width:366,alignment:.leading).fixedSize(horizontal:false,vertical:true)
             .background(Color(NSColor.windowBackgroundColor))
@@ -73,7 +73,7 @@ struct AccessGuide: View {
 final class GuideWindow: NSWindow {
     init(state: PulseState) {
         super.init(contentRect:.zero,styleMask:[.titled,.closable],backing:.buffered,defer:false)
-        title = "Codex Pulse · 自动填入"
+        title = "Codex Pulse · " + t("guide")
         isReleasedWhenClosed = false
         level = .floating
         hidesOnDeactivate = false

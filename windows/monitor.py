@@ -11,7 +11,28 @@ import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-PROMPTS = json.loads((ROOT / "shared/prompts.json").read_text("utf8"))
+TRANSLATIONS = json.loads((ROOT / "shared/ui.json").read_text("utf8"))
+TEMPLATES = json.loads((ROOT / "shared/prompts.json").read_text("utf8"))
+
+
+def system_language():
+    override = os.environ.get("PULSE_LANGUAGE")
+    if not override and os.name == "nt":
+        import ctypes
+        primary = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3ff
+        return {4:"zh",17:"ja"}.get(primary,"en")
+    lang = re.split("[-_]", override or "en")[0].lower()
+    return lang if lang in ("zh","ja") else "en"
+
+
+LANG = system_language()
+PROMPTS = {**TEMPLATES, **TEMPLATES.get(LANG, {})}
+
+
+def t(key, *args):
+    return TRANSLATIONS[key][LANG].format(*args)
+
+
 _spec = importlib.util.spec_from_file_location("rules", ROOT / "plugins/codex-pulse/pulse.py")
 rules = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rules)
@@ -19,19 +40,19 @@ MAX_LINE = 2 * 1024 * 1024
 TAIL = 16 * 1024 * 1024
 
 
-def numbers(n):
-    return PROMPTS["numbers"].replace("{n}", str(n))
+def numbers(n, lang=LANG):
+    return TEMPLATES.get(lang,TEMPLATES)["numbers"].replace("{n}", str(n))
 
 
 def score(samples):
     node = shutil.which("node.exe" if os.name == "nt" else "node")
     if not node:
-        raise RuntimeError("请安装 Node.js 22 并重启 Pulse 以启用本地排名。")
+        raise RuntimeError(t("node"))
     proc = subprocess.run([node, str(ROOT / "windows/score.mjs")], input=json.dumps(samples),
                           text=True, capture_output=True, timeout=20, cwd=ROOT,
                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if proc.returncode:
-        raise RuntimeError("评分失败，请检查 Node.js 22 和 ModelTrace 数据。")
+        raise RuntimeError(t("bank"))
     return json.loads(proc.stdout)
 
 
@@ -58,14 +79,14 @@ class Batch:
                     and all(type(x) is int and 1 <= x <= 355 for x in values)):
                 raise ValueError
         except (ValueError, RecursionError):
-            self.warning = "数字回复格式或长度不符合要求，请重试。"
+            self.warning = t("retry")
             return
         if values in self.samples.values():
-            self.warning = "回复重复，未计入。"
+            self.warning = t("duplicate")
             return
         pending = {} if len(self.samples) == 3 else self.samples.copy()
         if n in pending:
-            self.warning = "本组已采样，请点下一题。"
+            self.warning = t("duplicate")
             return
         pending[n] = values
         try:
@@ -74,10 +95,10 @@ class Batch:
             self.warning = str(exc)
             return
         except (OSError, ValueError, subprocess.SubprocessError):
-            self.warning = "评分失败，请检查本机 Node.js。"
+            self.warning = t("node")
             return
         self.samples, self.ranking = pending, result["ranking"]
-        self.warning = "未达到识别阈值，仅供参考。" if len(pending) == 3 and not result["accepted"] else ""
+        self.warning = t("weak") if len(pending) == 3 and not result["accepted"] else ""
 
 
 class Session:
@@ -87,6 +108,7 @@ class Session:
         self.usage = self.limit = self.compactions = 0
         self.batch = Batch()
         self.history = []
+        self.checks = []
         self.last = None
         self.begin("")
 
@@ -95,6 +117,7 @@ class Session:
             return
         self.turn, self.done = turn, False
         self.problem = self.notice = ""
+        self.answered = False
         self.commands = self.errors = self.repeats = self.usage = 0
         self.checked = self.compacted = False
         self.last_failed = self.prompt_hash = self.expected = None
@@ -118,7 +141,7 @@ class Session:
             return
         self.rules = rules.rules_for(msg[-32000:])
         self.prompt_hash = hash(msg.strip())
-        self.expected = next((n for n in PROMPTS["counts"] if msg.rstrip().endswith(numbers(n))), None)
+        self.expected = next((n for n in PROMPTS["counts"] if any(msg.rstrip().endswith(numbers(n,lang)) for lang in ("zh","en","ja"))), None)
 
     def finish(self, answer, stamp):
         if self.done or not self.turn:
@@ -127,14 +150,16 @@ class Session:
         if not isinstance(answer, str):
             return
         answer = answer.strip()
+        self.answered = bool(answer)
         if not answer:
             self.notice = "最终回复为空，请复核。"
         if self.last and len(answer) >= 80 and self.last[0] != self.prompt_hash and self.last[1] == hash(answer):
             self.notice = "不同问题的长回复完全相同。"
         self.last = self.prompt_hash, hash(answer)
-        if self.rules and not self.expected:
+        if answer and self.rules and not self.expected:
             self.checked = True
             self.problem = " · ".join(rules.violations(self.rules, answer))
+            self.checks = (self.checks + [bool(self.problem)])[-5:]
         if self.expected:
             try:
                 ts = datetime.fromisoformat(str(stamp).replace("Z", "+00:00")).timestamp()
@@ -204,23 +229,33 @@ class Session:
 
     def status(self):
         if self.problem:
-            return "#cc3544", self.problem
-        if self.notice or (self.expected and self.batch.warning):
-            return "#b85c00", self.notice or self.batch.warning
-        if self.expected and self.done and self.batch.samples:
-            count = len(self.batch.samples)
-            if count < 3:
-                return "#2062bd", f"数字指纹 · {count}/3"
-            if self.batch.ranking[0][0] != self.model:
-                return "#b85c00", "会话指纹与模型标识不同，请复测"
-            return "#087951", "会话指纹与模型标识相符"
-        if self.load >= 80:
-            return "#b85c00", "上下文较长，建议新会话对照"
+            if sum(self.checks) >= 2:
+                return "#cc3544", t("risk"), t("repeatFail")
+            return "#be8600", t("caution"), t("format" if "JSON" in self.problem else "miss")
+        if "相同" in self.notice or "为空" in self.notice:
+            return "#be8600", t("caution"), t("empty" if "为空" in self.notice else "repeat")
+        if not self.turn or "中断" in self.notice:
+            return "#676b76", t("idle"), t("error" if self.turn else "noSession")
+        if not self.answered and not self.history:
+            return "#676b76", t("idle" if self.done else "observe"), self.model
+        reason = t("normal")
         if self.checked:
-            return "#087951", "明确要求通过"
-        if self.turn:
-            return "#00777e", "未见规则异常" if self.done else "正在观察本轮"
-        return "#676b76", "等待本机 Codex 会话"
+            reason = t("passed")
+        elif self.notice:
+            reason = t("compact" if "压缩" in self.notice else "command" if "连续失败" in self.notice else "changed")
+        elif self.load >= 80:
+            reason = t("long",self.load)
+        return "#087951", t("clear"), reason
+
+    def identity(self):
+        b = self.batch
+        if not b.ranking:
+            return t("fp"), b.warning or t("notTested")
+        model, weight = b.ranking[0]
+        if len(b.samples) < 3:
+            return model, b.warning or t("partial",len(b.samples))
+        note = b.warning or t("different" if model != self.model else "top")
+        return model, f"{note}  {weight:.1%}"
 
 
 class Reader:

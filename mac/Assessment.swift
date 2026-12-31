@@ -35,7 +35,7 @@ struct QuickCheck {
 
 enum TestKind: String, Codable {
     case quick, fingerprint
-    var label: String { self == .quick ? "能力快测" : "模型指纹" }
+    var label: String { t(self == .quick ? "quick" : "fp") }
     var cost: Int { self == .quick ? 1 : 3 }
 }
 
@@ -45,9 +45,10 @@ struct TestRecord: Codable {
     let date: Date
     let misses: [Int]?
     let candidate: String?
+    let top: Match?
 
-    init(_ report: Report, kind: TestKind, misses: [Int]? = nil, candidate: String? = nil, date: Date = Date()) {
-        self.kind = kind; self.misses = misses; self.candidate = candidate
+    init(_ report: Report, kind: TestKind, misses: [Int]? = nil, candidate: String? = nil, top: Match? = nil, date: Date = Date()) {
+        self.top = top; self.kind = kind; self.misses = misses; self.candidate = candidate
         self.date = date; thread = report.thread; model = report.model
         effort = report.effort; provider = report.provider
     }
@@ -56,21 +57,34 @@ struct TestRecord: Codable {
             && (0..<1800).contains(now.timeIntervalSince(date))
     }
     var summary: String {
-        if kind == .quick {
-            guard let misses = misses else { return "回复格式不符，未计分" }
-            return "快测答对 \(4 - misses.count)/4 题"
-        }
-        guard let candidate = candidate else { return "指纹证据不足" }
-        return candidate == model ? "指纹与所选模型相符" : "指纹偏向 \(candidate)"
+        if kind == .quick { return misses.map { t("quickScore",4-$0.count) } ?? t("invalidQuick") }
+        return candidate ?? t("weak")
     }
-    var explanation: String {
-        if kind == .quick {
-            guard let misses = misses else { return "没有得到四个整数，请重试。" }
-            if misses.isEmpty { return "筛选、计算、排序和约束推理均通过。" }
-            return "未通过：" + misses.compactMap { QuickCheck.labels.indices.contains($0) ? QuickCheck.labels[$0] : nil }.joined(separator:"、")
+}
+
+/// Local checks and identification are independent. Only show a weight for
+/// complete batches. A rejected top match always carries an explicit caveat.
+struct Identity {
+    let model: String?
+    let weight: Double?
+    let label: String
+    let source: String
+    init(_ r: Report, _ record: TestRecord?) {
+        let batch = r.conversation
+        if let fp = record, fp.date > batch.sampled {
+            model = fp.top?.model ?? fp.candidate
+            weight = fp.top?.in_library_probability
+            source = t("external")
+            label = t(fp.candidate == nil ? "weak" : (fp.candidate == r.model ? "top" : "different"))
+        } else {
+            model = batch.ranking.first?.model
+            weight = batch.count == 3 ? batch.ranking.first?.in_library_probability : nil
+            source = t("chat")
+            if !batch.warning.isEmpty { label = batch.warning }
+            else if batch.count == 0 { label = t("notTested") }
+            else if batch.count < 3 { label = t("partial",batch.count) }
+            else { label = t(!batch.accepted ? "weak" : (model == r.model ? "top" : "different")) }
         }
-        guard let candidate = candidate else { return "三次独立请求的合并指纹未达判定阈值。" }
-        return candidate == model ? "三次独立请求的合并指纹与 \(model) 相符。" : "与所选 \(model) 不同，建议复测。"
     }
 }
 
@@ -78,53 +92,61 @@ enum Signal { case idle, observing, stable, verified, caution, risk }
 
 struct Assessment {
     let signal: Signal
-    let title: String
+    var title: String {
+        switch signal {
+        case .idle: return t("idle")
+        case .observing: return t("observe")
+        case .stable,.verified: return t("clear")
+        case .caution: return t("caution")
+        case .risk: return t("risk")
+        }
+    }
     let reason: String
     let samples: [TestRecord]
+    let identity: Identity
+
     init(_ r: Report, records: [TestRecord], now: Date = Date()) {
-        let valid = records.filter { $0.applies(to: r, now: now) }.sorted { $0.date > $1.date }
+        let valid = records.filter { $0.applies(to:r,now:now) }.sorted { $0.date > $1.date }
         let quick = valid.first { $0.kind == .quick }
-        let fingerprint = valid.first { $0.kind == .fingerprint }
-        samples = [quick, fingerprint].compactMap { $0 }.sorted { $0.date > $1.date }
-        let onlyCompaction = !r.issues.isEmpty && r.issues.allSatisfy { $0.hasPrefix("上下文已压缩") }
-        if let issue = r.qualityIssue {
-            signal = .risk; title = r.headline; reason = issue
-        } else if r.numericReply && (!r.conversation.warning.isEmpty || r.conversation.count > 0) {
-            let batch = r.conversation
-            if !batch.warning.isEmpty {
-                signal = .caution; title = "数字指纹 · 请复核"; reason = batch.warning
-            } else if batch.count < 3 {
-                signal = .observing; title = "数字指纹 · \(batch.count)/3"
-                reason = "已列出候选，再发 \(3-batch.count) 次数字题查看库内权重。"
-            } else {
-                let matched = r.model == batch.ranking.first?.model
-                signal = matched ? .verified : .caution
-                title = matched ? "会话指纹与模型相符" : "会话指纹与标识不同"
-                reason = "首位候选 \(batch.ranking.first?.model ?? "—")。同一会话的上下文可能影响结果。"
-            }
-        } else if let quick = quick, let misses = quick.misses, !misses.isEmpty {
-            signal = misses.count >= 2 ? .risk : .caution
-            title = quick.summary; reason = quick.explanation + "。建议复测。"
-        } else if let fp = fingerprint, let candidate = fp.candidate, candidate != r.model {
-            signal = .caution; title = "独立抽测指纹不符"; reason = fp.summary + "，建议复测。"
-        } else if r.aborted || (!r.issues.isEmpty && (!onlyCompaction || samples.isEmpty)) {
-            signal = .caution; title = r.headline
-            let detail = r.note.hasPrefix("上下文已压缩") ? "若回复遗漏前文，请重述关键要求。" : r.note
-            reason = (samples.first.map { $0.summary + "。 " } ?? "") + detail
-        } else if let result = samples.first {
-            let validResult = result.kind == .quick ? result.misses != nil : result.candidate != nil
-            signal = validResult ? .verified : .observing
-            title = result.summary
-            let context = onlyCompaction ? " 本轮已压缩，注意核对前文。" : ""
-            reason = result.explanation + " 独立抽测，不代表原回复。" + context
+        let fp = valid.first { $0.kind == .fingerprint }
+        samples = [quick,fp].compactMap { $0 }
+        identity = Identity(r,fp)
+        let issue = r.qualityIssue ?? ""
+        let alerts = r.issues.joined(separator:" ")
+        if let test = quick, (test.misses?.count ?? 0) >= 2 {
+            signal = .risk; reason = test.summary
+        } else if issue.contains("多次漏掉") {
+            signal = .risk; reason = t("repeatFail")
+        } else if !issue.isEmpty {
+            signal = .caution
+            if issue.contains("JSON") { reason = t("format") }
+            else if issue.contains("代码块") { reason = t("fence") }
+            else if issue.contains("字") { reason = t("limit") }
+            else if issue.contains("测试") { reason = t("testFail") }
+            else { reason = t("miss") }
+        } else if let test = quick, test.misses?.count == 1 {
+            signal = .caution; reason = test.summary
+        } else if alerts.contains("完全相同") || alerts.contains("为空") {
+            signal = .caution; reason = t(alerts.contains("为空") ? "empty" : "repeat")
+        } else if r.aborted || alerts.contains("执行错误") {
+            signal = .idle; reason = t("error")
+        } else if let test = quick, test.misses != nil {
+            signal = .verified; reason = test.summary
         } else if r.id.isEmpty {
-            signal = .idle; title = r.headline; reason = r.note
-        } else if let load = r.loadPercent, load >= 80 {
-            signal = .caution; title = "上下文较长 · 约 \(load)%"
-            reason = (r.stable >= 2 ? "近 \(r.stable) 轮模型和设置稳定。" : "") + "若开始遗漏要求，建议新开对话对照。"
+            signal = .idle; reason = t("noSession")
+        } else if !r.answered && r.completed.isEmpty {
+            signal = r.running ? .observing : .idle
+            reason = r.running ? r.model : t("unavailable")
         } else {
-            signal = r.checked ? .verified : (r.stable >= 2 || r.answered ? .stable : .observing)
-            title = r.headline; reason = r.note
+            signal = r.checked ? .verified : .stable
+            if let test = quick { reason = test.summary }
+            else if r.checked { reason = t("passed") }
+            else if alerts.contains("连续失败") { reason = t("command") }
+            else if alerts.contains("压缩") { reason = t("compact") }
+            else if !r.issues.isEmpty { reason = t("changed") }
+            else if let load = r.loadPercent, load >= 80 { reason = t("long",load) }
+            else if r.stable > 1 && !r.completed.suffix(r.stable).contains(where: { $0.alerts }) { reason = t("stable",r.stable) }
+            else { reason = t("normal") }
         }
     }
 }

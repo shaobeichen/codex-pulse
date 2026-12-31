@@ -7,7 +7,7 @@ import tempfile
 import time
 import unittest
 
-from windows.monitor import Batch, PROMPTS, Reader, Session, numbers
+from windows.monitor import Batch, PROMPTS, Reader, Session, numbers, t, TEMPLATES
 
 
 class WindowsMonitor(unittest.TestCase):
@@ -20,7 +20,7 @@ class WindowsMonitor(unittest.TestCase):
         batch.add(307,first,fake)
         batch.add(319,first,fake)
         self.assertEqual(batch.next_size(),319)
-        self.assertIn("重复",batch.warning)
+        self.assertEqual(t("duplicate"),batch.warning)
         for invalid in ("{}", "[1]", json.dumps([True]*319),json.dumps([356]*319)):
             batch.add(319,invalid,fake)
             self.assertEqual(len(batch.samples),1)
@@ -43,7 +43,26 @@ class WindowsMonitor(unittest.TestCase):
         self.assertIsNone(s.expected)
         s.settings({"model":"b"})
         self.assertIn("模型",s.notice)
-        self.assertEqual(PROMPTS["pelican"],"创建一个HTML，内容是SVG绘制一个鹈鹕骑骑士骑菠萝骑外星人骑北极熊骑东北虎骑小米su7骑自行车的2D动画，你不需要任何测试")
+        self.assertEqual(TEMPLATES["pelican"],"创建一个HTML，内容是SVG绘制一个鹈鹕骑骑士骑菠萝骑外星人骑北极熊骑东北虎骑小米su7骑自行车的2D动画，你不需要任何测试")
+
+    def test_grades_and_locale(self):
+        s = Session()
+        for lang in ("zh","en","ja"):
+            s.prompt(numbers(319,lang))
+            self.assertEqual(s.expected,319)
+        s.prompt("JSON 配列だけを返してください。")
+        self.assertEqual(s.rules, {"json":"array"})
+        s.prompt("JSON の例を見せてください。")
+        self.assertFalse(s.rules)
+        for i,level in enumerate(["caution","risk"]):
+            s.begin(str(i))
+            s.prompt("Return only JSON.")
+            s.finish("oops",None)
+            self.assertEqual(s.status()[1], t(level))
+        s.begin("3")
+        s.prompt("Return only JSON.")
+        s.finish("[]",None)
+        self.assertEqual(s.status()[1],t("clear"))
 
     def test_partial_log(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -69,7 +88,10 @@ class WindowsMonitor(unittest.TestCase):
             s.finish(json.dumps([(j*37+i)%355+1 for j in range(n)]),None)
             self.assertEqual(len(s.batch.samples),i+1)
             self.assertFalse(s.checked)
-            self.assertEqual(s.status()[0], "#2062bd" if i < 2 else "#b85c00")
+            self.assertEqual(s.status()[0], "#087951")
+            self.assertEqual("%" in s.identity()[1], i == 2)
+        self.assertEqual(len(s.batch.ranking),1)
         self.assertEqual(s.batch.ranking[0][0],"gpt-6.2-sol")
         self.assertAlmostEqual(s.batch.ranking[0][1],.988914,places=5)
-        self.assertIn("阈值",s.batch.warning)
+        self.assertEqual(t("weak"),s.batch.warning)
+        self.assertIn(t("weak"),s.identity()[1])

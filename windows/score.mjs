@@ -9,5 +9,5 @@ if (!Array.isArray(samples) || ![1,2,3].includes(samples.length) ||
 const result = analyzeGlobalOutputs(samples.map(a => ({text: JSON.stringify(a)})), bank);
 console.log(JSON.stringify({
   accepted: result.accepted_model,
-  ranking: result.results.slice(0,3).map(({model,in_library_probability}) => [model,in_library_probability])
+  ranking: result.results.slice(0,1).map(({model,in_library_probability}) => [model,in_library_probability])
 }));

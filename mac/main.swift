@@ -22,15 +22,15 @@ if args.dropFirst().first == "--quick-check" {
         exit(2)
     }
     let current = Monitor(root: sessions).poll()
-    guard current.id == args[3] else { print("会话已变化，未发出请求。"); exit(2) }
+    guard current.id == args[3] else { print(t("switch")); exit(2) }
     do {
         let record = try Probe().run(current, library: Fingerprint(resources: Bundle.main.resourceURL!), kind: .quick) { _ in }
         _ = RecentTests.save(record)
         UserDefaults.standard.synchronize()
-        print(current.model, current.effort, record.summary, record.explanation)
+        print(current.model, current.effort, record.summary)
         exit(record.misses == nil ? 1 : 0)
     } catch {
-        print((error as? ProbeError)?.rawValue ?? "无法完成检测。")
+        print((error as? ProbeError)?.message ?? t("failed"))
         exit(1)
     }
 }

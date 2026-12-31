@@ -33,4 +33,9 @@ jobs:
           Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase, System.Windows.Forms
           if (-not [System.Windows.Automation.AutomationElement]::RootElement) { throw 'Missing desktop' }
       - name: Start and close the desktop panel
-        run: python windows/app.py --smoke
+        run: |
+          foreach ($lang in @('zh','en','ja')) {
+            $env:PULSE_LANGUAGE = $lang
+            python windows/app.py --smoke
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

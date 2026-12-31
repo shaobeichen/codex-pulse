@@ -44,6 +44,9 @@ def rules_for(prompt):
     if request:
         shape = (request[1] or "").lower()
         rules["json"] = {"数组": "array", "对象": "object"}.get(shape, shape or True)
+    japanese = re.search(start + r"JSON *(配列|オブジェクト)? *(?:だけ|のみ)を?(?:出力|返答|返却|返し)(?:して|し|て)?(?:ください)?(?=[。！\s]|$)", plain, re.I)
+    if japanese:
+        rules["json"] = {"配列": "array", "オブジェクト": "object"}.get(japanese[1], True)
     if re.search(start + r"(?:请)?(?:不要|禁止|不得)(?:使用|包含|输出)?(?:\s*Markdown\s*)?代码块|"
                  + start + r"(?:no code (?:blocks|fences)|do not use code blocks)\b", plain, re.I):
         rules["no_fence"] = True

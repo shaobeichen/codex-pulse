@@ -35,10 +35,9 @@ final class PulseState: ObservableObject {
         if paused { return .secondary }
         switch assessment.signal {
         case .idle: return .secondary
-        case .observing: return .blue
-        case .stable: return .teal
-        case .verified: return Color(red: 0.08, green: 0.64, blue: 0.44)
-        case .caution: return .orange
+        case .observing: return .secondary
+        case .stable,.verified: return Color(red: 0.08, green: 0.64, blue: 0.44)
+        case .caution: return Color(red:0.92,green:0.67,blue:0.02)
         case .risk: return .red
         }
     }
@@ -70,7 +69,7 @@ final class PulseState: ObservableObject {
                 result = try job.run(captured, library: library, kind: kind) { i in
                     DispatchQueue.main.async { self.progress = "\(kind.label) · \(captured.model) · \(i)/\(kind.cost)" }
                 }
-            } catch { failure = (error as? ProbeError)?.rawValue ?? "无法完成检测。" }
+            } catch { failure = (error as? ProbeError)?.message ?? t("failed") }
             let output = result, message = failure
             DispatchQueue.main.async {
                 self.working = false; self.probe = nil
@@ -78,7 +77,7 @@ final class PulseState: ObservableObject {
                 if let output = output {
                     self.records = RecentTests.save(output)
                     if !output.applies(to: self.report, now: Date()) {
-                        self.progress = "抽测已完成，当前会话或设置已变化。"
+                        self.progress = t("switch")
                     }
                 }
             }
@@ -99,141 +98,96 @@ private struct PrimaryAction: ButtonStyle {
 
 struct Panel: View {
     @ObservedObject var state: PulseState
-    private var captured: Report { state.captured }
-    var r: Report { state.report }
     var result: Assessment { state.assessment }
-    var headline: String { state.paused ? "已暂停观察" : result.title }
-    func line(_ icon: String, _ label: String, _ value: String) -> some View {
-        HStack(spacing: 9) {
-            Image(systemName: icon).frame(width: 16).foregroundColor(.secondary)
-            Text(label).foregroundColor(.secondary)
-            Spacer()
-            Text(value).font(.system(size: 12, weight: .medium, design: .monospaced))
-                .lineLimit(1).minimumScaleFactor(0.75).textSelection(.enabled)
-        }.font(.system(size: 13))
+    var r: Report { state.report }
+    let repository = URL(string:"https://github.com/shaobeichen/codex-pulse")!
+
+    private var options: some View {
+        Menu {
+            if !r.id.isEmpty {
+                Text("#" + r.id + " · " + r.model + " · " + r.effort)
+                if let load = r.loadPercent { Text(t("long",load)) }
+            }
+            Button(t("probe")) { state.ask(.fingerprint) }
+                .disabled(state.paused || state.working || r.model.isEmpty)
+            Button(t(state.paused ? "resume" : "pause")) { state.paused.toggle() }
+            Toggle(t("alerts"),isOn:Binding(get:{state.alerts},set:{ _ in state.toggleAlerts() }))
+            Toggle(t("badge"),isOn:$state.showBadge)
+            if state.showBadge && state.placement == "手动定位" {
+                Button(t("reposition")) { state.resetPlacement?() }
+            }
+            if !state.canInsert { Button(t("guide")) { state.showGuide?() } }
+            Divider()
+            Link("Dubias",destination:URL(string:"https://lm.ikale.io/")!)
+            Link(t("help"),destination:repository)
+        } label: {
+            Image(systemName:"ellipsis").font(.system(size:16,weight:.semibold))
+                .frame(width:26,height:26).contentShape(Rectangle())
+        }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help(t("menu"))
     }
+
+    private var fingerprint: some View {
+        let fp = result.identity
+        return HStack(spacing:7) {
+            Image(systemName:"touchid").foregroundColor(.secondary)
+            if let name = fp.model {
+                Text(name).font(.system(size:13,weight:.semibold)).lineLimit(1).minimumScaleFactor(0.72)
+                Spacer(minLength:0)
+                Text(fp.label).font(.system(size:11)).foregroundColor(.secondary)
+                if let weight = fp.weight {
+                    Text(String(format:"%.1f%%",weight*100)).monospacedDigit().fontWeight(.semibold)
+                }
+            } else {
+                Text(t("fp")).font(.callout)
+                Spacer()
+                Text(fp.label).foregroundColor(.secondary).font(.callout)
+            }
+        }.help(fp.source + " · " + t("weight"))
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 4) {
-                Text("顺手留颗 Star，作者能高兴一整天").foregroundColor(.secondary)
+        VStack(alignment:.leading,spacing:13) {
+            HStack(spacing:4) {
+                Text(t("star")).foregroundColor(.secondary)
                 Text("·").foregroundColor(.secondary)
-                Link("行，给你一颗 Star",destination:URL(string:"https://github.com/shaobeichen/codex-pulse")!)
-                    .fontWeight(.medium).foregroundColor(.blue)
-            }.font(.system(size:12)).lineLimit(1).minimumScaleFactor(0.90)
-                .frame(maxWidth:.infinity,alignment:.center)
-            HStack(spacing: 7) {
-                Image(systemName: "waveform.path.ecg").foregroundColor(state.color).font(.system(size: 19, weight: .bold))
-                Text("Codex Pulse").font(.system(size: 15, weight: .semibold))
-                Spacer()
-                Button(action: { state.paused.toggle() }) {
-                    Image(systemName: state.paused ? "play.fill" : "pause.fill").frame(width: 22, height: 20)
-                }.help(state.paused ? "恢复观察" : "暂停观察")
-                Button(action: { state.toggleAlerts() }) {
-                    Image(systemName: state.alerts ? "bell.fill" : "bell.slash").frame(width: 22, height: 20)
-                }.help(state.alerts ? "关闭异常通知" : "开启异常通知")
-            }.buttonStyle(.plain)
-            VStack(alignment: .leading, spacing: 7) {
+                Link(t("starLink"),destination:repository).foregroundColor(.blue).fontWeight(.medium)
+            }.font(.system(size:11.5)).lineLimit(1).minimumScaleFactor(0.84)
+                .frame(maxWidth:.infinity)
+            HStack(spacing:11) {
+                Image(systemName:state.badgeSymbol).font(.system(size:22,weight:.semibold))
+                    .foregroundColor(state.color).frame(width:42,height:42)
+                    .background(Circle().fill(state.color.opacity(0.13)))
+                VStack(alignment:.leading,spacing:4) {
+                    Text(state.paused ? t("paused") : result.title)
+                        .font(.system(size:18,weight:.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    if !state.paused && !result.reason.isEmpty {
+                        Text(result.reason).foregroundColor(.secondary).font(.system(size:12))
+                    }
+                }
+                Spacer(minLength:0)
+                options
+            }.help("Codex Pulse · " + r.model + " " + r.effort)
+            fingerprint
+            if state.asking {
+                Text(t("confirm",state.selection.label,state.captured.model,state.selection.cost))
+                    .font(.callout).fixedSize(horizontal:false,vertical:true)
                 HStack {
-                    Circle().fill(state.color).frame(width: 9, height: 9)
-                    Text(headline).font(.system(size: 18, weight: .semibold))
+                    Button(t("cancel")) { state.asking = false }.buttonStyle(.plain)
                     Spacer()
-                    if !r.id.isEmpty { Text("#" + r.id).font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary) }
+                    Button(t("begin")) { state.start(state.captured) }.buttonStyle(PrimaryAction())
                 }
-                Text(state.paused ? "显示暂停前的状态。" : result.reason)
-                    .font(.system(size: 12)).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
-            }.padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 12).fill(state.color.opacity(0.11)))
-            Group {
-                VStack(spacing: 11) {
-                    line("cpu", "模型标识", r.model.isEmpty ? "未知" : r.model)
-                    line("slider.horizontal.3", "推理设置", r.effort.isEmpty ? "未知" : r.effort)
-                    if let tokens = r.reasoning { line("bolt", "本轮推理 Token", String(tokens)) }
-                    if let load = r.loadPercent {
-                        line("rectangle.stack", "最近请求输入 / 窗口", "约 \(load)%")
-                    }
-                    if r.commands > 0 { line("terminal", "本轮命令正常退出", "\(r.commands - r.failures) / \(r.commands)") }
-                    if r.compactions > 0 { line("arrow.down.right.and.arrow.up.left", "已观察到压缩", "\(r.compactions) 次") }
-                    if !r.checks.isEmpty { line("checkmark.circle", "明确要求通过", "\(r.checks.filter { $0 }.count) / \(r.checks.count)") }
-                    if !r.completed.isEmpty {
-                        HStack {
-                            Text("最近 \(r.completed.count) 轮").font(.callout)
-                            Spacer()
-                            Text("\(r.completed.filter { $0.alerts }.count) 轮有提醒").font(.caption).foregroundColor(.secondary)
-                        }
-                        HStack(spacing: 4) {
-                            ForEach(Array(r.completed.enumerated()), id: \.offset) { _, evidence in
-                                Capsule().fill(evidence.alerts ? Color.orange : Color.teal.opacity(0.65)).frame(height: 5)
-                            }
-                        }.help("从左到右按完成时间排列。橙色有提醒，青色未触发规则。")
-                        Text("仅检查设置变化和可见行为，不能证明答案正确。")
-                            .font(.caption).foregroundColor(.secondary).frame(maxWidth:.infinity, alignment:.leading)
-                    }
-                }.padding(.horizontal, 3)
-                Divider()
-                Group {
-                    ForEach(result.samples, id: \.kind) { record in
-                        HStack {
-                            Text(record.date.formatted(date: .omitted, time: .shortened))
-                            Text(record.summary).fontWeight(.medium)
-                            Spacer()
-                        }.font(.callout)
-                    }
-                    if !result.samples.isEmpty {
-                        Text("独立请求 · 同会话同设置下保留 30 分钟").font(.caption).foregroundColor(.secondary)
-                    }
-                    if state.asking {
-                        Text("\(state.selection == .quick ? "用 4 道随机题检查筛选、计算、排序和约束推理" : "用 ModelTrace 比较数字指纹")。忽略用户配置，可能与当前路由不同。用本机 Codex 的默认登录向 \(captured.model) 发出 \(state.selection.cost) 次独立请求，消耗额度，不带原对话。")
-                            .font(.callout).fixedSize(horizontal: false, vertical: true)
-                        HStack {
-                            Button("取消") { state.asking = false }.buttonStyle(.plain).padding(.horizontal, 8)
-                            Spacer()
-                            Button("开始\(state.selection.label)") { state.start(captured) }.buttonStyle(PrimaryAction())
-                        }
-                    } else {
-                        if !state.progress.isEmpty {
-                            Text(state.progress).font(.callout).fixedSize(horizontal: false, vertical: true)
-                        }
-                        if state.working {
-                            Button("停止检测") { state.probe?.cancel() }
-                        } else {
-                            HStack(spacing: 8) {
-                                Button { state.ask(.quick) } label: {
-                                    Text("能力快测 · 1 次").frame(maxWidth:.infinity).padding(.vertical,4)
-                                }.buttonStyle(PrimaryAction())
-                                Button { state.ask(.fingerprint) } label: {
-                                    Text("模型指纹 · 3 次").frame(maxWidth:.infinity).padding(.vertical,8)
-                                        .background(RoundedRectangle(cornerRadius:7).fill(Color.secondary.opacity(0.12)))
-                                }.buttonStyle(.plain)
-                            }.disabled(r.model.isEmpty || state.paused)
-                        }
-                    }
+            } else if state.working {
+                HStack {
+                    Text(state.progress.isEmpty ? t("running") : state.progress).font(.callout)
+                    Spacer()
+                    Button(t("stop")) { state.probe?.cancel() }.buttonStyle(.plain)
                 }
+            } else {
+                if !state.progress.isEmpty { Text(state.progress).font(.callout).foregroundColor(.secondary) }
+                if let prompts = Shortcuts.shared { QuickPanel(state:state,prompts:prompts) }
             }
-            Group {
-                if let prompts = Shortcuts.shared {
-                    ConversationRanking(batch:r.conversation)
-                    Divider()
-                    QuickPanel(state:state,prompts:prompts)
-                }
-            }
-            HStack {
-                Toggle("输入框旁显示图标", isOn: $state.showBadge).toggleStyle(.switch).controlSize(.small)
-                Spacer()
-                if state.showBadge && state.placement == "手动定位" {
-                    Button("重置位置") { state.resetPlacement?() }.buttonStyle(.link)
-                }
-            }.font(.callout)
-            if state.showBadge {
-                Text("\(state.placement) · 拖动图标可校准。显示最近写入的会话。")
-                    .font(.caption).foregroundColor(.secondary)
-            }
-            if state.notificationError { Text("请在系统设置中允许通知。").foregroundColor(.orange).font(.caption) }
-            HStack {
-                Text(r.id.isEmpty ? "本地观察 · 无额外请求" : "最近写入  " + r.date.formatted(date: .abbreviated, time: .shortened))
-                Spacer()
-                Link("说明", destination: URL(string:"https://github.com/shaobeichen/codex-pulse")!)
-            }.font(.caption).foregroundColor(.secondary)
-        }.padding(18).frame(width: 354).fixedSize(horizontal: false, vertical: true)
+            if state.notificationError { Text(t("alertFailed")).font(.callout) }
+        }.padding(16).frame(width:354).fixedSize(horizontal:false,vertical:true)
     }
 }
 
@@ -313,8 +267,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         guard recent[key] == nil else { return }
         recent[key] = Date()
         let content = UNMutableNotificationContent()
-        content.title = "Codex Pulse · 建议复核"
-        content.body = r.note
+        let assessment = Assessment(r,records:state.records)
+        content.title = "Codex Pulse"
+        content.body = assessment.reason
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,

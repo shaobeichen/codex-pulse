@@ -34,8 +34,8 @@ enum Composer {
             let name = ["AXPlaceholderValue","AXIdentifier","AXDescription","AXTitle"].compactMap {
                 attribute(item,$0) as? String
             }.joined(separator:" ")
-            if name.matches("search|find|terminal|搜索|查找|终端|password|密码") { return false }
-            return role == "AXTextArea" || name.matches("message|prompt|ask|codex|输入|消息|提问|質問")
+            if name.matches("search|find|terminal|搜索|查找|终端|password|密码|検索|ターミナル|パスワード") { return false }
+            return role == "AXTextArea" || name.matches("message|prompt|ask|codex|输入|消息|提问|質問|メッセージ|入力")
         }
         if let item = element(app,kAXFocusedUIElementAttribute), composer(item) { return item }
         for dy in [82,68,106,135] {
@@ -87,7 +87,7 @@ enum Composer {
 private struct PromptButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size:13,weight:.medium))
+            .font(.system(size:12,weight:.medium))
             .foregroundColor(Color(red:0.09,green:0.45,blue:0.90))
             .padding(.vertical,9)
             .background(RoundedRectangle(cornerRadius:8).fill(Color.blue.opacity(configuration.isPressed ? 0.23 : 0.11)))
@@ -101,64 +101,30 @@ struct QuickPanel: View {
     var batch: ConversationSamples { state.report.conversation }
     private func shortcut(_ title: String, icon: String, prompt: String) -> some View {
         Button { state.insertPrompt?(prompt) } label: {
-            HStack { Image(systemName:icon); Text(title) }.frame(maxWidth:.infinity)
+            HStack(spacing:4) { Image(systemName:icon); Text(title) }.frame(maxWidth:.infinity)
         }.help(prompt)
          .onDrag { NSItemProvider(object:prompt as NSString) }
     }
     var body: some View {
-        VStack(alignment:.leading,spacing:8) {
-            HStack {
-                Text("快捷会话").fontWeight(.semibold)
-                Spacer()
-                Text(state.canInsert ? "只填入 · 不发送" : "点击复制 · ⌘V 粘贴")
-                    .font(.caption).foregroundColor(.secondary)
-            }
-            HStack {
-                shortcut("鹈鹕生图",icon:"bird",prompt:prompts.pelican)
-                shortcut("数字指纹",icon:"number",prompt:prompts.prompt(batch.next(prompts)))
-            }.buttonStyle(PromptButton())
-            if !state.canInsert {
+        VStack(spacing:8) {
+            HStack(spacing:7) {
+                Button { state.ask(.quick) } label: {
+                    HStack(spacing:4) { Image(systemName:"bolt.fill"); Text(t("quick")) }.frame(maxWidth:.infinity)
+                }.disabled(state.paused || state.report.model.isEmpty)
+                 .opacity(state.paused || state.report.model.isEmpty ? 0.45 : 1)
+                shortcut(t("pelican"),icon:"bird",prompt:prompts.pelican)
+                shortcut(t("numbers"),icon:"number",prompt:prompts.prompt(batch.next(prompts)))
+            }.buttonStyle(PromptButton()).lineLimit(1).minimumScaleFactor(0.76)
+            if !state.canInsert || !state.composerMessage.isEmpty {
                 HStack {
-                    Text("也可拖到输入框，无需授权。").foregroundColor(.secondary)
-                    Spacer()
-                    Button("设置自动填入…") { state.showGuide?() }
-                        .buttonStyle(.plain).foregroundColor(.blue).fontWeight(.medium)
+                    Text(state.composerMessage.isEmpty ? t("copy") : state.composerMessage)
+                        .foregroundColor(.secondary)
+                    Spacer(minLength:3)
+                    if !state.canInsert {
+                        Button(t("guide")) { state.showGuide?() }.buttonStyle(.plain).foregroundColor(.blue)
+                    }
                 }.font(.caption)
             }
-            if !state.composerMessage.isEmpty {
-                Text(state.composerMessage).font(.callout).foregroundColor(.primary)
-                    .fixedSize(horizontal:false,vertical:true)
-            }
-        }.font(.callout)
-    }
-}
-
-struct ConversationRanking: View {
-    let batch: ConversationSamples
-    var body: some View {
-        if batch.count > 0 || !batch.warning.isEmpty {
-            VStack(alignment:.leading,spacing:8) {
-                if batch.count > 0 {
-                    HStack {
-                        Text("当前会话 · 数字指纹  \(batch.count)/3").fontWeight(.medium)
-                        Spacer()
-                        Link("Dubias ↗",destination:URL(string:"https://lm.ikale.io/")!).foregroundColor(.blue)
-                    }
-                    ForEach(Array(batch.ranking.enumerated()),id:\.offset) { i, item in
-                        HStack {
-                            Text("\(i+1)   " + item.model).lineLimit(1).minimumScaleFactor(0.75)
-                            Spacer()
-                            if batch.count == 3 {
-                                ProgressView(value:item.in_library_probability).tint(.blue).frame(width:74)
-                                Text(String(format:"%.1f%%", item.in_library_probability*100)).monospacedDigit()
-                            }
-                        }.font(.caption)
-                    }
-                    Text(batch.count == 3 ? "ModelTrace 库内相对权重，不能证明真实身份。" : "ModelTrace 暂列前三 · 再发送 \(3-batch.count) 次数字题查看权重。")
-                        .font(.caption).foregroundColor(.secondary)
-                }
-                if !batch.warning.isEmpty { Text(batch.warning).font(.caption).foregroundColor(.orange) }
-            }.font(.callout)
         }
     }
 }

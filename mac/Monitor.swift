@@ -21,8 +21,13 @@ struct Rules {
             .replacingOccurrences(of: #"(?ms)(\x60{3}|~~~).*?(?:\1|\z)|\x60[^\x60\n]*\x60|^>[^\n]*"#, with: "", options: .regularExpression)
         let start = #"(?:^|[。！？；，、：,;:\n])[ \t]*"#
         let req = p.match(start + #"(?:(?:请)?[只仅](?:能)?(?:输出|返回|回复)[ ]*(?:有效的?|合法的?|纯)?[ ]*JSON|(?:please )?(?:output|return) (?:only json|json only))(?![a-z0-9_]| *(?:或|or\b|schema\b|lines\b)) *(?:数组|对象|array\b|object\b)?"#)
-        json = req != nil
-        if let req = req {
+        let japanese = p.match(start + #"JSON *(配列|オブジェクト)? *(?:だけ|のみ)を?(?:出力|返答|返却|返し)(?:して|し|て)?(?:ください)?(?=[。！\s]|$)"#)
+        json = req != nil || japanese != nil
+        if let japanese = japanese {
+            if japanese.contains("配列") { shape = "数组" }
+            if japanese.contains("オブジェクト") { shape = "对象" }
+        }
+        if japanese == nil, let req = req {
             if req.matches("数组|array") { shape = "数组" }
             if req.matches("对象|object") { shape = "对象" }
         }
@@ -170,7 +175,7 @@ struct Session {
         if let expected = expected, let root = Bundle.main.resourceURL {
             report.numericReply = true
             report.conversation.align(model:report.model, effort:report.effort, provider:report.provider, now:eventTime)
-            report.conversation.add(answer, expected:expected, library:Fingerprint(resources:root))
+            report.conversation.add(answer, expected:expected, library:Fingerprint(resources:root), date:eventTime)
         }
         if answer.count >= 80, let prompt = promptHash, let previous = lastPromptHash,
            prompt != previous, lastAnswerHash == answer.hashValue {

@@ -1,0 +1,432 @@
+{
+  "star": {
+    "zh": "顺手留颗 Star，作者能高兴一整天",
+    "en": "A star would make our day",
+    "ja": "Star で応援してもらえると嬉しいです"
+  },
+  "starLink": {
+    "zh": "行，给你一颗 Star",
+    "en": "Star on GitHub",
+    "ja": "Star を贈る"
+  },
+  "clear": {
+    "zh": "未见降智迹象",
+    "en": "No signs of decline",
+    "ja": "劣化の兆候なし"
+  },
+  "caution": {
+    "zh": "疑似轻度降智",
+    "en": "Possible quality drop",
+    "ja": "品質低下の可能性"
+  },
+  "risk": {
+    "zh": "明显异常，疑似降智",
+    "en": "Likely quality drop",
+    "ja": "品質低下の疑いが強い"
+  },
+  "idle": {
+    "zh": "等待 Codex 回复",
+    "en": "Waiting for a reply",
+    "ja": "応答を待っています"
+  },
+  "paused": {
+    "zh": "监测已暂停",
+    "en": "Monitoring paused",
+    "ja": "監視を一時停止中"
+  },
+  "observe": {
+    "zh": "正在观察本轮",
+    "en": "Checking this turn",
+    "ja": "確認中"
+  },
+  "noSession": {
+    "zh": "打开本机 Codex 对话",
+    "en": "Open a local Codex chat",
+    "ja": "ローカルの会話を開いてください"
+  },
+  "unavailable": {
+    "zh": "本轮未完成",
+    "en": "Turn incomplete",
+    "ja": "応答が未完了です"
+  },
+  "changed": {
+    "zh": "模型或推理设置已变化",
+    "en": "Model or effort changed",
+    "ja": "モデルまたは推論設定が変わりました"
+  },
+  "compact": {
+    "zh": "上下文已压缩",
+    "en": "Context compacted",
+    "ja": "コンテキスト圧縮済み"
+  },
+  "long": {
+    "zh": "上下文已用 {0}%",
+    "en": "Context usage {0}%",
+    "ja": "コンテキスト使用率 {0}%"
+  },
+  "stable": {
+    "zh": "近 {0} 轮未触发质量提醒",
+    "en": "No quality flags in {0} recent turns",
+    "ja": "直近 {0} ターンで品質警告なし"
+  },
+  "normal": {
+    "zh": "本轮未触发质量提醒",
+    "en": "No quality flags this turn",
+    "ja": "今回の品質警告なし"
+  },
+  "passed": {
+    "zh": "本轮可核验要求通过",
+    "en": "Checked instructions passed",
+    "ja": "確認できた指示を満たしました"
+  },
+  "quickScore": {
+    "zh": "能力快测 · {0}/4 题正确",
+    "en": "Quick check · {0}/4 correct",
+    "ja": "推論テスト · 4 問中 {0} 問正解"
+  },
+  "miss": {
+    "zh": "漏掉明确要求",
+    "en": "Missed an instruction",
+    "ja": "指示の見落とし"
+  },
+  "format": {
+    "zh": "回复不符合 JSON 要求",
+    "en": "JSON requirement missed",
+    "ja": "JSON の指定に違反"
+  },
+  "limit": {
+    "zh": "超过字数限制",
+    "en": "Length limit exceeded",
+    "ja": "文字数を超過"
+  },
+  "fence": {
+    "zh": "出现禁止的代码块",
+    "en": "Unexpected code block",
+    "ja": "禁止されたコードブロックを検出"
+  },
+  "repeatFail": {
+    "zh": "近期多次漏掉明确要求",
+    "en": "Repeated instruction misses",
+    "ja": "指示の見落としが複数回"
+  },
+  "empty": {
+    "zh": "最终回复为空",
+    "en": "Empty final reply",
+    "ja": "最終回答が空です"
+  },
+  "repeat": {
+    "zh": "不同问题得到相同长回复",
+    "en": "Identical replies to different questions",
+    "ja": "別の質問に同じ長文で回答"
+  },
+  "testFail": {
+    "zh": "测试失败后仍报告通过",
+    "en": "Pass claimed after a test failure",
+    "ja": "失敗したテストを合格と報告"
+  },
+  "command": {
+    "zh": "同一命令连续失败",
+    "en": "Repeated command failure",
+    "ja": "同じコマンドが連続で失敗"
+  },
+  "error": {
+    "zh": "请求或执行中断",
+    "en": "Request or task interrupted",
+    "ja": "リクエストまたは実行が中断"
+  },
+  "quick": {
+    "zh": "能力快测",
+    "en": "Quick check",
+    "ja": "推論テスト"
+  },
+  "fp": {
+    "zh": "模型指纹",
+    "en": "Fingerprint",
+    "ja": "モデル指紋"
+  },
+  "pelican": {
+    "zh": "鹈鹕生图",
+    "en": "Pelican SVG",
+    "ja": "ペリカン描画"
+  },
+  "numbers": {
+    "zh": "数字指纹",
+    "en": "Numbers",
+    "ja": "数字テスト"
+  },
+  "notTested": {
+    "zh": "尚未检测",
+    "en": "Not tested",
+    "ja": "未測定"
+  },
+  "top": {
+    "zh": "库内权重",
+    "en": "Top match",
+    "ja": "最有力候補"
+  },
+  "partial": {
+    "zh": "初步匹配 · {0}/3",
+    "en": "Preliminary · {0}/3",
+    "ja": "暫定 · {0}/3"
+  },
+  "weak": {
+    "zh": "未达阈值",
+    "en": "Inconclusive",
+    "ja": "判定保留"
+  },
+  "different": {
+    "zh": "与所选不同",
+    "en": "Selection differs",
+    "ja": "選択と不一致"
+  },
+  "weight": {
+    "zh": "ModelTrace 库内相对权重，不代表换模概率",
+    "en": "Relative weight in ModelTrace, not the probability of a switch",
+    "ja": "ModelTrace の候補内での相対値です。モデル変更の確率ではありません"
+  },
+  "chat": {
+    "zh": "当前会话",
+    "en": "Current chat",
+    "ja": "現在の会話"
+  },
+  "external": {
+    "zh": "独立抽测",
+    "en": "Separate probe",
+    "ja": "独立テスト"
+  },
+  "retry": {
+    "zh": "样本无效，请重试",
+    "en": "Invalid sample. Retry.",
+    "ja": "サンプルが無効です。再試行してください"
+  },
+  "duplicate": {
+    "zh": "重复样本未计入",
+    "en": "Duplicate sample ignored",
+    "ja": "重複サンプルを除外"
+  },
+  "bank": {
+    "zh": "无法加载指纹库",
+    "en": "Cannot load fingerprint data",
+    "ja": "指紋データを読み込めません"
+  },
+  "node": {
+    "zh": "评分需要 Node.js 22",
+    "en": "Scoring requires Node.js 22",
+    "ja": "採点には Node.js 22 が必要です"
+  },
+  "menu": {
+    "zh": "更多选项",
+    "en": "More options",
+    "ja": "その他"
+  },
+  "pause": {
+    "zh": "暂停监测",
+    "en": "Pause monitoring",
+    "ja": "監視を一時停止"
+  },
+  "resume": {
+    "zh": "恢复监测",
+    "en": "Resume monitoring",
+    "ja": "監視を再開"
+  },
+  "alerts": {
+    "zh": "异常通知",
+    "en": "Notifications",
+    "ja": "通知"
+  },
+  "alertFailed": {
+    "zh": "请在系统设置中允许通知",
+    "en": "Enable notifications in System Settings",
+    "ja": "システム設定で通知を許可してください"
+  },
+  "badge": {
+    "zh": "显示输入框浮标",
+    "en": "Show floating badge",
+    "ja": "フローティングアイコンを表示"
+  },
+  "reposition": {
+    "zh": "重置浮标位置",
+    "en": "Reset position",
+    "ja": "位置をリセット"
+  },
+  "guide": {
+    "zh": "设置自动填入",
+    "en": "Set up autofill",
+    "ja": "自動入力の設定"
+  },
+  "help": {
+    "zh": "使用说明",
+    "en": "User guide",
+    "ja": "使い方"
+  },
+  "probe": {
+    "zh": "独立指纹检测 · 3 次请求",
+    "en": "Fingerprint · 3 requests",
+    "ja": "独立指紋テスト · 3 回"
+  },
+  "begin": {
+    "zh": "开始检测",
+    "en": "Start test",
+    "ja": "開始"
+  },
+  "cancel": {
+    "zh": "取消",
+    "en": "Cancel",
+    "ja": "キャンセル"
+  },
+  "stop": {
+    "zh": "停止",
+    "en": "Stop",
+    "ja": "停止"
+  },
+  "confirm": {
+    "zh": "{0} · 使用 CLI 默认登录向 {1} 发送 {2} 次独立请求。消耗额度，不带原对话，路由可能不同。",
+    "en": "{0} · Requests to {1} with your default CLI login: {2}. Uses quota. Your chat is excluded and routing may differ.",
+    "ja": "{0} · CLI の既定のログインで {1} に {2} 回送信します。利用枠を使います。会話は含まず、経路が異なる場合があります。"
+  },
+  "running": {
+    "zh": "检测中",
+    "en": "Checking",
+    "ja": "テスト中"
+  },
+  "switch": {
+    "zh": "抽测完成，会话或设置已变化",
+    "en": "Test finished for another chat or setting",
+    "ja": "別の会話または設定のテストが完了しました"
+  },
+  "invalidQuick": {
+    "zh": "快测格式不符，未评分",
+    "en": "Quick check could not be scored",
+    "ja": "推論テストを採点できません"
+  },
+  "missing": {
+    "zh": "找不到本机 Codex CLI",
+    "en": "Codex CLI not found",
+    "ja": "Codex CLI が見つかりません"
+  },
+  "failed": {
+    "zh": "抽测失败，请检查 CLI 登录与版本",
+    "en": "Test failed. Check CLI login and version.",
+    "ja": "CLI のログインとバージョンを確認してください"
+  },
+  "timeout": {
+    "zh": "抽测超时，已停止",
+    "en": "Test timed out",
+    "ja": "タイムアウトしました"
+  },
+  "unknown": {
+    "zh": "该模型或提供方不支持独立抽测",
+    "en": "Unsupported model or provider",
+    "ja": "このモデルまたはプロバイダーは非対応です"
+  },
+  "cancelled": {
+    "zh": "抽测已取消",
+    "en": "Test cancelled",
+    "ja": "テストを中止しました"
+  },
+  "copy": {
+    "zh": "复制后按 ⌘V 粘贴，或拖入输入框",
+    "en": "Copy and press ⌘V, or drag into chat",
+    "ja": "コピー後 ⌘V、またはドラッグ"
+  },
+  "copied": {
+    "zh": "已复制，在输入框按 ⌘V 粘贴",
+    "en": "Copied. Press ⌘V in the chat.",
+    "ja": "コピー済み。入力欄で ⌘V"
+  },
+  "winCopied": {
+    "zh": "已复制，在输入框按 Ctrl+V 粘贴",
+    "en": "Copied. Press Ctrl+V in the chat.",
+    "ja": "コピー済み。入力欄で Ctrl+V"
+  },
+  "draft": {
+    "zh": "请确认草稿后发送",
+    "en": "Review the draft before sending",
+    "ja": "下書きを確認してから送信してください"
+  },
+  "copyError": {
+    "zh": "复制失败，请拖到输入框",
+    "en": "Could not copy. Drag to the chat.",
+    "ja": "コピーできません。ドラッグしてください"
+  },
+  "badgeHelp": {
+    "zh": "点击查看详情，拖动调整位置",
+    "en": "Click for details or drag to reposition",
+    "ja": "クリックで詳細、ドラッグで移動"
+  },
+  "guideTitle": {
+    "zh": "让 Pulse 直接填入提示词",
+    "en": "Insert prompts with one click",
+    "ja": "クリックでプロンプトを入力"
+  },
+  "guideIntro": {
+    "zh": "辅助功能允许应用控制其他应用。Pulse 用它定位模型按钮和填写草稿，不会自动发送。",
+    "en": "Accessibility lets apps control other apps. Pulse uses it to locate the model selector and fill drafts. It never sends them.",
+    "ja": "アクセシビリティは他のアプリの操作を許可します。Pulse はモデルの位置を確認し下書きを入力します。自動送信はしません。"
+  },
+  "openSettings": {
+    "zh": "打开辅助功能设置",
+    "en": "Open Accessibility",
+    "ja": "設定を開く"
+  },
+  "path": {
+    "zh": "系统设置 → 隐私与安全性 → 辅助功能",
+    "en": "System Settings → Privacy & Security → Accessibility",
+    "ja": "システム設定 → プライバシーとセキュリティ → アクセシビリティ"
+  },
+  "enable": {
+    "zh": "打开 Codex Pulse 旁的开关",
+    "en": "Turn on Codex Pulse",
+    "ja": "Codex Pulse をオンにする"
+  },
+  "addApp": {
+    "zh": "找不到应用？点「在访达中显示」，将 Codex Pulse.app 拖进列表，也可以点「＋」添加。",
+    "en": "Missing from the list? Use Show in Finder and drag Codex Pulse.app into the list, or add it with +.",
+    "ja": "一覧にない場合は「Finder に表示」で Codex Pulse.app を探し、ドラッグまたは「＋」で追加します。"
+  },
+  "auth": {
+    "zh": "按系统提示确认",
+    "en": "Confirm in macOS",
+    "ja": "macOS で確認する"
+  },
+  "authNote": {
+    "zh": "使用触控 ID 或输入 Mac 密码。授权后此窗口会自动更新。",
+    "en": "Use Touch ID or your Mac password. This guide updates automatically.",
+    "ja": "Touch ID または Mac のパスワードで確認すると表示が更新されます。"
+  },
+  "manual": {
+    "zh": "请按第 1 步手动打开设置",
+    "en": "Follow step 1 to open Settings manually.",
+    "ja": "手順 1 に従って設定を開いてください。"
+  },
+  "finder": {
+    "zh": "在访达中显示",
+    "en": "Show in Finder",
+    "ja": "Finder に表示"
+  },
+  "enabled": {
+    "zh": "已开启自动填入",
+    "en": "Autofill enabled",
+    "ja": "自動入力が有効です"
+  },
+  "enabledNote": {
+    "zh": "回到 Codex，点浮标选择提示词，确认草稿后再发送。",
+    "en": "Return to Codex and choose a prompt. Review the draft before sending.",
+    "ja": "Codex でプロンプトを選び、下書きを確認してから送信してください。"
+  },
+  "skip": {
+    "zh": "暂不开启",
+    "en": "Not now",
+    "ja": "今はしない"
+  },
+  "instead": {
+    "zh": "也可以只复制，用 ⌘V 粘贴。",
+    "en": "You can still paste with ⌘V.",
+    "ja": "⌘V でも貼り付けできます。"
+  },
+  "done": {
+    "zh": "完成",
+    "en": "Done",
+    "ja": "完了"
+  }
+}

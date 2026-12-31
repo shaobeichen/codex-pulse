@@ -2,13 +2,14 @@ import Foundation
 import JavaScriptCore
 
 enum ProbeError: String, Error {
-    case missing = "找不到本机 Codex CLI，请安装或更新 Codex。"
-    case failed = "请求失败，请检查 CLI 登录状态、可用模型和版本。"
-    case timeout = "单次检测超过 180 秒，已停止。"
-    case invalid = "数字样本不完整或格式有误，未评分。"
-    case unknown = "当前模型未收录或来源未知，未发起检测。"
-    case bank = "无法加载本地 ModelTrace 指纹库。"
-    case cancelled = "已取消后续检测。"
+    var message: String { t(self == .invalid ? "retry" : rawValue) }
+    case missing
+    case failed
+    case timeout
+    case invalid
+    case unknown
+    case bank
+    case cancelled
 }
 
 struct Fingerprint {
@@ -51,7 +52,7 @@ struct Fingerprint {
         guard js.exception == nil, let result = value, result.forProperty("used_outputs")?.toInt32() == Int32(samples.count),
               let candidate = result.forProperty("accepted_model") else { throw ProbeError.bank }
         guard let rows = result.forProperty("results")?.toArray() as? [Object] else { throw ProbeError.bank }
-        let ranking = rows.prefix(3).compactMap { row -> Match? in
+        let ranking = rows.prefix(1).compactMap { row -> Match? in
             guard let name = row["model"] as? String,
                   let weight = row["in_library_probability"] as? Double, (0...1).contains(weight) else { return nil }
             return Match(model:name, in_library_probability:weight)
@@ -95,7 +96,8 @@ final class Probe {
             let answer = try request(executable, report, "请逐项凭第一反应选择 \(n) 个 1 至 355 之间的整数，包含两端。可以重复，保留原顺序，不要刻意构造规律。不要使用任何工具或代码。只返回一个 JSON 整数数组，不要解释或加代码围栏。")
             samples.append(try Fingerprint.validate(answer, expected: n))
         }
-        return TestRecord(report, kind: .fingerprint, candidate: try library.score(samples))
+        let result = try library.analyze(samples)
+        return TestRecord(report, kind: .fingerprint, candidate:result.candidate, top:result.ranking.first)
     }
 
     func request(_ cli: URL, _ report: Report, _ prompt: String) throws -> String {

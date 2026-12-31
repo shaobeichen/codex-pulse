@@ -24,7 +24,7 @@ enum Tests {
         for (screen, visible) in displays {
             for x in [visible.minX + 8, visible.midX, visible.maxX - 32] {
                 let anchor = CGRect(x: x, y: visible.minY + 24, width: 26, height: 26)
-                for height in [420, 525, 790] {
+                for height in [180, 201, 420, 525, 790] {
                     let size = CGSize(width: 354, height: height)
                     let rect = Placement.details(anchor: anchor, size: size, screen: screen, visible: visible)
                     precondition(visible.insetBy(dx: 16, dy: 16).contains(rect))
@@ -85,9 +85,12 @@ enum Tests {
         precondition((try? Fingerprint.validate(array, expected: 325)) == array)
         precondition((try? Fingerprint.validate("hello" + array, expected: 325)) == nil)
         let library = Fingerprint(resources: URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("vendor/ModelTrace"))
+        precondition(!Rules("JSON 配列だけを返してください。").failures("{}").isEmpty)
+        precondition(!Rules("JSON の例を見せてください。").active)
         let prompts = Shortcuts.shared!
         precondition(prompts.pelican == "创建一个HTML，内容是SVG绘制一个鹈鹕骑骑士骑菠萝骑外星人骑北极熊骑东北虎骑小米su7骑自行车的2D动画，你不需要任何测试")
         var conversation = Session()
+        conversation.report.id = "sample"
         for (i,n) in prompts.counts.enumerated() {
             conversation.begin(String(i))
             conversation.model("gpt-demo")
@@ -97,12 +100,12 @@ enum Tests {
             conversation.finish(String(describing:values))
             precondition(conversation.report.conversation.count == i+1, conversation.report.conversation.warning)
             let indicator = Assessment(conversation.report,records:[])
-            precondition(!conversation.report.checked && indicator.signal == (i < 2 ? .observing : .caution))
+            precondition(!conversation.report.checked && indicator.signal == .stable && (indicator.identity.weight != nil) == (i == 2))
         }
         var batch = conversation.report.conversation
-        precondition(batch.ranking.first?.model == "gpt-6.2-sol")
+        precondition(batch.ranking.count == 1 && batch.ranking.first?.model == "gpt-6.2-sol")
         precondition(abs(batch.ranking[0].in_library_probability - 0.988914) < 0.00001)
-        precondition(batch.warning.contains("阈值"))
+        precondition(batch.warning == t("weak"))
         batch.align(model:"gpt-demo", effort:"low",provider:"",now:Date())
         precondition(batch.count == 0)
         batch.add(array,expected:307,library:library)
@@ -151,29 +154,35 @@ enum Tests {
         precondition(report.stable == 10 && report.checks.isEmpty)
         precondition(Assessment(report, records: []).signal == .stable)
         report.contextLimit = 1000; report.inputTokens = 830
-        precondition(report.loadPercent == 83 && Assessment(report, records: []).signal == .caution)
+        precondition(report.loadPercent == 83 && Assessment(report, records: []).signal == .stable)
         let now = Date()
         let fp = TestRecord(report, kind: .fingerprint, candidate: report.model, date: now)
-        precondition(Assessment(report, records:[fp],now:now).title == "指纹与所选模型相符")
+        precondition(Assessment(report, records:[fp],now:now).identity.model == report.model)
         var compact = report
         compact.warn("上下文已压缩，请核对早期要求")
-        precondition(Assessment(compact, records:[]).signal == .caution)
+        precondition(Assessment(compact, records:[]).signal == .stable)
         let combined = Assessment(compact,records:[fp],now:now)
-        precondition(combined.title == fp.summary && combined.reason.contains("压缩"))
+        precondition(combined.title == t("clear") && combined.reason.contains("压缩"))
         let wrong = TestRecord(report, kind:.fingerprint, candidate:"gpt-5.4",date:now)
-        precondition(Assessment(report, records:[wrong], now:now).signal == .caution)
+        precondition(Assessment(report, records:[wrong], now:now).identity.label == t("different"))
         let missed = TestRecord(report, kind:.quick, misses:[0,2], date:now)
         let good = TestRecord(report, kind:.quick, misses:[],date:now.addingTimeInterval(1))
         let later = now.addingTimeInterval(2)
         precondition(Assessment(report, records:[missed,fp], now:later).signal == .risk)
-        precondition(Assessment(report, records:[good,missed], now:later).title == "快测答对 4/4 题")
+        precondition(Assessment(report, records:[good,missed], now:later).reason == t("quickScore",4))
         precondition(Assessment(report, records:[fp],now:now.addingTimeInterval(1801)).samples.isEmpty)
         var other = report
         other.thread = "different"; precondition(!good.applies(to:other,now:later))
         other = report; other.effort = "low"; precondition(!good.applies(to:other,now:later))
         other = report; other.model = "gpt-other"; precondition(!good.applies(to:other,now:later))
         report.warn("格式不符",quality:true)
+        precondition(Assessment(report, records:[good],now:later).signal == .caution)
+        report.warn("近期多次漏掉明确要求",quality:true)
         precondition(Assessment(report, records:[good],now:later).signal == .risk)
+        let rejected = TestRecord(report,kind:.fingerprint,top:Match(model:"test",in_library_probability:0.98),date:now)
+        let estimate = Assessment(report,records:[rejected],now:later).identity
+        precondition(estimate.model == "test" && estimate.weight == 0.98 && estimate.label == t("weak"))
+        precondition(UIStrings.language("zh-Hant") == "zh" && UIStrings.language("ja_JP") == "ja" && UIStrings.language("fr") == "en")
         for _ in 1...50 {
             let quick = QuickCheck()
             precondition(quick.grade(String(describing: quick.expected)) == [])

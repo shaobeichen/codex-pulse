@@ -1,6 +1,7 @@
 ﻿# Only accept a window handle and a known template. No arbitrary script or text.
 param([Parameter(Mandatory=$true)][long]$Handle,
-      [Parameter(Mandatory=$true)][ValidateSet(0,307,319,331)][int]$Size)
+      [Parameter(Mandatory=$true)][ValidateSet(0,307,319,331)][int]$Size,
+      [ValidateSet('zh','en','ja')][string]$Language='zh')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase, System.Windows.Forms
 Add-Type -TypeDefinition @'
@@ -12,6 +13,7 @@ public static class PulseWindow {
 }
 '@
 $templates = Get-Content -LiteralPath "$PSScriptRoot/../shared/prompts.json" -Encoding UTF8 -Raw | ConvertFrom-Json
+if ($Language -ne 'zh') { $templates = $templates.$Language }
 $text = if ($Size) { $templates.numbers.Replace('{n}', [string]$Size) } else { $templates.pelican }
 $hw = [IntPtr]$Handle
 $ui = [System.Windows.Automation.AutomationElement]
@@ -28,10 +30,10 @@ function Test-Composer($Item) {
     if ($c.ControlType -ne [System.Windows.Automation.ControlType]::Edit -and $c.ControlType -ne [System.Windows.Automation.ControlType]::Document) { return $false }
     if ($r.Width -lt 160 -or $r.Height -lt 12 -or $r.Height -gt $box.Height*0.6 -or $r.Bottom -lt $box.Bottom-220 -or $r.Right -lt $box.Left+$box.Width*0.5) { return $false }
     $label = "$($c.Name) $($c.AutomationId) $($c.HelpText)"
-    if ($label -match 'search|terminal|password|find|搜|终端|查找|密码') { return $false }
+    if ($label -match 'search|terminal|password|find|搜|终端|查找|密码|検索|ターミナル|パスワード') { return $false }
     $pattern = $null
     if ($Item.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$pattern) -and $pattern.Current.IsReadOnly) { return $false }
-    return $c.ControlType -eq [System.Windows.Automation.ControlType]::Edit -or $label -match 'prompt|message|ask|codex|输入|提问|消息'
+    return $c.ControlType -eq [System.Windows.Automation.ControlType]::Edit -or $label -match 'prompt|message|ask|codex|输入|提问|消息|質問|メッセージ|入力'
 }
 $field = $ui::FocusedElement
 if (!(Test-Composer $field)) {

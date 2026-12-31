@@ -8,10 +8,9 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
-from tkinter import ttk
 import webbrowser
 
-from monitor import Monitor, PROMPTS, ROOT, Session, numbers
+from monitor import Monitor, PROMPTS, ROOT, Session, numbers, t, LANG
 
 def current_window():
     hwnd = user.GetForegroundWindow()
@@ -74,38 +73,33 @@ class Pulse:
             return w
         invite = tk.Frame(root,bg="white")
         invite.pack(padx=14,pady=(12,5))
-        tk.Label(invite,text="顺手留颗 Star，作者能高兴一整天  ·",bg="white",fg="#536377",
+        tk.Label(invite,text=t("star")+"  ·",bg="white",fg="#536377",
                  font=("Microsoft YaHei UI",9)).pack(side="left")
-        tk.Button(invite,text="行，给你一颗 Star",relief="flat",bg="white",activebackground="#eef5ff",
+        tk.Button(invite,text=t("starLink"),relief="flat",bg="white",activebackground="#eef5ff",
                   cursor="hand2",fg="#1154ac",font=("Microsoft YaHei UI",9,"underline"),
                   command=lambda:webbrowser.open("https://github.com/shaobeichen/codex-pulse")).pack(side="left")
-        label("Codex Pulse", 15, True)
-        self.status = label("等待 Codex 会话", 12, True)
-        self.data = label()
-        self.title = label("当前会话 · 数字指纹",10,True)
-        self.results = []
-        for i in range(3):
-            line = tk.Frame(root, bg="white")
-            line.pack(fill="x",padx=18,pady=2)
-            text = tk.Label(line,anchor="w",width=26,bg="white",font=("Segoe UI",10))
-            text.pack(side="left")
-            bar = ttk.Progressbar(line,length=95,maximum=1)
-            bar.pack(side="left", padx=4)
-            value = tk.Label(line,width=7,anchor="e",bg="white")
-            value.pack(side="right")
-            self.results.append((text,bar,value))
-        self.notes = label("",9,False,"#536377")
-        label("快捷会话   ·   只填入，不发送", 10, True)
-        row = tk.Frame(root,bg="white")
-        row.pack(fill="x",padx=18,pady=4)
-        for name,cmd in [("鹈鹕生图",lambda:self.insert(0)), ("数字指纹",lambda:self.insert(self.n))]:
-            tk.Button(row,text=name,command=cmd,relief="flat",bg="#e5f0ff",fg="#1154ac",
+        self.status = label(size=16,bold=True)
+        self.data = label(color="#536377")
+        self.match = tk.Frame(root,bg="#f3f6fa")
+        self.match.pack(fill="x",padx=18,pady=8)
+        self.model = tk.Label(self.match,bg="#f3f6fa",fg="#162233",font=("Segoe UI",10,"bold"),wraplength=175)
+        self.model.pack(side="left",padx=8,pady=8)
+        self.weight = tk.Label(self.match,bg="#f3f6fa",fg="#334562",font=("Segoe UI",10),wraplength=177)
+        self.weight.pack(side="right",padx=8)
+        self.actions = tk.Frame(root,bg="white")
+        self.actions.pack(fill="x",padx=16,pady=(5,14))
+        for name,cmd in [(t("pelican"),lambda:self.insert(0)),(t("numbers"),lambda:self.insert(self.n))]:
+            tk.Button(self.actions,text=name,command=cmd,relief="flat",bg="#e5f0ff",fg="#1154ac",
                       font=("Microsoft YaHei UI",10,"bold"),pady=7).pack(side="left",expand=True,fill="x",padx=2)
-        self.feedback = label("请先打开 Codex 输入框。填入时会复制提示词。",9,False,"#536377")
-        footer = tk.Frame(root,bg="white")
-        footer.pack(fill="x",padx=18,pady=12)
-        ttk.Button(footer,text="Dubias ↗",command=lambda:webbrowser.open("https://lm.ikale.io/")).pack(side="left")
-        ttk.Button(footer,text="最小化",command=root.iconify).pack(side="right")
+        self.more = tk.Menubutton(self.actions,text="•••",relief="flat",bg="#f3f6fa",pady=8)
+        self.more.pack(side="right",padx=2)
+        self.menu = tk.Menu(self.more,tearoff=False)
+        self.menu.add_command(label="—",state="disabled")
+        self.menu.add_command(label=t("weight"),state="disabled")
+        self.menu.add_command(label="Dubias ↗",command=lambda:webbrowser.open("https://lm.ikale.io/"))
+        self.menu.add_command(label=t("help"),command=lambda:webbrowser.open("https://github.com/shaobeichen/codex-pulse"))
+        self.more.config(menu=self.menu)
+        self.feedback = tk.Label(root,bg="white",fg="#536377",font=("Microsoft YaHei UI",9))
         self.badge = tk.Toplevel(root)
         self.badge.withdraw()
         self.badge.overrideredirect(True)
@@ -166,30 +160,28 @@ class Pulse:
             elif kind == "fallback":
                 self.fallback(data)
             elif kind == "message":
-                self.feedback.config(text=data)
+                self.message(data)
             elif kind == "ready":
                 self.busy = False
         self.root.after(230,self.poll)
 
     def show(self, sid, s):
-        color, title = s.status()
-        self.dot.config(bg=color,text="!" if color in ("#cc3544","#b85c00") else "∿")
-        self.hint.config(text=title)
-        self.status.config(fg=color,text=title)
-        self.data.config(text=f"#{sid or '—'}    {s.model or '—'}   ·   {s.effort or '—'}\n"
-                         f"上下文 {str(s.load)+'%' if s.load else '—'}    压缩 {s.compactions} 次    命令失败 {s.errors}/{s.commands}\n"
-                         f"最近 {len(s.history)} 轮，{sum(s.history)} 轮提醒   ·   最近写入的主会话")
-        b = s.batch
-        self.n = b.next_size()
-        total = len(b.samples)
-        self.title.config(text=f"当前会话 · 数字指纹   {total}/3")
-        for i,(text,bar,val) in enumerate(self.results):
-            name, prob = b.ranking[i] if i < len(b.ranking) else ("—",0)
-            text.config(text=f"{i+1}    {name}")
-            bar["value"] = prob if total == 3 else 0
-            val.config(text=f"{prob:.1%}" if total == 3 else "—")
-        self.notes.config(text=b.warning or ("ModelTrace 库内相对权重，不能证明真实身份。" if total == 3
-                              else f"再发 {3-total} 次数字题查看库内权重。评分需 Node.js 22。"))
+        color,title,reason = s.status()
+        mark = {"#087951":"✓","#676b76":"…","#be8600":"!","#cc3544":"!"}[color]
+        self.dot.config(bg=color,text=mark)
+        self.hint.config(text=title+" · "+reason)
+        self.status.config(fg=color,text=mark+"  "+title)
+        self.data.config(text=reason)
+        model,weight = s.identity()
+        self.model.config(text=model)
+        self.weight.config(text=weight)
+        self.menu.entryconfigure(0,label=f"#{sid or '—'}    {s.model}  {s.effort}")
+        self.n = s.batch.next_size()
+
+    def message(self,text):
+        self.feedback.config(text=text)
+        self.feedback.pack(padx=12,pady=(0,10))
+        self.root.after(6000,self.feedback.pack_forget)
 
     def refresh(self):
         def worker():
@@ -206,7 +198,7 @@ class Pulse:
     def fallback(self,n):
         self.root.clipboard_clear()
         self.root.clipboard_append(numbers(n) if n else PROMPTS["pelican"])
-        self.feedback.config(text="未能确认输入框，提示词已复制，请按 Ctrl+V。")
+        self.message(t("winCopied"))
         self.root.deiconify()
 
     def insert(self,n):
@@ -220,8 +212,8 @@ class Pulse:
             ps = Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
             try:
                 subprocess.run([str(ps),"-NoProfile","-STA","-NonInteractive","-File",str(ROOT/"windows/insert.ps1"),
-                                "-Handle",str(hwnd),"-Size",str(n)],check=True,timeout=10,creationflags=subprocess.CREATE_NO_WINDOW)
-                self.out.put(("message","已请求填入，请确认内容后自行发送。"))
+                                "-Handle",str(hwnd),"-Size",str(n),"-Language",LANG],check=True,timeout=10,creationflags=subprocess.CREATE_NO_WINDOW)
+                self.out.put(("message",t("draft")))
             except (OSError, subprocess.SubprocessError):
                 self.out.put(("fallback",n))
         threading.Thread(target=run,daemon=True).start()
@@ -244,11 +236,11 @@ if __name__ == "__main__":
         from unittest.mock import patch
         controls = [widget for widget in window.winfo_children() if isinstance(widget, (tk.Label,tk.Frame))]
         invite = controls[0].winfo_children()
-        assert invite[1].cget("text") == "行，给你一颗 Star"
+        assert invite[1].cget("text") == t("starLink")
         with patch.object(webbrowser, "open") as navigate:
             invite[1].invoke()
             navigate.assert_called_once_with("https://github.com/shaobeichen/codex-pulse")
-        labels = [widget.cget("text") for widget in controls if isinstance(widget,tk.Label)]
-        assert next(i for i,s in enumerate(labels) if s.startswith("快捷会话")) > labels.index(panel.notes.cget("text"))
+        assert controls.index(panel.actions) > controls.index(panel.match)
+        assert len(panel.match.winfo_children()) == 2
         window.after(900,window.destroy)
     window.mainloop()

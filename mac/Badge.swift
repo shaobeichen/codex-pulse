@@ -21,21 +21,16 @@ private final class PassivePanel: NSPanel {
 
 extension PulseState {
     var hint: String {
-        if paused { return "Pulse 已暂停" }
-        if working { return progress.isEmpty ? "正在抽测" : progress }
-        let result = assessment
-        if result.signal == .risk {
-            return "疑似降智 · " + (report.qualityIssue ?? (result.title + "，建议复测"))
-        }
-        return result.title + " · " + result.reason
+        if paused { return t("paused") }
+        if working { return progress.isEmpty ? t("running") : progress }
+        return [assessment.title,assessment.reason].filter { !$0.isEmpty }.joined(separator:" · ")
     }
     var badgeSymbol: String {
         if paused { return "pause.circle" }
         switch assessment.signal {
         case .risk: return "exclamationmark.circle.fill"
         case .caution: return "exclamationmark.triangle.fill"
-        case .verified: return "checkmark.circle.fill"
-        case .stable: return "waveform.path.ecg"
+        case .verified,.stable: return "checkmark.circle.fill"
         case .observing, .idle: return "ellipsis.circle"
         }
     }
@@ -71,7 +66,7 @@ final class BadgeButton: NSButton {
         symbol?.isTemplate = true; image = symbol
         contentTintColor = NSColor(state.color)
         setAccessibilityLabel("Codex Pulse，" + state.hint)
-        setAccessibilityHelp("点击查看最近会话的详情，拖动调整位置")
+        setAccessibilityHelp(t("badgeHelp"))
     }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func updateTrackingAreas() {
@@ -142,7 +137,7 @@ private final class ModelLocator {
         let labels = [kAXTitleAttribute, kAXDescriptionAttribute, kAXHelpAttribute, kAXValueAttribute]
         guard labels.contains(where: { k in
             guard let label = attribute(el, k) as? String, label.count < 125 else { return false }
-            return label.matches(#"(?i)(?:\bgpt[-\s]?\d|选择模型|切换模型|模型选择|select model|choose model|switch model|model picker)"#)
+            return label.matches(#"(?i)(?:\bgpt[-\s]?\d|选择模型|切换模型|模型选择|select model|choose model|switch model|model picker|モデルを選択|モデルを切り替え)"#)
         }) else { return nil }
         guard let p = attribute(el, kAXPositionAttribute), CFGetTypeID(p) == AXValueGetTypeID(),
               let s = attribute(el, kAXSizeAttribute), CFGetTypeID(s) == AXValueGetTypeID() else { return nil }
@@ -228,11 +223,7 @@ final class ComposerBadge {
         func copyFallback() {
             NSPasteboard.general.clearContents()
             let copied = NSPasteboard.general.setString(prompt,forType:.string)
-            if copied {
-                state.composerMessage = state.canInsert
-                    ? "未能直接填入。已复制，请在输入框按 ⌘V。"
-                    : "已复制。点击聊天输入框，按 ⌘V 粘贴。"
-            } else { state.composerMessage = "复制失败，请将按钮拖到输入框。" }
+            state.composerMessage = t(copied ? "copied" : "copyError")
             let clear = DispatchWorkItem { [weak self] in self?.state.composerMessage = "" }
             clearFeedback = clear
             DispatchQueue.main.asyncAfter(deadline:.now()+6, execute:clear)
