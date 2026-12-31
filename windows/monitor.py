@@ -132,7 +132,7 @@ class Session:
         if self.last and len(answer) >= 80 and self.last[0] != self.prompt_hash and self.last[1] == hash(answer):
             self.notice = "不同问题的长回复完全相同。"
         self.last = self.prompt_hash, hash(answer)
-        if self.rules:
+        if self.rules and not self.expected:
             self.checked = True
             self.problem = " · ".join(rules.violations(self.rules, answer))
         if self.expected:
@@ -205,8 +205,15 @@ class Session:
     def status(self):
         if self.problem:
             return "#cc3544", self.problem
-        if self.notice or self.batch.warning:
+        if self.notice or (self.expected and self.batch.warning):
             return "#b85c00", self.notice or self.batch.warning
+        if self.expected and self.done and self.batch.samples:
+            count = len(self.batch.samples)
+            if count < 3:
+                return "#2062bd", f"数字指纹 · {count}/3"
+            if self.batch.ranking[0][0] != self.model:
+                return "#b85c00", "会话指纹与模型标识不同，请复测"
+            return "#087951", "会话指纹与模型标识相符"
         if self.load >= 80:
             return "#b85c00", "上下文较长，建议新会话对照"
         if self.checked:

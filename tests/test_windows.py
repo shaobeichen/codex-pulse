@@ -68,6 +68,8 @@ class WindowsMonitor(unittest.TestCase):
             s.prompt(numbers(n))
             s.finish(json.dumps([(j*37+i)%355+1 for j in range(n)]),None)
             self.assertEqual(len(s.batch.samples),i+1)
+            self.assertFalse(s.checked)
+            self.assertEqual(s.status()[0], "#2062bd" if i < 2 else "#b85c00")
         self.assertEqual(s.batch.ranking[0][0],"gpt-6.2-sol")
         self.assertAlmostEqual(s.batch.ranking[0][1],.988914,places=5)
         self.assertIn("阈值",s.batch.warning)
