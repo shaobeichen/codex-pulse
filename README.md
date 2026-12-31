@@ -1,20 +1,45 @@
-# Codex Pulse
+# Codex Pulse · Codex quality monitor for macOS and Windows
 
-在 Mac 上，把鼠标放到模型选择器左侧的 Pulse 图标，查看最近一次 Codex 对话的状态。模型标识或推理设置变化、同一条命令反复失败、回答漏掉明确要求时，点开图标就能看到原因。日常观察只读本机记录，不额外调用模型。
+**English** · [简体中文 · Codex 降智检测](README.zh-CN.md) · [日本語 · Codex の回答品質低下をチェック](README.ja.md)
 
-<img src="docs/badge.png" width="405" alt="悬停示例，模型名称左侧红色感叹号显示 JSON 数组类型不符">
+**Is Codex getting dumber, or did it lose track of your instructions?** Codex Pulse is a desktop app for investigating OpenAI Codex quality degradation on macOS and Windows. Hover over the badge beside the model selector to see what changed. Click it to inspect the reasoning setting, context compaction, failed commands and missed instructions.
+
+**Local monitoring uses zero extra model requests.** On Mac, the optional reasoning test uses one request. The ModelTrace fingerprint check uses three. Neither can prove that a previous response came from a downgraded model.
+
+<img src="docs/badge.png" width="405" alt="Codex Pulse flags a reply that failed the requested JSON array check beside the model selector">
 
 <details>
-<summary>点击图标后可见的详情面板</summary>
+<summary>See a sample report with a matching fingerprint and a reasoning score of 2/4</summary>
 
-<img src="docs/menu.png" width="354" alt="模拟对话的模型设置、检查记录与复核原因">
+<img src="docs/menu.png" width="354" alt="Simulated Codex reasoning test with two missed questions despite a matching model fingerprint">
+
+The two checks measure different things. The fingerprint matched, but the sample missed the arithmetic and constraint questions. Screenshots use simulated data. The app interface and built-in test prompts are in Simplified Chinese.
 </details>
 
-*上图使用模拟数据。Pulse 不能证明服务端暗中更换了模型，也不会把推理 Token 少直接判成能力下降。*
+## Install on Windows 10 or 11
 
-## 安装 Mac 浮标与菜单栏应用
+1. Install [Python 3.10+ with Tk](https://www.python.org/downloads/windows/) and [Node.js 22+](https://nodejs.org/) for local fingerprint scoring.
+2. [Download the project ZIP](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip), extract the entire folder and double-click [Codex-Pulse-Windows.cmd](Codex-Pulse-Windows.cmd). You can also run `py -3 windows/app.py` from the repository.
+3. Open Codex or ChatGPT, then click the floating icon. Drag it if needed. Minimize the panel to keep monitoring. Quit and delete the folder to uninstall.
 
-需要 macOS 13 或更新版本、本机 Codex 会话记录和 Apple 命令行工具。首次安装编译工具可运行 `xcode-select --install`，等安装完成后再继续。
+The Windows preview reads local sessions, checks settings, context, repeated failures and response constraints, and supports both shortcuts. It keeps results in memory. The menu bar, notifications and independent CLI tests described below are Mac features. The Windows app uses the clipboard and Windows UI Automation via PowerShell. If scripts are restricted, paste manually with **Ctrl+V**.
+
+## Quick prompts in the current Codex chat
+
+Click the badge and find **快捷会话** (Quick prompts). **You review and send the draft.** Each message you send uses normal chat quota. On Mac, allow Accessibility for Codex Pulse to insert directly. If the editor cannot be identified, Pulse copies the prompt for manual paste. Insertion may replace clipboard contents.
+
+- **鹈鹕生图** inserts the exact [pelican SVG animation prompt](shared/prompts.json) below. Check the order of the riders and the animation yourself. There is no automatic visual grade.
+- **数字指纹** inserts one numeric challenge into the current chat. Wait for the final answer before clicking again. After one or two valid replies, Pulse shows three ranked candidates. After three, it adds their relative weights within the reference library. The top candidate can still fall short of the acceptance threshold.
+
+> 创建一个HTML，内容是SVG绘制一个鹈鹕骑骑士骑菠萝骑外星人骑北极熊骑东北虎骑小米su7骑自行车的2D动画，你不需要任何测试
+
+<img src="docs/shortcuts.png" width="354" alt="Quick prompts and three ranked ModelTrace candidates in the Mac panel using simulated data">
+
+Inspired by [Dubias](https://lm.ikale.io/) and its [sampling method](https://github.com/Ikaleio/dubias), Pulse asks for 307, 319 and 331 integers from 1 to 355. It scores locally using the bundled **23-model ModelTrace library**. Rankings can differ from Dubias. Pulse does not submit chats or keys to that site. Exact duplicate arrays are rejected. Samples are grouped by session, provider, model and effort for up to 30 minutes. Prior replies in the same chat can bias later samples. A relative weight is not the probability that a hidden model switch occurred.
+
+## Install on macOS
+
+You need macOS 13 or later, local Codex session logs and Apple Command Line Tools. Run `xcode-select --install` if needed and wait for it to finish. The app interface is in Simplified Chinese.
 
 ```sh
 git clone https://github.com/shaobeichen/codex-pulse.git
@@ -22,58 +47,76 @@ cd codex-pulse
 ./install-mac.command
 ```
 
-本地编译并签名，安装到 `~/Applications/Codex Pulse.app` 后启动。无需管理员权限、Python、Node.js 或另填 API Key。没有 Apple 开发者公证。若已安装，脚本会停止，避免覆盖旧版。
+The installer builds and signs the app locally, installs it in `~/Applications/Codex Pulse.app` and launches it. It stops if a copy already exists. The app is not notarized by Apple. Installation requires no administrator privileges, Python, Node.js or separate API key.
 
-## 使用浮标
+Open a Codex chat in the desktop app. Drag the badge next to the model name if needed. Pulse remembers the position. Click **重置位置** to reset it or **输入框旁显示图标** to hide it. The menu bar opens the same report. The bell enables alerts and pause stops log reading until you resume.
 
-1. 打开 ChatGPT 桌面端的 Codex 对话。悬停显示简短说明，点击查看模型、推理设置、最近十轮记录、独立抽测结果和复核原因。菜单栏也保留同一面板。
-2. **位置有偏差时直接拖动小图标**，放在模型名字左边。松手后会记住相对窗口右下角的距离。点详情面板中的「重置位置」恢复自动定位。可用「输入框旁显示图标」单独关闭浮标。
-3. 普通对话也会检查。青色波形表示未发现可见异常，绿色对钩表示明确要求通过或独立抽测通过。橙色提示配置变化、压缩、执行异常或需复测。红色感叹号提示具体偏差或快测错了至少两题。蓝色表示正在观察或抽测无法计分，灰色表示等待或暂停。
-4. 想快速试一下，点「能力快测 · 1 次」，看完额度提示再确认。也可以只用本地检查，例如发「只输出 JSON 数组，列出三种水果。」收到完整回答后查看「明确要求通过」。点铃铛可接收日志异常提醒。暂停会停止读日志，恢复后会补读。
+The Mac app runs independently. For text alerts on macOS or Linux, see the optional [Codex Hooks plugin](docs/plugin.md) (Chinese, Python 3.9+). Disable the plugin if you only want the badge. Ordinary ChatGPT web chats are outside the monitor's scope.
 
-浮标是独立的 macOS 浮动窗口，不改动 ChatGPT 客户端。它在桌面应用位于前台时随窗口移动，切换到其他应用时隐藏。默认按窗口尺寸估算位置，无需录屏权限。如果 Pulse 已获辅助功能权限，会尝试通过附近控件的标签和位置定位模型按钮。无法读取按钮、收起侧栏、改变布局或切换到非聊天页面时，浮标可能偏移或出现在无关位置。可以手动校准或临时关闭。
+## How to check for a Codex model downgrade
 
-**检查会话编号**。详情显示最近写入的本机主会话编号末六位。并行运行 CLI 或打开旧聊天时，最近写入的会话可能与眼前的对话不同。普通 ChatGPT 网页对话不在覆盖范围内。
+1. **Check the session first.** Match the last six characters of the session ID in the panel. Pulse follows the most recently written local main session. A parallel CLI task can take precedence over the chat on screen.
+2. **Compare the model and reasoning effort.** Check for a recorded switch or context compaction. If a long chat starts missing requirements, repeat the same self-contained prompt in a new chat with the same settings.
+3. **Compare the answers against a known result.** Try the prompt below in both chats. Each message you send uses normal Codex quota. The Mac badge checks the JSON format. Compare the numbers yourself, or use the automatically graded Quick Check for fresh questions.
 
-**日常使用无需安装插件。** 已安装旧版文字提醒的用户，可在插件列表中停用 Codex Pulse，避免重复提示。偏好在聊天事件流中看提示或使用 Linux 的用户，可单独安装 [Python Hooks 插件](docs/plugin.md)。两者各自工作，检查项和数据存储不同。
+> Return only JSON. From [12, 13, 15, 21, 28, 34, 43, 66], keep the odd numbers, multiply each by 3 and return the results as an array in descending order.
 
-## 检测依据
+Expected output is `[129,63,45,39]`. A valid array with the wrong values can pass a format check. A single mistake does not establish a model downgrade.
 
-| 信号 | 如何理解 |
+## What the Mac badge means
+
+| Indicator | What to check |
 | --- | --- |
-| 模型、推理设置 | 对比同一会话内日志记录的标识。手动切换也会提醒。 |
-| 长对话 | 用最近一次请求的输入 Token 除以窗口上限来估算占比。约 80% 起提示注意遗漏，压缩后提醒核对早期要求。该阈值是经验值，不代表能力下降。 |
-| 最近十轮 | 按完成时间显示有无本地规则提醒，识别空回复、不同问题连续得到完全相同的长回复。青色仅表示该轮未触发提醒。 |
-| 命令执行 | 识别连续三次失败的相同命令，以及部分测试命令失败后又声称全部通过的情况。无法判断测试范围或失败原因。 |
-| 明确要求 | 检查常见纯 JSON、数组或对象、禁止代码围栏、中文回复字数上限。字数按非空白字符计，含标点。只统计最近十次有明确规则且有最终回复的轮次。 |
+| Teal waveform | No current rule fired. The answer can still contain mistakes. |
+| Green check | An explicit requirement passed or an independent test succeeded. Check the label and time. |
+| Orange triangle | Review a settings change, long context, compaction, execution issue, fingerprint mismatch or one missed question. |
+| Red exclamation | Review a specific response discrepancy or at least two missed questions. A passing probe cannot override a flagged response. |
+| Blue or gray | Blue indicates observation or an inconclusive test. Gray means waiting or paused. |
 
-约每 2 秒读取已知文件的新增记录，每 8 秒发现新文件。扫描 `$CODEX_HOME/sessions`（默认 `~/.codex/sessions`）最近七天有写入的 rollout 文件，在最近十个候选中寻找主会话。大文件初次读取头部元数据和末尾 16 MiB。没有日志、格式变化、超长单行、并行任务和缺失的完成事件均可能造成漏报。启发式规则也可能误解引用、条件和多轮指令。
+### Optional Mac tests and quota
 
-应用不连接正在运行的 Codex App Server。只有本地记录实际出现重路由事件时才能识别它。官方 [App Server 协议](https://learn.chatgpt.com/docs/app-server) 中存在该事件，并不保证桌面端会将其写入会话文件。
+| Button | Requests | How it works |
+| --- | ---: | --- |
+| **能力快测** · Quick Check | 1 | Four randomized tasks covering filtering, arithmetic, ordering and constraints. Pulse computes the answers locally. A malformed response is unscored. |
+| **模型指纹** · Model fingerprint | 3 | ModelTrace compares three numeric samples against its local reference library. An inconclusive result is left unattributed. Only listed models are supported. |
 
-## 两种独立抽测（可选，消耗额度）
+Click a button and confirm to start. Both tests require a compatible, signed-in Codex CLI and an OpenAI GPT model. Pulse looks in the ChatGPT and Codex app bundles and common Homebrew locations. It uses `codex exec --ephemeral` with a temporary read-only workspace and the default login, ignoring user configuration. It does not copy the original chat or project into the prompt. CLI policies and network behavior still apply. Stopping a test cannot recover quota already used.
 
-日常观察不会触发抽测。点击按钮并确认后，用本机已登录的 Codex CLI 向记录中的 OpenAI GPT 模型发出独立请求。需要支持相关参数的新版 CLI，自动查找 ChatGPT / Codex 应用内置版本和 Homebrew 常用路径。
+The latest result of each type applies for **30 minutes** to the same session, provider, model and reasoning effort. To start a Quick Check from Terminal, replace `abc123` with the session suffix. A match immediately uses one request. A mismatch cancels the test.
 
-| 想知道什么 | 操作 | 如何看结果 |
-| --- | --- | --- |
-| 现在还能不能解对基础推理题？ | 能力快测，1 次请求 | 随机生成条件筛选、多步计算、排序、约束推理四道题，本机核对答案。错一题橙色，错两题及以上红色。格式不符单独提示，避免当成四题全错。 |
-| 新请求的输出特征像所选模型吗？ | 模型指纹，3 次请求 | 用 ModelTrace 指纹库对三份数字样本合并评分。仅支持库内模型。指纹不符时建议复测，未达阈值时不归因。 |
+```sh
+"$HOME/Applications/Codex Pulse.app/Contents/MacOS/CodexPulse" --quick-check --confirm-one-request abc123
+```
 
-也可以从命令行主动运行一次快测。使用 `CodexPulse --quick-check --confirm-one-request 会话编号末六位` 会立即消耗一次请求额度，最近写入的会话编号不匹配时自动取消。
+## Frequently asked questions
 
-浮标、悬停和详情使用同一结论。当前回复违反明确要求时优先提醒，抽测通过不会盖住这类问题。每种抽测使用最近一次结果，限定同一会话、提供方、模型及推理设置，30 分钟后失效。
+### Can Codex Pulse detect silent model switching?
 
-- 使用临时只读工作区、`codex exec --ephemeral` 和默认 OpenAI 登录，忽略用户配置，不复制原会话或项目内容。CLI 自身的登录、系统策略和网络行为仍然生效。自定义代理、第三方提供商和原会话的后台路由可能与抽测不同。停止检测不会退还已消耗的额度。
-- **抽测只针对新请求。** 四道基础题无法代表整体能力，指纹相似度也无法验证原回复的模型身份、推理强度或答案正确性。项目没有独立测定误报率。若怀疑长对话影响回答，可以用相同问题在新会话对照。
+Pulse can show model IDs, reasoning effort and rerouting events **recorded in local logs**. Manual switches can trigger alerts too. Pulse has no direct view of server routing or compute allocation. A fingerprint describes new requests, which may take a different route. Four correct answers cannot establish overall coding ability. False-positive rates have not been independently measured.
 
-## 本地数据、更新和卸载
+### Why does Codex forget instructions in long chats?
 
-日常模式在内存中解析本机日志（可能包含聊天和命令），不上传会话、不写新的聊天数据库。浮标开关、拖动后的位置和通知偏好保存在本机应用偏好设置中。菜单栏和通知可能显示模型名及检查原因。独立抽测会通过 Codex CLI 联网，临时输出文件在正常结束后清理。本机偏好设置最多缓存 12 条抽测摘要（会话文件名、模型设置、时间、错题序号或指纹候选），不保存原始题目和回答。过期摘要在下次加载或保存时清理。可选插件另有本地缓存，见[插件说明](docs/plugin.md)。
+Context compaction is one clue. Pulse estimates usage from the latest request's input tokens divided by the context window. Around 80% it can suggest a fresh chat. This is a heuristic. A low reasoning token count alone never triggers a downgrade warning.
 
-升级时退出应用，将旧版移走，在源码目录运行 `git pull --ff-only && ./install-mac.command`。卸载时退出并移除应用即可，无常驻后台服务或登录启动项。
+### What can the local rules check?
 
-## 开发与验证
+The last ten completed turns show alerts, including empty replies and identical long replies to different prompts. Pulse also flags three consecutive failures of the same command and some claims that tests passed after a failed test command. Exit codes alone cannot establish correctness.
+
+Pulse tracks up to ten final replies with recognized requirements separately. Rules cover common English and Chinese JSON and code fence instructions, plus Chinese length limits counting non-whitespace characters including punctuation. Quotes and multi-turn conditions may be misread. See [log parsing and rules](mac/Monitor.swift), [scoring and priorities](mac/Assessment.swift) and [test cases](tests/MacTests.swift).
+
+### Why is the badge missing or in the wrong place?
+
+The badge is a separate window. It follows the foreground desktop app and hides when you switch apps. Position estimation uses window geometry without screen recording. If Accessibility access is already enabled, Pulse tries to locate the model control. Layout changes can shift the badge.
+
+Pulse checks known files about every two seconds and scans for new ones every eight seconds under `$CODEX_HOME/sessions` (default `~/.codex/sessions`). It looks for a main session among the ten most recent rollout files modified in the past seven days. Initial reads of large files use header metadata and the last 16 MiB. Missing logs, oversized lines, format changes and incomplete turns can cause gaps.
+
+## Mac privacy, updates and removal
+
+Passive monitoring parses local chats and commands in memory without uploading them or creating a chat database. Notifications may display the model and alert reason. Local preferences store badge settings and up to 12 test summaries, including session filename, settings, time and missed question indices or fingerprint candidate. Expired summaries are pruned on load or save. [Independent tests](mac/Probe.swift) use the network via Codex CLI and remove temporary output on normal exit. The optional plugin has separate storage.
+
+To update, quit Pulse, move the old app aside and run `git pull --ff-only && ./install-mac.command` in the repository. To uninstall, quit and remove the app. It installs no login item or background service.
+
+## Build and verify on Mac
 
 ```sh
 sh mac/build.sh
@@ -81,8 +124,6 @@ sh mac/test.sh
 "build/Codex Pulse.app/Contents/MacOS/CodexPulse" --status
 ```
 
-构建包含本地签名验证和三组模拟数据评分。测试覆盖日志追加、截断、换文件、模型切换、答复规则、模拟 CLI 抽测与 Python 插件。测试不调用付费模型。开发测试环境为 Apple Silicon、macOS 13、Swift 5.7 和 Python 3.9+。
+The build verifies the local signature and scores synthetic samples. Tests cover log rotation, model changes, response rules, simulated CLI probes and the Python plugin. They use no paid model calls. The Python tests require Python 3.9+.
 
-## 致谢
-
-指纹库及评分器来自 [xqy2006/ModelTrace](https://github.com/xqy2006/ModelTrace/tree/9dfc8ae9e6a162b5a7f27e088bf7db7e2ecca6ab/codex-plugin/modeltrace-guard)，保留[原 MIT 许可](vendor/ModelTrace/LICENSE)及[校验信息](vendor/ModelTrace/provenance.json)。原始文件未修改，在 JavaScriptCore 加载时移除模块导出标记并提供 Base64 解码。Codex Pulse 为独立项目。
+Codex Pulse is an independent project. The fingerprint library and scorer come from [xqy2006/ModelTrace](https://github.com/xqy2006/ModelTrace/tree/9dfc8ae9e6a162b5a7f27e088bf7db7e2ecca6ab/codex-plugin/modeltrace-guard). See the [upstream MIT license](vendor/ModelTrace/LICENSE) and [library provenance](vendor/ModelTrace/provenance.json).
