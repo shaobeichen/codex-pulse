@@ -1,0 +1,73 @@
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+import unittest
+
+from windows.monitor import Batch, PROMPTS, Reader, Session, numbers
+
+
+class WindowsMonitor(unittest.TestCase):
+    def test_scope_and_duplicates(self):
+        batch = Batch()
+        def fake(items):
+            return {"ranking":[["demo", .9]], "accepted":None}
+        batch.align(("a","high","local"), 1000)
+        first = json.dumps([1]*307)
+        batch.add(307,first,fake)
+        batch.add(319,first,fake)
+        self.assertEqual(batch.next_size(),319)
+        self.assertIn("重复",batch.warning)
+        for invalid in ("{}", "[1]", json.dumps([True]*319),json.dumps([356]*319)):
+            batch.add(319,invalid,fake)
+            self.assertEqual(len(batch.samples),1)
+        batch.align(("a","low","local"),1001)
+        self.assertEqual(batch.samples,{})
+        batch.add(307,first,fake)
+        batch.align(("a","low","local"),2801)
+        self.assertEqual(batch.ranking,[])
+
+    def test_session(self):
+        s = Session()
+        s.ingest({"type":"turn_context","payload":{"turn_id":"a","model":"a","effort":"high"}})
+        s.prompt("只输出 JSON 数组。")
+        s.finish("{}",None)
+        self.assertIn("JSON",s.problem)
+        s.begin("b")
+        s.prompt("草稿 " + numbers(307))
+        self.assertEqual(s.expected,307)
+        s.prompt("普通请求")
+        self.assertIsNone(s.expected)
+        s.settings({"model":"b"})
+        self.assertIn("模型",s.notice)
+        self.assertEqual(PROMPTS["pelican"],"创建一个HTML，内容是SVG绘制一个鹈鹕骑骑士骑菠萝骑外星人骑北极熊骑东北虎骑小米su7骑自行车的2D动画，你不需要任何测试")
+
+    def test_partial_log(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)/"rollout-123456.jsonl"
+            r = Reader()
+            p.write_bytes(b'{"type":"turn_context","payload":{"turn_id":"test","model":"model-a"}}')
+            self.assertEqual(r.update(p).model,"")
+            with p.open("ab") as f:
+                f.write(b"\n")
+            self.assertEqual(r.update(p).model,"model-a")
+            p.write_bytes(b'{"type":"compacted","payload":{}}\n')
+            self.assertEqual(r.update(p).compactions,1)
+            self.assertFalse(r.session.model)
+
+    def test_shared_rankings(self):
+        exe = shutil.which("node.exe" if os.name == "nt" else "node")
+        if not exe or int(subprocess.check_output([exe,"-v"])[1:].split(b".")[0]) < 22:
+            self.skipTest("Requires Node.js 22+")
+        s = Session()
+        for i,n in enumerate(PROMPTS["counts"]):
+            s.begin(str(i))
+            s.prompt(numbers(n))
+            s.finish(json.dumps([(j*37+i)%355+1 for j in range(n)]),None)
+            self.assertEqual(len(s.batch.samples),i+1)
+        self.assertEqual(s.batch.ranking[0][0],"gpt-6.2-sol")
+        self.assertAlmostEqual(s.batch.ranking[0][1],.988914,places=5)
+        self.assertIn("阈值",s.batch.warning)

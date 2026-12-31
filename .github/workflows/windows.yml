@@ -1,0 +1,35 @@
+name: Windows desktop
+on:
+  push:
+    paths:
+      - 'windows/**'
+      - 'shared/**'
+      - 'vendor/ModelTrace/**'
+      - 'tests/test_windows.py'
+      - '.github/workflows/windows.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m unittest discover -s tests -v
+      - name: Check UI automation without touching a chat
+        shell: powershell
+        run: |
+          $code = Get-Content -Raw windows/insert.ps1
+          [void][scriptblock]::Create($code)
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase, System.Windows.Forms
+          if (-not [System.Windows.Automation.AutomationElement]::RootElement) { throw 'Missing desktop' }
+      - name: Start and close the desktop panel
+        run: python windows/app.py --smoke
