@@ -72,16 +72,16 @@ class Pulse:
                          wraplength=368, font=("Microsoft YaHei UI",size,"bold" if bold else "normal"))
             w.pack(fill="x", padx=18, pady=4)
             return w
+        invite = tk.Frame(root,bg="white")
+        invite.pack(padx=14,pady=(12,5))
+        tk.Label(invite,text="顺手留颗 Star，作者能高兴一整天  ·",bg="white",fg="#536377",
+                 font=("Microsoft YaHei UI",9)).pack(side="left")
+        tk.Button(invite,text="行，给你一颗 Star",relief="flat",bg="white",activebackground="#eef5ff",
+                  cursor="hand2",fg="#1154ac",font=("Microsoft YaHei UI",9,"underline"),
+                  command=lambda:webbrowser.open("https://github.com/shaobeichen/codex-pulse")).pack(side="left")
         label("Codex Pulse", 15, True)
         self.status = label("等待 Codex 会话", 12, True)
         self.data = label()
-        label("快捷会话   ·   只填入，不发送", 10, True)
-        row = tk.Frame(root,bg="white")
-        row.pack(fill="x",padx=18,pady=4)
-        for name,cmd in [("鹈鹕生图",lambda:self.insert(0)), ("数字指纹",lambda:self.insert(self.n))]:
-            tk.Button(row,text=name,command=cmd,relief="flat",bg="#e5f0ff",fg="#1154ac",
-                      font=("Microsoft YaHei UI",10,"bold"),pady=7).pack(side="left",expand=True,fill="x",padx=2)
-        self.feedback = label("请先打开 Codex 输入框。填入时会复制提示词。",9,False,"#536377")
         self.title = label("当前会话 · 数字指纹",10,True)
         self.results = []
         for i in range(3):
@@ -95,11 +95,17 @@ class Pulse:
             value.pack(side="right")
             self.results.append((text,bar,value))
         self.notes = label("",9,False,"#536377")
+        label("快捷会话   ·   只填入，不发送", 10, True)
+        row = tk.Frame(root,bg="white")
+        row.pack(fill="x",padx=18,pady=4)
+        for name,cmd in [("鹈鹕生图",lambda:self.insert(0)), ("数字指纹",lambda:self.insert(self.n))]:
+            tk.Button(row,text=name,command=cmd,relief="flat",bg="#e5f0ff",fg="#1154ac",
+                      font=("Microsoft YaHei UI",10,"bold"),pady=7).pack(side="left",expand=True,fill="x",padx=2)
+        self.feedback = label("请先打开 Codex 输入框。填入时会复制提示词。",9,False,"#536377")
         footer = tk.Frame(root,bg="white")
         footer.pack(fill="x",padx=18,pady=12)
         ttk.Button(footer,text="Dubias ↗",command=lambda:webbrowser.open("https://lm.ikale.io/")).pack(side="left")
         ttk.Button(footer,text="最小化",command=root.iconify).pack(side="right")
-        ttk.Button(footer,text="退出",command=root.destroy).pack(side="right",padx=5)
         self.badge = tk.Toplevel(root)
         self.badge.withdraw()
         self.badge.overrideredirect(True)
@@ -235,5 +241,14 @@ if __name__ == "__main__":
         window.report_callback_exception = fail_callback
     panel = Pulse(window)
     if "--smoke" in sys.argv:
+        from unittest.mock import patch
+        controls = [widget for widget in window.winfo_children() if isinstance(widget, (tk.Label,tk.Frame))]
+        invite = controls[0].winfo_children()
+        assert invite[1].cget("text") == "行，给你一颗 Star"
+        with patch.object(webbrowser, "open") as navigate:
+            invite[1].invoke()
+            navigate.assert_called_once_with("https://github.com/shaobeichen/codex-pulse")
+        labels = [widget.cget("text") for widget in controls if isinstance(widget,tk.Label)]
+        assert next(i for i,s in enumerate(labels) if s.startswith("快捷会话")) > labels.index(panel.notes.cget("text"))
         window.after(900,window.destroy)
     window.mainloop()
