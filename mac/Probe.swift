@@ -1,0 +1,119 @@
+import Foundation
+import JavaScriptCore
+
+enum ProbeError: String, Error {
+    case missing = "找不到本机 Codex CLI，请安装或更新 Codex。"
+    case failed = "请求失败，请检查 CLI 登录状态、可用模型和版本。"
+    case timeout = "单次检测超过 180 秒，已停止。"
+    case invalid = "数字样本不完整或格式有误，未评分。"
+    case unknown = "当前模型未收录或来源未知，未发起检测。"
+    case bank = "无法加载本地 ModelTrace 指纹库。"
+    case cancelled = "已取消后续检测。"
+}
+
+struct Fingerprint {
+    let resources: URL
+    var models: [String] {
+        guard let data = try? Data(contentsOf: resources.appendingPathComponent("unified_bank.json")),
+              let bank = try? JSONSerialization.jsonObject(with: data) as? Object,
+              let entries = bank["models"] as? [Object] else { return [] }
+        return entries.compactMap { $0["id"] as? String }
+    }
+    static func validate(_ text: String, expected: Int) throws -> String {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard value.utf8.count < 5000, value.matches(#"^\[\s*\d+(?:\s*,\s*\d+)*\s*\]$"#),
+              let numbers = try? JSONDecoder().decode([Int].self, from: Data(value.utf8)),
+              numbers.count >= max(80, Int(ceil(Double(expected) * 0.55))),
+              numbers.count <= Int(ceil(Double(expected) * 1.25)),
+              numbers.allSatisfy({ (1...355).contains($0) }) else { throw ProbeError.invalid }
+        return value
+    }
+    func score(_ samples: [String]) throws -> String? {
+        guard samples.count == 3, let js = JSContext(),
+              let bank = try? String(contentsOf: resources.appendingPathComponent("unified_bank.json"), encoding: .utf8),
+              let src = try? String(contentsOf: resources.appendingPathComponent("fingerprint-core.mjs"), encoding: .utf8)
+        else { throw ProbeError.bank }
+        // JSCore does not expose a browser's atob. Map each decoded byte to one code point.
+        let decode: @convention(block) (String) -> String = { encoded in
+            guard let bytes = Data(base64Encoded: encoded) else { return "" }
+            return String(decoding: bytes.map(UInt16.init), as: UTF16.self)
+        }
+        js.setObject(decode, forKeyedSubscript: "atob" as NSString)
+        js.evaluateScript(src.replacingOccurrences(of: "(?m)^export ", with: "", options: .regularExpression))
+        guard js.exception == nil else { throw ProbeError.bank }
+        js.setObject(bank, forKeyedSubscript: "bankText" as NSString)
+        js.setObject(samples, forKeyedSubscript: "samples" as NSString)
+        let value = js.evaluateScript("analyzeGlobalOutputs(samples.map(text => ({text})), JSON.parse(bankText))")
+        guard js.exception == nil, let result = value, result.forProperty("used_outputs")?.toInt32() == 3,
+              let candidate = result.forProperty("accepted_model") else { throw ProbeError.bank }
+        return candidate.isString ? candidate.toString() : nil
+    }
+}
+
+final class Probe {
+    private let lock = NSLock()
+    private var stopped = false
+    private var active: Process?
+    func cancel() {
+        lock.lock(); defer { lock.unlock() }
+        stopped = true
+        if let task = active, task.isRunning { task.terminate() }
+    }
+    static var executable: URL? {
+        let paths = ["/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+                     "/Applications/Codex.app/Contents/Resources/codex",
+                     "/opt/homebrew/bin/codex", "/usr/local/bin/codex"]
+        return paths.first(where: { FileManager.default.isExecutableFile(atPath: $0) }).map { URL(fileURLWithPath: $0) }
+    }
+
+    func run(_ report: Report, library: Fingerprint, cli: URL? = Probe.executable, progress: (Int) -> Void) throws -> String {
+        guard let executable = cli else { throw ProbeError.missing }
+        guard report.provider == "openai", library.models.contains(report.model), report.model.hasPrefix("gpt-") else {
+            throw ProbeError.unknown
+        }
+        var samples = [String]()
+        for (i,n) in Array(308...342).shuffled().prefix(3).enumerated() {
+            progress(i+1)
+            let answer = try request(executable, report, n)
+            samples.append(try Fingerprint.validate(answer, expected: n))
+        }
+        guard let candidate = try library.score(samples) else { return "指纹证据不足，暂不归因。" }
+        return candidate == report.model ? "指纹与 \(report.model) 相符。" : "指纹偏向 \(candidate)，与 \(report.model) 不同，建议复测。"
+    }
+
+    func request(_ cli: URL, _ report: Report, _ n: Int) throws -> String {
+        let fm = FileManager.default
+        let directory = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        defer { try? fm.removeItem(at: directory) }
+        let output = directory.appendingPathComponent("result.txt")
+        let task = Process()
+        task.executableURL = cli
+        task.currentDirectoryURL = directory
+        var args = ["exec", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--no-read-memories",
+                    "--no-subagents", "--sandbox", "read-only", "--web-search", "disabled",
+                    "--disable", "plugins", "-m", report.model, "-o", output.path]
+        if ["none","minimal","low","medium","high","xhigh"].contains(report.effort) {
+            args += ["--effort", report.effort]
+        }
+        args.append("请逐项凭第一反应选择 \(n) 个 1 至 355 之间的整数，包含两端。可以重复，保留原顺序，不要刻意构造规律。不要使用任何工具或代码。只返回一个 JSON 整数数组，不要解释或加代码围栏。")
+        task.arguments = args
+        task.standardInput = FileHandle.nullDevice; task.standardOutput = FileHandle.nullDevice
+        task.standardError = FileHandle.nullDevice
+        let done = DispatchSemaphore(value: 0)
+        task.terminationHandler = { _ in done.signal() }
+        lock.lock()
+        if stopped { lock.unlock(); throw ProbeError.cancelled }
+        do { try task.run(); active = task; lock.unlock() }
+        catch { lock.unlock(); throw ProbeError.failed }
+        let timedOut = done.wait(timeout: .now() + 180) == .timedOut
+        if timedOut && task.isRunning { task.terminate() }
+        lock.lock(); active = nil; let cancelled = stopped; lock.unlock()
+        if cancelled { throw ProbeError.cancelled }
+        if timedOut { throw ProbeError.timeout }
+        guard task.terminationStatus == 0, let result = try? String(contentsOf: output, encoding: .utf8) else {
+            throw ProbeError.failed
+        }
+        return result
+    }
+}

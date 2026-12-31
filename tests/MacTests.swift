@@ -1,0 +1,79 @@
+import Foundation
+
+@main
+enum Tests {
+    static func main() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? fm.removeItem(at: root) }
+        let file = root.appendingPathComponent("rollout-test-abc123.jsonl")
+        let feed = Monitor(root: root)
+        try Data().write(to: file)
+        let handle = try FileHandle(forWritingTo: file)
+        defer { try? handle.close() }
+        func send(_ type: String, _ payload: Object) throws {
+            let data = try JSONSerialization.data(withJSONObject: ["type":type,"payload":payload])
+            try handle.write(contentsOf: data + Data([10]))
+        }
+        try send("session_meta", ["model_provider":"openai"])
+        try send("event_msg", ["type":"task_started","turn_id":"1"])
+        try send("turn_context", ["turn_id":"1","model":"gpt-demo","effort":"high"])
+        try send("response_item", ["type":"message","role":"user","content":[["text":"只输出 JSON 数组"]]])
+        try send("token_usage_record", ["turn_id":"1","turn_token_usage":["reasoning_output_tokens":42]])
+        let first = feed.poll()
+        precondition(first.running && first.model == "gpt-demo" && first.reasoning == 42 && first.provider == "openai")
+        try send("event_msg", ["type":"task_complete","turn_id":"1","last_agent_message":"[1]"])
+        precondition(feed.poll().checks == [true])
+        try send("event_msg", ["type":"task_started","turn_id":"2"])
+        try send("turn_context", ["turn_id":"2","model":"gpt-foo","effort":"low"])
+        precondition(feed.poll().issues.count == 2)
+        try send("event_msg", ["type":"user_message","message":"回答不超过 3 字。"])
+        try send("event_msg", ["type":"task_complete","turn_id":"2","last_agent_message":"一二三四"])
+        precondition(feed.poll().checks == [true,false])
+        try handle.write(contentsOf: Data(#"{"type":"compacted","payload":"#.utf8))
+        precondition(feed.poll().compactions == 0)
+        try handle.write(contentsOf: Data("{}}\n".utf8))
+        precondition(feed.poll().compactions == 1 && feed.poll().compactions == 1)
+        try send("event_msg", ["type":"task_started","turn_id":"3"])
+        for _ in 1...3 {
+            try send("event_msg", ["type":"item_completed","item":["type":"CommandExecution","command":["npm","test"],"exit_code":1]])
+        }
+        precondition(feed.poll().issues.count == 1)
+        try send("event_msg", ["type":"task_complete","turn_id":"3","last_agent_message":"测试全部通过"])
+        precondition(feed.poll().issues.count == 2)
+        try send("event_msg", ["type":"model_rerouted","to_model":"gpt-another"])
+        precondition(feed.poll().model == "gpt-another")
+        try Data("bad\n".utf8).write(to: file, options: .atomic)
+        precondition(feed.poll().id.isEmpty)
+        precondition(Rules("只输出 JSON 数组").failures("{}").count == 1)
+        precondition(!Rules("只输出 JSON 或 YAML").active)
+        precondition(Rules("不要用代码块").failures("~~~txt\nhi\n~~~").count == 1)
+        precondition((try? Fingerprint.validate("[0,1]", expected: 325)) == nil)
+        let array = "[" + Array(repeating:"100", count:325).joined(separator:",") + "]"
+        precondition((try? Fingerprint.validate(array, expected: 325)) == array)
+        precondition((try? Fingerprint.validate("hello" + array, expected: 325)) == nil)
+        let library = Fingerprint(resources: URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("vendor/ModelTrace"))
+        let fake = root.appendingPathComponent("test-cli")
+        let program = """
+        #!/bin/sh
+        set -eu
+        test "$1" = exec
+        while [ "$1" != -o ]; do shift; done
+        printf '%s' '\(array)' > "$2"
+        """
+        try program.write(to: fake, atomically: true, encoding: .utf8)
+        try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: fake.path)
+        var steps = [Int]()
+        var model = Report()
+        model.provider = "openai"; model.model = "gpt-6.3-astra"; model.effort = "high"
+        let _ = try Probe().run(model, library: library, cli: fake) { steps.append($0) }
+        precondition(steps == [1,2,3])
+        model.provider = "custom"
+        do {
+            _ = try Probe().run(model, library: library, cli: fake) { _ in fatalError() }
+            fatalError()
+        } catch ProbeError.unknown {}
+        print("Passed native monitoring, log rotation, output validation and probe checks.")
+    }
+}
