@@ -22,6 +22,19 @@ if args.contains("--test-bank") {
 }
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
+if args.contains("--badge-preview"), let path = args.last {
+    let state = PulseState()
+    state.report = Monitor(root: sessions).poll()
+    let view = NSHostingView(rootView: BadgePreview(state: state))
+    view.frame.size = view.fittingSize
+    view.layoutSubtreeIfNeeded()
+    if let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        try bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+        exit(0)
+    }
+    exit(1)
+}
 if args.contains("--preview"), let path = args.last {
     let state = PulseState()
     state.report = Monitor(root: sessions).poll()

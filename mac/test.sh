@@ -2,6 +2,6 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p build/modules
-xcrun swiftc -module-cache-path "$PWD/build/modules" mac/Monitor.swift mac/Probe.swift tests/MacTests.swift -o build/MacTests
+xcrun swiftc -module-cache-path "$PWD/build/modules" mac/Monitor.swift mac/Placement.swift mac/Probe.swift tests/MacTests.swift -o build/MacTests
 build/MacTests
 python3 -m unittest discover -s tests -v

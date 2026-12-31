@@ -54,19 +54,23 @@ struct Report {
     var checks = [Bool]()
     var issues = [String]()
     var running = false, checked = false
+    var qualityIssue: String?
     var headline: String {
         if id.isEmpty { return "等待 Codex 对话" }
-        if !issues.isEmpty { return "建议复核" }
+        if qualityIssue != nil { return "疑似降智 · 建议复核" }
+        if !issues.isEmpty { return "状态有变化" }
         if running { return "正在观察本轮" }
         return checked ? "本轮要求通过" : "本轮质量未知"
     }
     var note: String {
+        if let issue = qualityIssue { return issue }
         if let first = issues.first { return first }
         if id.isEmpty { return "在本机发送一条 Codex 消息后再查看。" }
         if running { return "跟踪可见的配置变化与执行异常。" }
         return checked ? "仅核验可识别的输出要求，未验证事实。" : "未找到可自动核验的明确要求。"
     }
-    mutating func warn(_ reason: String) {
+    mutating func warn(_ reason: String, quality: Bool = false) {
+        if quality { qualityIssue = reason }
         guard !issues.contains(reason) else { return }
         issues.insert(reason, at: 0)
         issues = Array(issues.prefix(5))
@@ -84,7 +88,7 @@ struct Session {
         priorEffort = report.effort
         turn = id
         rules = Rules()
-        report.issues.removeAll()
+        report.issues.removeAll(); report.qualityIssue = nil
         report.model = ""; report.effort = ""; report.reasoning = nil
         report.checked = false; report.running = true; report.attempts = 0
         lastFailed = ""; repeats = 0; failedTest = false; compactNotice = false; finished = false
@@ -100,15 +104,15 @@ struct Session {
         report.running = false; finished = true
         guard let answer = answer, !answer.isEmpty else { return }
         if failedTest && answer.matches(#"测试(?:已)?全部通过|所有测试(?:均|已)?通过|all tests (?:passed|pass)\b"#) {
-            report.warn("曾有测试命令失败，请核对通过依据")
+            report.warn("曾有测试命令失败，请核对通过依据", quality: true)
         }
         if rules.active {
             let failures = rules.failures(answer)
             report.checked = true
             report.checks = Array((report.checks + [failures.isEmpty]).suffix(10))
-            for item in failures { report.warn(item) }
+            for item in failures { report.warn(item, quality: true) }
             if !failures.isEmpty && report.checks.suffix(5).filter({ !$0 }).count >= 2 {
-                report.warn("近期多次漏掉明确要求，建议新对话复测")
+                report.warn("近期多次漏掉明确要求，建议新对话复测", quality: true)
             }
         }
     }

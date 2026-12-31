@@ -10,10 +10,17 @@ final class PulseState: ObservableObject {
     @Published var asking = false
     @Published var notificationError = false
     @Published var alerts = UserDefaults.standard.bool(forKey: "alerts")
+    @Published var showBadge = (UserDefaults.standard.object(forKey: "showComposerBadge") as? Bool) ?? true {
+        didSet { UserDefaults.standard.set(showBadge, forKey: "showComposerBadge") }
+    }
+    @Published var placement = "估算位置"
+    var resetPlacement: (() -> Void)?
     var probe: Probe?
     var color: Color {
         if paused || report.id.isEmpty { return .secondary }
+        if report.qualityIssue != nil { return .red }
         if !report.issues.isEmpty { return .orange }
+        if !report.checked && !report.running { return .secondary }
         return report.checked ? Color(red: 0.08, green: 0.64, blue: 0.44) : .blue
     }
     func toggleAlerts() {
@@ -123,6 +130,17 @@ struct Panel: View {
                     }.frame(maxWidth: .infinity).padding(.vertical, 4)
                 }.buttonStyle(.borderedProminent).disabled(!state.working && (r.model.isEmpty || state.paused))
             }
+            HStack {
+                Toggle("输入框旁显示图标", isOn: $state.showBadge).toggleStyle(.switch).controlSize(.small)
+                Spacer()
+                if state.showBadge && state.placement == "手动定位" {
+                    Button("重置位置") { state.resetPlacement?() }.buttonStyle(.link)
+                }
+            }.font(.callout)
+            if state.showBadge {
+                Text("\(state.placement) · 拖动图标可校准。显示最近写入的会话。")
+                    .font(.caption).foregroundColor(.secondary)
+            }
             if state.notificationError { Text("请在系统设置中允许通知。").foregroundColor(.orange).font(.caption) }
             HStack {
                 Text(r.id.isEmpty ? "本地观察 · 无额外请求" : "最近写入  " + r.date.formatted(date: .abbreviated, time: .shortened))
@@ -138,6 +156,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     let state = PulseState()
     let monitor: Monitor
     let popover = NSPopover()
+    var badge: ComposerBadge?
     var item: NSStatusItem!
     var timer: Timer?
     var busy = false
@@ -150,6 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         item.button?.imagePosition = .imageLeading
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(rootView: Panel(state: state))
+        badge = ComposerBadge(state, popover)
         UNUserNotificationCenter.current().delegate = self
         tick()
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.tick() }
@@ -183,7 +203,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
     func paint() {
         let r = state.report
-        let symbol = state.paused ? "pause.circle" : (r.issues.isEmpty ? "waveform.path.ecg" : "exclamationmark.triangle.fill")
+        let symbol = state.badgeSymbol
         let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Codex Pulse")
         image?.isTemplate = true
         item.button?.image = image

@@ -3,6 +3,17 @@ import Foundation
 @main
 enum Tests {
     static func main() throws {
+        let window = CGRect(x: 50, y: 90, width: 1280, height: 700)
+        let selector = CGRect(x: 988, y: 134, width: 125, height: 24)
+        let icon = Placement.icon(in: window, model: selector, offset: nil, collapsed: false)!
+        precondition(icon.maxX + Placement.gap == selector.minX && icon.midY == selector.midY)
+        let saved = Placement.offset(for: CGPoint(x: icon.midX, y: icon.midY), in: window)
+        let next = CGRect(x: -1500, y: -150, width: 1100, height: 650)
+        let moved = Placement.icon(in: next, model: nil, offset: saved, collapsed: false)!
+        precondition(next.maxX - moved.midX == saved.x && moved.midY - next.minY == saved.y)
+        precondition(Placement.icon(in: next, model: selector, offset: nil, collapsed: false) == nil)
+        precondition(Placement.icon(in: .zero, model: nil, offset: nil, collapsed: false) == nil)
+        precondition(Placement.cocoa(CGRect(x: -100, y: 30, width: 120, height: 760), mainTop: 900).minY == 110)
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try fm.createDirectory(at: root, withIntermediateDirectories: false)
@@ -27,10 +38,11 @@ enum Tests {
         precondition(feed.poll().checks == [true])
         try send("event_msg", ["type":"task_started","turn_id":"2"])
         try send("turn_context", ["turn_id":"2","model":"gpt-foo","effort":"low"])
-        precondition(feed.poll().issues.count == 2)
+        precondition(feed.poll().issues.count == 2 && feed.poll().qualityIssue == nil)
         try send("event_msg", ["type":"user_message","message":"回答不超过 3 字。"])
         try send("event_msg", ["type":"task_complete","turn_id":"2","last_agent_message":"一二三四"])
         precondition(feed.poll().checks == [true,false])
+        precondition(feed.poll().qualityIssue != nil && feed.poll().headline.contains("疑似降智"))
         try handle.write(contentsOf: Data(#"{"type":"compacted","payload":"#.utf8))
         precondition(feed.poll().compactions == 0)
         try handle.write(contentsOf: Data("{}}\n".utf8))
@@ -39,9 +51,9 @@ enum Tests {
         for _ in 1...3 {
             try send("event_msg", ["type":"item_completed","item":["type":"CommandExecution","command":["npm","test"],"exit_code":1]])
         }
-        precondition(feed.poll().issues.count == 1)
+        precondition(feed.poll().issues.count == 1 && feed.poll().qualityIssue == nil)
         try send("event_msg", ["type":"task_complete","turn_id":"3","last_agent_message":"测试全部通过"])
-        precondition(feed.poll().issues.count == 2)
+        precondition(feed.poll().issues.count == 2 && feed.poll().qualityIssue != nil)
         try send("event_msg", ["type":"model_rerouted","to_model":"gpt-another"])
         precondition(feed.poll().model == "gpt-another")
         try Data("bad\n".utf8).write(to: file, options: .atomic)
