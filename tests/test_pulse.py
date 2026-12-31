@@ -141,8 +141,11 @@ class PulseTest(unittest.TestCase):
             command = hooks[name][0]["hooks"][0]["command"]
             self.assertEqual(command, 'python3 -I -S "$PLUGIN_ROOT/pulse.py"')
             event = dict(hook_event_name=name, session_id="test", turn_id="t", model="m", **fields)
-            result = subprocess.run(["sh", "-c", command], cwd=self.root, check=True, capture_output=True,
-                                    input=json.dumps(event), text=True, timeout=3,
+            # Windows desktop uses the installed Python interpreter without a POSIX shell.
+            args = ([sys.executable, "-I", "-S", "-X", "utf8", str(PLUGIN / "pulse.py")]
+                    if os.name == "nt" else ["sh", "-c", command])
+            result = subprocess.run(args, cwd=self.root, check=True, capture_output=True,
+                                    input=json.dumps(event), encoding="utf-8", timeout=3,
                                     env={**os.environ, "PLUGIN_ROOT": str(PLUGIN), "PLUGIN_DATA": str(self.root)})
             self.assertEqual("", result.stderr)
             message = json.loads(result.stdout)
