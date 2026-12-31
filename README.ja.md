@@ -7,7 +7,7 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="mac/Info.plist"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.6.0-3268d4"></a>
+  <a href="mac/Info.plist"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.0-3268d4"></a>
   <a href="install-mac.command"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="Codex-Pulse-Windows.cmd"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml"><img alt="Windows CI" src="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml/badge.svg"></a>
@@ -39,6 +39,8 @@ Codex Pulse は macOS と Windows で使える **Codex の回答品質低下・�
 
 ローカルに会話ログを残す Codex が必要です。起動時にシステムの表示言語に合わせて、日本語・簡体字中国語・英語を自動選択します。その他の言語では英語を使います。言語の変更後は Pulse を再起動してください。
 
+**単独アプリなしで使うには？** macOS / Linux でリポジトリのルートから `sh install.sh` を実行し、[ローカル版の Codex プラグイン](docs/plugin.md)を追加します。Hooks を確認して新しい会話を開きます。対応するデスクトップ版では会話内の Codex Pulse タブで最新の検査を表示し、問題のコピーと結果の更新ができます。常駐アイコン、指紋の採点、入力補助には以下のデスクトップ版を使います。
+
 ### macOS 13 以降
 
 Apple のコマンドラインツールがない場合は `xcode-select --install` でインストールします。完了したらターミナルで次のコマンドを実行します。
@@ -49,7 +51,7 @@ cd codex-pulse
 ./install-mac.command
 ```
 
-ローカルでビルド・署名し、`~/Applications/Codex Pulse.app` を起動します。管理者権限、Node.js、別途 API キーの入力は不要です。Apple の公証は受けていません。メニューバーからも同じパネルを開けます。**…** から監視の一時停止、通知やアイコンの設定、独立指紋テストを利用できます。
+ローカルでビルド・署名し、`~/Applications/Codex Pulse.app` を起動します。管理者権限、Node.js、別途 API キーの入力は不要です。Apple の公証は受けていません。メニューバーからも同じパネルを開けます。**その他の機能** から監視の一時停止、通知やアイコンの設定、独立指紋テストを利用できます。
 
 ### Windows 10 / 11 プレビュー版
 
@@ -71,7 +73,7 @@ cd codex-pulse
 
 **91.5% はモデルが切り替わった確率ですか？** この数値はローカルの ModelTrace データに含まれる 23 候補の中で、首位のモデルが占める相対的な重みです。実際のモデルが候補に含まれない場合もあります。数値が高くても「判定保留」は証拠不足を意味します。採取方法は [Dubias](https://lm.ikale.io/) を参考にしており、ローカルでの採点結果はサイトと異なることがあります。
 
-**別の会話の結果が出るのはなぜ？** 最後に書き込まれたローカルのメインセッションを追跡します。CLI を並行して使っている場合は **…** でセッション ID の末尾 6 文字を確認してください。通常の ChatGPT ウェブ版は対象外です。位置がずれた場合はドラッグで調整します。
+**別の会話の結果が出るのはなぜ？** 最後に書き込まれたローカルのメインセッションを追跡します。CLI を並行して使っている場合は **その他の機能** でセッション ID の末尾 6 文字を確認してください。通常の ChatGPT ウェブ版は対象外です。位置がずれた場合はドラッグで調整します。
 
 **すぐに試すには？** 「JSON 配列だけを返してください。果物を 3 つ挙げてください。」と送ります。説明文やオブジェクトが返ると形式の警告が出ます。形式が正しくても中身が間違っている場合はあります。
 
@@ -87,7 +89,7 @@ cd codex-pulse
 
 ## 🛠 更新と開発
 
-Mac はアクティビティモニタで `CodexPulse` を終了し、旧アプリを移動してからソースのディレクトリで `git pull --ff-only && ./install-mac.command` を実行します。Windows はウィンドウを閉じて展開済みフォルダを入れ替えます。削除する場合はアプリまたはフォルダを取り除きます。[テキスト通知プラグイン](docs/plugin.md)は任意です。通知が重複する場合は無効にしてください。
+Mac はアクティビティモニタで `CodexPulse` を終了し、旧アプリを移動してからソースのディレクトリで `git pull --ff-only && ./install-mac.command` を実行します。Windows はウィンドウを閉じて展開済みフォルダを入れ替えます。削除する場合はアプリまたはフォルダを取り除きます。[Codex プラグイン](docs/plugin.md)は任意です。通知が重複する場合は無効にしてください。
 
 ```sh
 sh mac/build.sh

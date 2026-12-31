@@ -7,7 +7,7 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="mac/Info.plist"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.6.0-3268d4"></a>
+  <a href="mac/Info.plist"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.0-3268d4"></a>
   <a href="install-mac.command"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="Codex-Pulse-Windows.cmd"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml"><img alt="Windows CI" src="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml/badge.svg"></a>
@@ -39,6 +39,8 @@ Codex Pulse 是一款在本机运行的 Codex 降智检测和模型指纹工具�
 
 两端都需要 Codex 在本机写入会话记录。启动时跟随系统语言，支持简体中文、英语、日本語，其他语言默认英语。切换语言后重新启动 Pulse。
 
+**不想装独立 App？** 可以只用[纯 Codex 插件](docs/plugin.md)。在 macOS / Linux 的本机源码目录运行 `sh install.sh`，审核 Hooks 后新开对话。在支持插件标签页的 Codex 桌面端打开 Codex Pulse，即可查看最近一次检查、复制短测题和刷新结果。需要模型旁的常驻浮标、数字指纹和快捷填入时，再选下方的桌面版。[查看底部折叠面板](docs/options-zh.png)
+
 ### macOS 13 及以上
 
 先安装 Apple 命令行工具，缺少时运行 `xcode-select --install`。安装完成后在终端执行以下命令。
@@ -49,7 +51,7 @@ cd codex-pulse
 ./install-mac.command
 ```
 
-应用会在本机编译、签名并启动，位置为 `~/Applications/Codex Pulse.app`。无需管理员权限、Node.js 或单独的 API Key。应用未经过 Apple 公证。菜单栏也能打开面板，点击 **…** 可暂停、管理提醒、调整浮标或运行独立指纹检测。
+应用会在本机编译、签名并启动，位置为 `~/Applications/Codex Pulse.app`。无需管理员权限、Node.js 或单独的 API Key。应用未经过 Apple 公证。菜单栏也能打开面板，点击 **更多功能** 可暂停、管理提醒、调整浮标或运行独立指纹检测。
 
 ### Windows 10 / 11 预览版
 
@@ -71,7 +73,7 @@ cd codex-pulse
 
 **91.5% 是换模型的概率吗？** 它表示第一名在本地 ModelTrace 库 23 个候选中的相对权重。其他模型可能不在库里。即使权重很高，标有「未达阈值」仍表示证据不足。采样参考 [Dubias](https://lm.ikale.io/)，评分在本地完成，和网站结果可能不同。
 
-**为什么切到另一个对话，浮标没跟过去？** Pulse 跟踪最近写入的本机主会话。并行使用 CLI 时，点 **…** 核对会话编号末六位。普通 ChatGPT 网页不在范围内。模型按钮位置按窗口估算，偏移时可拖动校准。
+**为什么切到另一个对话，浮标没跟过去？** Pulse 跟踪最近写入的本机主会话。并行使用 CLI 时，点 **更多功能** 核对会话编号末六位。普通 ChatGPT 网页不在范围内。模型按钮位置按窗口估算，偏移时可拖动校准。
 
 **怎么试一下？** 发送「只输出 JSON 数组，列出三种水果。」如果回答带解释或返回对象，Pulse 会提示格式不符。通过格式检查也可能答错内容。
 
@@ -87,7 +89,7 @@ cd codex-pulse
 
 ## 🛠 更新与开发
 
-Mac 在「活动监视器」退出 `CodexPulse` 后移走旧应用，再到源码目录运行 `git pull --ff-only && ./install-mac.command`。Windows 关闭窗口后换成新解压的文件夹。卸载时移除应用或解压目录。日常使用无需安装[文字提醒插件](docs/plugin.md)，已装的可停用以免重复提示。
+Mac 在「活动监视器」退出 `CodexPulse` 后移走旧应用，再到源码目录运行 `git pull --ff-only && ./install-mac.command`。Windows 关闭窗口后换成新解压的文件夹。卸载时移除应用或解压目录。日常使用无需安装[纯 Codex 插件](docs/plugin.md)，已装的可停用以免重复提示。
 
 ```sh
 sh mac/build.sh

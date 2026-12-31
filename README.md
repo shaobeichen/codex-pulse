@@ -7,7 +7,7 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="mac/Info.plist"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.6.0-3268d4"></a>
+  <a href="mac/Info.plist"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.0-3268d4"></a>
   <a href="install-mac.command"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="Codex-Pulse-Windows.cmd"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml"><img alt="Windows CI" src="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml/badge.svg"></a>
@@ -39,6 +39,8 @@ Long chats, context compaction, a model change or a different fingerprint alone 
 
 You need a Codex client that writes local session logs. On launch the panel and shortcuts follow your system language. Pulse supports English, Simplified Chinese and Japanese, with English as the fallback. Restart Pulse after changing languages.
 
+**Prefer to skip the desktop app?** Install the [local Codex plugin](docs/plugin.md) with `sh install.sh` from the repository on macOS or Linux, review Hooks and start a new chat. On desktop clients with thread entrypoints, open Codex Pulse to view the latest local check, copy a test and refresh the result. Choose the desktop version below for a floating badge, fingerprint scoring and prompt insertion.
+
 ### macOS 13+
 
 Install Apple Command Line Tools with `xcode-select --install` if needed. Once ready, run the following in Terminal.
@@ -49,7 +51,7 @@ cd codex-pulse
 ./install-mac.command
 ```
 
-This builds, locally signs and launches `~/Applications/Codex Pulse.app`. No admin access, Node.js or separate API key required. The app is not Apple-notarized. Open the same panel from the menu bar. Use **…** to pause, manage notifications, adjust the badge or run a separate fingerprint test.
+This builds, locally signs and launches `~/Applications/Codex Pulse.app`. No admin access, Node.js or separate API key required. The app is not Apple-notarized. Open the same panel from the menu bar. Use **More options** to pause, manage notifications, adjust the badge or run a separate fingerprint test.
 
 ### Windows 10 / 11 preview
 
@@ -71,7 +73,7 @@ This builds, locally signs and launches `~/Applications/Codex Pulse.app`. No adm
 
 **Does 91.5% mean a 91.5% chance of a model swap?** The percentage is the leading model’s relative weight among 23 candidates in the local ModelTrace library. The actual model may be outside the library. “Inconclusive” means the identification threshold was missed, even with a high weight. Sampling follows [Dubias](https://lm.ikale.io/). Local scoring can differ from the website.
 
-**Why does the badge refer to another chat?** Pulse follows the most recently written local main session. When the CLI is active in parallel, check the last six characters of the session ID under **…**. Ordinary ChatGPT web chats are outside its scope. Drag the badge if the estimated position is off.
+**Why does the badge refer to another chat?** Pulse follows the most recently written local main session. When the CLI is active in parallel, check the last six characters of the session ID under **More options**. Ordinary ChatGPT web chats are outside its scope. Drag the badge if the estimated position is off.
 
 **How can I try a local check?** Ask “Return only JSON. List three fruits in an array.” Extra prose will trigger a format warning. Correct formatting alone cannot verify the answer.
 
@@ -87,7 +89,7 @@ This builds, locally signs and launches `~/Applications/Codex Pulse.app`. No adm
 
 ## 🛠 Updates and development
 
-On Mac, quit `CodexPulse` in Activity Monitor, move the old app aside and run `git pull --ff-only && ./install-mac.command` in the checkout. On Windows close the panel and replace the extracted folder. Remove the app or extracted folder to uninstall. The optional [text hooks](docs/plugin.md) work separately. Disable them to avoid duplicate alerts.
+On Mac, quit `CodexPulse` in Activity Monitor, move the old app aside and run `git pull --ff-only && ./install-mac.command` in the checkout. On Windows close the panel and replace the extracted folder. Remove the app or extracted folder to uninstall. The optional [Codex plugin](docs/plugin.md) work separately. Disable them to avoid duplicate alerts.
 
 ```sh
 sh mac/build.sh
