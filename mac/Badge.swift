@@ -22,18 +22,22 @@ private final class PassivePanel: NSPanel {
 extension PulseState {
     var hint: String {
         if paused { return "Pulse 已暂停" }
-        if report.id.isEmpty { return "等待 Codex 对话" }
-        if let reason = report.qualityIssue { return "疑似降智 · " + reason }
-        if let issue = report.issues.first { return "请留意 · " + issue }
-        if report.running { return "正在观察 · 点击查看详情" }
-        return report.checked ? "本轮明确要求通过" : "质量未知 · 缺少可核验的要求"
+        if working { return progress.isEmpty ? "正在抽测" : progress }
+        let result = assessment
+        if result.signal == .risk {
+            return "疑似降智 · " + (report.qualityIssue ?? (result.title + "，建议复测"))
+        }
+        return result.title + " · " + result.reason
     }
     var badgeSymbol: String {
         if paused { return "pause.circle" }
-        if report.qualityIssue != nil { return "exclamationmark.circle.fill" }
-        if !report.issues.isEmpty { return "exclamationmark.triangle.fill" }
-        if report.checked { return "checkmark.circle.fill" }
-        return "waveform.path.ecg"
+        switch assessment.signal {
+        case .risk: return "exclamationmark.circle.fill"
+        case .caution: return "exclamationmark.triangle.fill"
+        case .verified: return "checkmark.circle.fill"
+        case .stable: return "waveform.path.ecg"
+        case .observing, .idle: return "ellipsis.circle"
+        }
     }
 }
 

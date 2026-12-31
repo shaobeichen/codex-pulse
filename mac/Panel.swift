@@ -17,12 +17,22 @@ final class PulseState: ObservableObject {
     @Published var placement = "估算位置"
     var resetPlacement: (() -> Void)?
     var probe: Probe?
+    @Published var selection = TestKind.quick
+    @Published var records: [TestRecord] = RecentTests.load()
+    var assessment: Assessment { Assessment(report, records: records) }
     var color: Color {
-        if paused || report.id.isEmpty { return .secondary }
-        if report.qualityIssue != nil { return .red }
-        if !report.issues.isEmpty { return .orange }
-        if !report.checked && !report.running { return .secondary }
-        return report.checked ? Color(red: 0.08, green: 0.64, blue: 0.44) : .blue
+        if paused { return .secondary }
+        switch assessment.signal {
+        case .idle: return .secondary
+        case .observing: return .blue
+        case .stable: return .teal
+        case .verified: return Color(red: 0.08, green: 0.64, blue: 0.44)
+        case .caution: return .orange
+        case .risk: return .red
+        }
+    }
+    func ask(_ kind: TestKind) {
+        selection = kind; captured = report; asking = true; progress = ""
     }
     func toggleAlerts() {
         if alerts {
@@ -38,19 +48,28 @@ final class PulseState: ObservableObject {
         }
     }
     func start(_ captured: Report) {
-        let job = Probe()
+        guard !working else { return }
+        let job = Probe(), kind = selection
         probe = job; working = true; asking = false
         let library = Fingerprint(resources: Bundle.main.resourceURL!)
         DispatchQueue.global(qos: .userInitiated).async {
-            let result: String
+            var result: TestRecord?
+            var failure = ""
             do {
-                result = try job.run(captured, library: library) { i in
-                    DispatchQueue.main.async { self.progress = "正在检测 \(captured.model) · \(i) / 3" }
+                result = try job.run(captured, library: library, kind: kind) { i in
+                    DispatchQueue.main.async { self.progress = "\(kind.label) · \(captured.model) · \(i)/\(kind.cost)" }
                 }
-            } catch { result = (error as? ProbeError)?.rawValue ?? "无法完成检测。" }
+            } catch { failure = (error as? ProbeError)?.rawValue ?? "无法完成检测。" }
+            let output = result, message = failure
             DispatchQueue.main.async {
                 self.working = false; self.probe = nil
-                self.progress = "独立抽测 · \(captured.model)\n" + result
+                self.progress = message
+                if let output = output {
+                    self.records = RecentTests.save(output)
+                    if !output.applies(to: self.report, now: Date()) {
+                        self.progress = "抽测已完成，当前会话或设置已变化。"
+                    }
+                }
             }
         }
     }
@@ -71,7 +90,8 @@ struct Panel: View {
     @ObservedObject var state: PulseState
     private var captured: Report { state.captured }
     var r: Report { state.report }
-    var headline: String { state.paused ? "已暂停观察" : r.headline }
+    var result: Assessment { state.assessment }
+    var headline: String { state.paused ? "已暂停观察" : result.title }
     func line(_ icon: String, _ label: String, _ value: String) -> some View {
         HStack(spacing: 9) {
             Image(systemName: icon).frame(width: 16).foregroundColor(.secondary)
@@ -101,46 +121,73 @@ struct Panel: View {
                     Spacer()
                     if !r.id.isEmpty { Text("#" + r.id).font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary) }
                 }
-                Text(state.paused ? "显示暂停前的状态。" : (r.issues.isEmpty ? r.note : r.issues.prefix(3).joined(separator: "\n")))
+                Text(state.paused ? "显示暂停前的状态。" : result.reason)
                     .font(.system(size: 12)).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             }.padding(14).frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 12).fill(state.color.opacity(0.11)))
             VStack(spacing: 11) {
                 line("cpu", "模型标识", r.model.isEmpty ? "未知" : r.model)
                 line("slider.horizontal.3", "推理设置", r.effort.isEmpty ? "未知" : r.effort)
-                line("bolt", "本轮推理 Token", r.reasoning.map { String($0) } ?? "未记录")
-                line("arrow.down.right.and.arrow.up.left", "观察到的压缩", r.id.isEmpty ? "—" : "\(r.compactions) 次")
-                line("checkmark.circle", "近期要求通过", r.checks.isEmpty ? "暂无样本" : "\(r.checks.filter { $0 }.count) / \(r.checks.count)")
-            }.padding(.horizontal, 3)
-            if !r.checks.isEmpty {
-                HStack(spacing: 4) {
-                    ForEach(0..<10, id: \.self) { i in
-                        Capsule().fill(i >= r.checks.count ? Color.secondary.opacity(0.14) : (r.checks[i] ? .green : .orange)).frame(height: 5)
-                    }
-                }.help("最近十次可核验的回答，从左到右。绿色通过，橙色建议复核。")
-            }
-            Divider()
-            if state.asking {
-                Text("用本机 Codex CLI 对 \(captured.model) 发起 3 次独立请求，会消耗额度。使用默认 OpenAI 登录，不附带原聊天。仅作指纹参考。")
-                    .font(.callout).fixedSize(horizontal: false, vertical: true)
-                HStack {
-                    Button("取消") { state.asking = false }.buttonStyle(.plain).padding(.horizontal, 8)
-                    Spacer()
-                    Button("开始 3 次抽测") { state.start(captured) }.buttonStyle(PrimaryAction())
+                if let tokens = r.reasoning { line("bolt", "本轮推理 Token", String(tokens)) }
+                if let load = r.loadPercent {
+                    line("rectangle.stack", "最近请求输入 / 窗口", "约 \(load)%")
                 }
-            } else {
-                if !state.progress.isEmpty {
-                    Text(state.progress).font(.callout).fixedSize(horizontal: false, vertical: true)
-                }
-                Button(action: {
-                    if state.working { state.probe?.cancel() }
-                    else { state.captured = r; state.asking = true }
-                }) {
+                if r.commands > 0 { line("terminal", "本轮命令正常退出", "\(r.commands - r.failures) / \(r.commands)") }
+                if r.compactions > 0 { line("arrow.down.right.and.arrow.up.left", "已观察到压缩", "\(r.compactions) 次") }
+                if !r.checks.isEmpty { line("checkmark.circle", "明确要求通过", "\(r.checks.filter { $0 }.count) / \(r.checks.count)") }
+                if !r.completed.isEmpty {
                     HStack {
-                        Image(systemName: state.working ? "stop.circle" : "waveform.path.ecg")
-                        Text(state.working ? "停止检测" : "深度检测").fontWeight(.medium)
-                    }.frame(maxWidth: .infinity).padding(.vertical, 4)
-                }.buttonStyle(PrimaryAction()).disabled(!state.working && (r.model.isEmpty || state.paused))
+                        Text("最近 \(r.completed.count) 轮").font(.callout)
+                        Spacer()
+                        Text("\(r.completed.filter { $0.alerts }.count) 轮有提醒").font(.caption).foregroundColor(.secondary)
+                    }
+                    HStack(spacing: 4) {
+                        ForEach(Array(r.completed.enumerated()), id: \.offset) { _, evidence in
+                            Capsule().fill(evidence.alerts ? Color.orange : Color.teal.opacity(0.65)).frame(height: 5)
+                        }
+                    }.help("从左到右按完成时间排列。橙色有提醒，青色未触发规则。")
+                    Text("仅检查设置变化和可见行为，不能证明答案正确。")
+                        .font(.caption).foregroundColor(.secondary).frame(maxWidth:.infinity, alignment:.leading)
+                }
+            }.padding(.horizontal, 3)
+            Divider()
+            Group {
+                ForEach(result.samples, id: \.kind) { record in
+                    HStack {
+                        Text(record.date.formatted(date: .omitted, time: .shortened))
+                        Text(record.summary).fontWeight(.medium)
+                        Spacer()
+                    }.font(.callout)
+                }
+                if !result.samples.isEmpty {
+                    Text("独立请求 · 同会话同设置下保留 30 分钟").font(.caption).foregroundColor(.secondary)
+                }
+                if state.asking {
+                    Text("\(state.selection == .quick ? "用 4 道随机题检查筛选、计算、排序和约束推理" : "用 ModelTrace 比较数字指纹")。用本机 Codex 的默认登录向 \(captured.model) 发出 \(state.selection.cost) 次独立请求，消耗额度，不带原对话。")
+                        .font(.callout).fixedSize(horizontal: false, vertical: true)
+                    HStack {
+                        Button("取消") { state.asking = false }.buttonStyle(.plain).padding(.horizontal, 8)
+                        Spacer()
+                        Button("开始\(state.selection.label)") { state.start(captured) }.buttonStyle(PrimaryAction())
+                    }
+                } else {
+                    if !state.progress.isEmpty {
+                        Text(state.progress).font(.callout).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if state.working {
+                        Button("停止检测") { state.probe?.cancel() }
+                    } else {
+                        HStack(spacing: 8) {
+                            Button { state.ask(.quick) } label: {
+                                Text("能力快测 · 1 次").frame(maxWidth:.infinity).padding(.vertical,4)
+                            }.buttonStyle(PrimaryAction())
+                            Button { state.ask(.fingerprint) } label: {
+                                Text("模型指纹 · 3 次").frame(maxWidth:.infinity).padding(.vertical,8)
+                                    .background(RoundedRectangle(cornerRadius:7).fill(Color.secondary.opacity(0.12)))
+                            }.buttonStyle(.plain)
+                        }.disabled(r.model.isEmpty || state.paused)
+                    }
+                }
             }
             HStack {
                 Toggle("输入框旁显示图标", isOn: $state.showBadge).toggleStyle(.switch).controlSize(.small)
@@ -205,6 +252,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 self.busy = false
                 guard !self.state.paused else { return }
                 let old = self.state.report
+                if !self.state.working && old.thread != next.thread { self.state.progress = "" }
+                if self.state.asking && (self.state.captured.thread != next.thread || self.state.captured.model != next.model || self.state.captured.effort != next.effort || self.state.captured.provider != next.provider) { self.state.asking = false }
                 if self.hasRead && self.state.alerts && !next.issues.isEmpty && (old.id != next.id || old.note != next.note)
                     && abs(next.date.timeIntervalSinceNow) < 30 {
                     self.notify(next)
@@ -215,13 +264,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         }
     }
     func paint() {
-        let r = state.report
         let symbol = state.badgeSymbol
         let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Codex Pulse")
         image?.isTemplate = true
         item.button?.image = image
         item.button?.contentTintColor = NSColor(state.color)
-        item.button?.toolTip = state.paused ? "Codex Pulse · 已暂停" : "Codex Pulse · \(r.headline) · \(r.model)"
+        item.button?.toolTip = "Codex Pulse · " + state.hint
     }
     func notify(_ r: Report) {
         recent = recent.filter { Date().timeIntervalSince($0.value) < 300 }

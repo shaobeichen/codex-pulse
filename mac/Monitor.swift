@@ -46,6 +46,13 @@ struct Rules {
     }
 }
 
+struct TurnEvidence {
+    let model: String, effort: String
+    let commands: Int, failures: Int
+    let alerts: Bool
+    let configurationChanged: Bool
+}
+
 struct Report {
     var id = "", model = "", effort = "", provider = ""
     var date = Date.distantPast
@@ -55,19 +62,53 @@ struct Report {
     var issues = [String]()
     var running = false, checked = false
     var qualityIssue: String?
+    var thread = ""
+    var contextLimit: Int?, inputTokens: Int?
+    var completed = [TurnEvidence]()
+    var commands = 0, failures = 0
+    var modelChanges = 0, effortChanges = 0
+    var aborted = false, answered = false
+    var loadPercent: Int? {
+        guard let n = inputTokens, let limit = contextLimit, n > 0, limit > 0 else { return nil }
+        return Int(min(100, Double(n) / Double(limit) * 100).rounded())
+    }
+    var stable: Int {
+        guard !model.isEmpty && !effort.isEmpty else { return 0 }
+        return completed.reversed().prefix { !$0.configurationChanged && $0.model == model && $0.effort == effort }.count
+    }
+    var execution: String {
+        guard commands > 0 else { return "" }
+        return failures > 0 ? "本轮 \(commands) 条命令，\(failures) 条非零退出" : "本轮 \(commands) 条命令均正常退出"
+    }
     var headline: String {
         if id.isEmpty { return "等待 Codex 对话" }
         if qualityIssue != nil { return "疑似降智 · 建议复核" }
-        if !issues.isEmpty { return "状态有变化" }
+        if aborted { return "本轮已中断" }
+        if modelChanges > 0 { return "模型标识发生变化" }
+        if effortChanges > 0 { return "推理设置发生变化" }
+        if let first = issues.first {
+            if first.hasPrefix("上下文已压缩") { return "本轮上下文已压缩" }
+            if first.contains("重路由") { return "本轮发生重路由" }
+            if first.contains("完全相同") { return "连续两轮回复相同" }
+            if first.contains("为空") { return "本轮回复为空" }
+            return "本轮执行需要复核"
+        }
+        if checked { return "本轮要求通过" }
+        if stable >= 2 { return "近 \(stable) 轮模型和设置稳定" }
         if running { return "正在观察本轮" }
-        return checked ? "本轮要求通过" : "本轮质量未知"
+        if answered && !model.isEmpty { return "已收到回复 · 未见切换" }
+        return "记录不完整"
     }
     var note: String {
         if let issue = qualityIssue { return issue }
         if let first = issues.first { return first }
         if id.isEmpty { return "在本机发送一条 Codex 消息后再查看。" }
-        if running { return "跟踪可见的配置变化与执行异常。" }
-        return checked ? "仅核验可识别的输出要求，未验证事实。" : "未找到可自动核验的明确要求。"
+        if aborted { return "本轮没有计入已完成的对话。" }
+        if !execution.isEmpty { return execution + "。退出状态不能验证答案。" }
+        if checked { return "可识别的格式要求已满足。" }
+        if running { return "正在跟踪设置和执行情况。" }
+        if answered { return "未见重复回答或空回复。可用能力快测检查解题表现。" }
+        return "缺少完整回复记录，暂不判定。"
     }
     mutating func warn(_ reason: String, quality: Bool = false) {
         if quality { qualityIssue = reason }
@@ -81,6 +122,7 @@ struct Session {
     var report = Report()
     var turn = "", rules = Rules(), finished = false, child = false
     var prior = "", priorEffort = "", lastFailed = "", repeats = 0
+    var lastAnswerHash: Int?, lastPromptHash: Int?, promptHash: Int?
     var failedTest = false, compactNotice = false
     mutating func begin(_ id: String) {
         if id == turn && !id.isEmpty { return }
@@ -88,6 +130,10 @@ struct Session {
         priorEffort = report.effort
         turn = id
         rules = Rules()
+        report.commands = 0; report.failures = 0; report.inputTokens = nil
+        report.aborted = false; report.answered = false
+        report.modelChanges = 0; report.effortChanges = 0
+        promptHash = nil
         report.issues.removeAll(); report.qualityIssue = nil
         report.model = ""; report.effort = ""; report.reasoning = nil
         report.checked = false; report.running = true; report.attempts = 0
@@ -96,13 +142,26 @@ struct Session {
     mutating func model(_ value: Any?) {
         guard let name = value as? String, name.matches(#"^[a-z0-9][a-z0-9_.:/+-]{0,95}$"#) else { return }
         let old = report.model.isEmpty ? prior : report.model
-        if !old.isEmpty && old != name { report.warn("模型标识变化  \(old) → \(name)") }
+        if !old.isEmpty && old != name { report.modelChanges += 1; report.warn("模型标识变化  \(old) → \(name)") }
         report.model = name
     }
     mutating func finish(_ answer: String?) {
         guard !finished else { return }
         report.running = false; finished = true
-        guard let answer = answer, !answer.isEmpty else { return }
+        guard let answer = answer?.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+        defer {
+            let summary = TurnEvidence(model: report.model, effort: report.effort, commands: report.commands,
+                failures: report.failures, alerts: !report.issues.isEmpty,
+                configurationChanged: report.modelChanges + report.effortChanges > 0)
+            report.completed = Array((report.completed + [summary]).suffix(10))
+            lastPromptHash = promptHash; lastAnswerHash = answer.hashValue
+        }
+        guard !answer.isEmpty else { report.warn("记录中的最终回复为空，请检查请求是否完成"); return }
+        report.answered = true
+        if answer.count >= 80, let prompt = promptHash, let previous = lastPromptHash,
+           prompt != previous, lastAnswerHash == answer.hashValue {
+            report.warn("问题变化后，长回复与上一轮完全相同，请核对是否答非所问")
+        }
         if failedTest && answer.matches(#"测试(?:已)?全部通过|所有测试(?:均|已)?通过|all tests (?:passed|pass)\b"#) {
             report.warn("曾有测试命令失败，请核对通过依据", quality: true)
         }
@@ -116,8 +175,14 @@ struct Session {
             }
         }
     }
+    mutating func prompt(_ value: String) {
+        promptHash = value.trimmingCharacters(in: .whitespacesAndNewlines).hashValue
+        rules = Rules(value)
+    }
     mutating func command(_ item: Object) {
         guard let cmd = item["command"] as? [String], let code = item["exit_code"] as? Int else { return }
+        report.commands += 1
+        if code != 0 { report.failures += 1 }
         let text = cmd.joined(separator: " ")
         if text.matches(#"\b(pytest|unittest|cargo test|swift test|npm test|pnpm test|go test|xcodebuild test)\b"#) { failedTest = code != 0 }
         if code == 0 { lastFailed = ""; repeats = 0; return }
@@ -141,12 +206,13 @@ struct Session {
             model(p["model"])
             if let effort = p["effort"] as? String, effort.matches("^[a-z0-9_-]{1,20}$") {
                 let previous = report.effort.isEmpty ? priorEffort : report.effort
-                if !previous.isEmpty && previous != effort { report.warn("推理设置变化  \(previous) → \(effort)") }
+                if !previous.isEmpty && previous != effort { report.effortChanges += 1; report.warn("推理设置变化  \(previous) → \(effort)") }
                 report.effort = effort
             }
         case "token_usage_record":
             if !id.isEmpty && !turn.isEmpty && id != turn { return }
             model(p["model"]); report.attempts += 1
+            report.inputTokens = (p["usage"] as? Object)?["input_tokens"] as? Int
             if let usage = p["turn_token_usage"] as? Object { report.reasoning = usage["reasoning_output_tokens"] as? Int }
         case "compacted":
             if !compactNotice { report.compactions += 1 }
@@ -156,15 +222,24 @@ struct Session {
         case "response_item":
             if event == "message", p["role"] as? String == "user", let parts = p["content"] as? [Object] {
                 if finished { begin("") }
-                rules = Rules(parts.compactMap { $0["text"] as? String }.joined(separator: "\n"))
+                prompt(parts.compactMap { $0["text"] as? String }.joined(separator: "\n"))
             }
         case "event_msg":
             switch event {
-            case "task_started": begin(id)
+            case "task_started":
+                begin(id)
+                report.contextLimit = p["model_context_window"] as? Int
+            case "token_count":
+                if let info = p["info"] as? Object {
+                    if let limit = info["model_context_window"] as? Int { report.contextLimit = limit }
+                    if report.attempts == 0, let last = info["last_token_usage"] as? Object {
+                        report.inputTokens = last["input_tokens"] as? Int
+                    }
+                }
             case "task_complete":
-                if id == turn || turn.isEmpty || id.isEmpty { finish(p["last_agent_message"] as? String) }
-            case "turn_aborted": report.running = false; finished = true
-            case "user_message": rules = Rules(p["message"] as? String ?? "")
+                if !turn.isEmpty && (id == turn || id.isEmpty) { finish(p["last_agent_message"] as? String) }
+            case "turn_aborted": report.running = false; report.aborted = true; finished = true
+            case "user_message": prompt(p["message"] as? String ?? "")
             case "model_rerouted":
                 report.warn("记录显示本轮发生模型重路由"); model(p["to_model"] ?? p["toModel"])
             case "context_compacted":
@@ -216,7 +291,15 @@ final class Reader {
                 start = end + 1
             }
             if !discard { partial.append(data[start...]) }
-            if partial.count > 2 * 1024 * 1024 { discard = true; partial.removeAll() }
+            if partial.count > 2 * 1024 * 1024 {
+                // Compaction may embed megabytes of history. Inspect only the
+                // top-level record header, never a nested or quoted event.
+                let header = String(decoding: partial.prefix(512), as: UTF8.self)
+                if header.matches(#"^\s*\{\s*(?:"timestamp"\s*:\s*"[0-9TZ:.-]+"\s*,\s*)?(?:"ordinal"\s*:\s*\d+\s*,\s*)?"type"\s*:\s*"compacted"\s*,"#) {
+                    session.ingest(["type":"compacted"])
+                }
+                discard = true; partial.removeAll()
+            }
         }
     }
     func parse(_ line: Data) {
@@ -260,6 +343,7 @@ final class Monitor {
             if reader.session.child || reader.session.turn.isEmpty { continue }
             var result = reader.session.report
             result.date = date
+            result.thread = file.deletingPathExtension().lastPathComponent
             result.id = String(file.deletingPathExtension().lastPathComponent.suffix(6))
             return result
         }

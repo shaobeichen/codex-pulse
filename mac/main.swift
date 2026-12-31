@@ -7,8 +7,31 @@ let sessions = home.appendingPathComponent("sessions")
 let args = CommandLine.arguments
 if args.contains("--status") {
     let current = Monitor(root: sessions).poll()
-    print(current.headline, current.model, current.effort, "issues=\(current.issues.count)", "checks=\(current.checks.count)")
+    let assessment = Assessment(current, records: RecentTests.load())
+    print(assessment.title, assessment.reason, current.model, current.effort, current.execution,
+          "completed=\(current.completed.count)", "alerts=\(current.completed.filter { $0.alerts }.count)",
+          "load=\(current.loadPercent ?? -1)%")
     exit(current.id.isEmpty ? 1 : 0)
+}
+// The command-line path requires explicit consent and a matching session.
+// Never run a probe on app launch, status checks, or preview generation.
+if args.dropFirst().first == "--quick-check" {
+    guard args.count == 4, args[2] == "--confirm-one-request", args[3].count == 6 else {
+        print("Usage: CodexPulse --quick-check --confirm-one-request THREAD_SUFFIX")
+        exit(2)
+    }
+    let current = Monitor(root: sessions).poll()
+    guard current.id == args[3] else { print("会话已变化，未发出请求。"); exit(2) }
+    do {
+        let record = try Probe().run(current, library: Fingerprint(resources: Bundle.main.resourceURL!), kind: .quick) { _ in }
+        _ = RecentTests.save(record)
+        UserDefaults.standard.synchronize()
+        print(current.model, current.effort, record.summary, record.explanation)
+        exit(record.misses == nil ? 1 : 0)
+    } catch {
+        print((error as? ProbeError)?.rawValue ?? "无法完成检测。")
+        exit(1)
+    }
 }
 if args.contains("--test-bank") {
     let fp = Fingerprint(resources: Bundle.main.resourceURL!)

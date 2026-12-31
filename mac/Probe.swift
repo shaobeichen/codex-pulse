@@ -66,22 +66,28 @@ final class Probe {
         return paths.first(where: { FileManager.default.isExecutableFile(atPath: $0) }).map { URL(fileURLWithPath: $0) }
     }
 
-    func run(_ report: Report, library: Fingerprint, cli: URL? = Probe.executable, progress: (Int) -> Void) throws -> String {
+    func run(_ report: Report, library: Fingerprint, kind: TestKind = .fingerprint, cli: URL? = Probe.executable, progress: (Int) -> Void) throws -> TestRecord {
         guard let executable = cli else { throw ProbeError.missing }
-        guard report.provider == "openai", library.models.contains(report.model), report.model.hasPrefix("gpt-") else {
+        guard report.provider == "openai", report.model.matches(#"^gpt-[a-z0-9_.-]+$"#),
+              kind == .quick || library.models.contains(report.model) else {
             throw ProbeError.unknown
+        }
+        if kind == .quick {
+            progress(1)
+            let test = QuickCheck()
+            let text = try request(executable, report, test.prompt)
+            return TestRecord(report, kind: .quick, misses: test.grade(text))
         }
         var samples = [String]()
         for (i,n) in Array(308...342).shuffled().prefix(3).enumerated() {
             progress(i+1)
-            let answer = try request(executable, report, n)
+            let answer = try request(executable, report, "请逐项凭第一反应选择 \(n) 个 1 至 355 之间的整数，包含两端。可以重复，保留原顺序，不要刻意构造规律。不要使用任何工具或代码。只返回一个 JSON 整数数组，不要解释或加代码围栏。")
             samples.append(try Fingerprint.validate(answer, expected: n))
         }
-        guard let candidate = try library.score(samples) else { return "指纹证据不足，暂不归因。" }
-        return candidate == report.model ? "指纹与 \(report.model) 相符。" : "指纹偏向 \(candidate)，与 \(report.model) 不同，建议复测。"
+        return TestRecord(report, kind: .fingerprint, candidate: try library.score(samples))
     }
 
-    func request(_ cli: URL, _ report: Report, _ n: Int) throws -> String {
+    func request(_ cli: URL, _ report: Report, _ prompt: String) throws -> String {
         let fm = FileManager.default
         let directory = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try fm.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
@@ -96,7 +102,7 @@ final class Probe {
         if ["none","minimal","low","medium","high","xhigh"].contains(report.effort) {
             args += ["--effort", report.effort]
         }
-        args.append("请逐项凭第一反应选择 \(n) 个 1 至 355 之间的整数，包含两端。可以重复，保留原顺序，不要刻意构造规律。不要使用任何工具或代码。只返回一个 JSON 整数数组，不要解释或加代码围栏。")
+        args.append(prompt)
         task.arguments = args
         task.standardInput = FileHandle.nullDevice; task.standardOutput = FileHandle.nullDevice
         task.standardError = FileHandle.nullDevice

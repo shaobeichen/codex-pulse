@@ -105,6 +105,70 @@ enum Tests {
             _ = try Probe().run(model, library: library, cli: fake) { _ in fatalError() }
             fatalError()
         } catch ProbeError.unknown {}
+        let big = root.appendingPathComponent("oversized.jsonl")
+        let prefix = #"{"timestamp":"2026-12-31T08:52:08.401Z","ordinal":100,"type":"compacted","payload":{"history":""#
+        let huge = prefix + String(repeating:"x", count: 3 * 1024 * 1024) + "\"}}\n"
+        try huge.write(to:big, atomically:true, encoding:.utf8)
+        let reader = Reader()
+        try reader.update(big,size:UInt64(huge.utf8.count),node:1)
+        precondition(reader.session.report.compactions == 1)
+        var history = Session()
+        history.report.id = "abcdef"; history.report.thread = "full-thread"
+        history.report.provider = "openai"
+        for i in 1...12 {
+            history.begin(String(i))
+            history.prompt("给出不同的回答 " + String(i))
+            history.model("gpt-6.3-astra"); history.report.effort = "high"
+            history.finish("回答 " + String(i))
+        }
+        var report = history.report
+        precondition(report.stable == 10 && report.checks.isEmpty)
+        precondition(Assessment(report, records: []).signal == .stable)
+        report.contextLimit = 1000; report.inputTokens = 830
+        precondition(report.loadPercent == 83 && Assessment(report, records: []).signal == .caution)
+        let now = Date()
+        let fp = TestRecord(report, kind: .fingerprint, candidate: report.model, date: now)
+        precondition(Assessment(report, records:[fp],now:now).title == "指纹与所选模型相符")
+        var compact = report
+        compact.warn("上下文已压缩，请核对早期要求")
+        precondition(Assessment(compact, records:[]).signal == .caution)
+        let combined = Assessment(compact,records:[fp],now:now)
+        precondition(combined.title == fp.summary && combined.reason.contains("压缩"))
+        let wrong = TestRecord(report, kind:.fingerprint, candidate:"gpt-5.4",date:now)
+        precondition(Assessment(report, records:[wrong], now:now).signal == .caution)
+        let missed = TestRecord(report, kind:.quick, misses:[0,2], date:now)
+        let good = TestRecord(report, kind:.quick, misses:[],date:now.addingTimeInterval(1))
+        let later = now.addingTimeInterval(2)
+        precondition(Assessment(report, records:[missed,fp], now:later).signal == .risk)
+        precondition(Assessment(report, records:[good,missed], now:later).title == "快测答对 4/4 题")
+        precondition(Assessment(report, records:[fp],now:now.addingTimeInterval(1801)).samples.isEmpty)
+        var other = report
+        other.thread = "different"; precondition(!good.applies(to:other,now:later))
+        other = report; other.effort = "low"; precondition(!good.applies(to:other,now:later))
+        other = report; other.model = "gpt-other"; precondition(!good.applies(to:other,now:later))
+        report.warn("格式不符",quality:true)
+        precondition(Assessment(report, records:[good],now:later).signal == .risk)
+        for _ in 1...50 {
+            let quick = QuickCheck()
+            precondition(quick.grade(String(describing: quick.expected)) == [])
+            var bad = quick.expected; bad[1] += 1
+            precondition(quick.grade(String(describing:bad)) == [1])
+            precondition(quick.grade("[1,2,3]") == nil && quick.grade("no") == nil)
+        }
+        for i in 13...14 {
+            history.begin(String(i)); history.prompt("不同问题 " + String(i))
+            history.finish(String(repeating:"test", count:30))
+        }
+        precondition(history.report.issues.first?.contains("完全相同") == true)
+        history.begin("15"); history.finish(" ")
+        precondition(history.report.issues.first?.contains("为空") == true)
+        let quickCLI = root.appendingPathComponent("quick-cli")
+        try program.replacingOccurrences(of: array, with:"[9999,9999,9999,9999]").write(to:quickCLI,atomically:true,encoding:.utf8)
+        try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath:quickCLI.path)
+        var calls = 0
+        let scored = try Probe().run(report, library:library, kind:.quick, cli:quickCLI) { _ in calls += 1 }
+        precondition(calls == 1 && scored.misses == [0,1,2,3])
+        print("Passed history, evidence priority, expiry, scope, quick grading and simulated CLI checks.")
         print("Passed native monitoring, log rotation, output validation and probe checks.")
     }
 }
