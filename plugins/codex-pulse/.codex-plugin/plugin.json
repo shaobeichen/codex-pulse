@@ -1,0 +1,12 @@
+{
+  "name": "codex-pulse",
+  "version": "0.1.0",
+  "description": "在对话中提醒模型变化、上下文压缩和可验证的回复偏差。",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Codex Pulse",
+    "shortDescription": "本地检查每轮 Codex 的配置和回复要求",
+    "longDescription": "会话内对比模型和推理设置，检查明确的格式和字数要求，支持标准答案短测。只在本地运行。",
+    "category": "Productivity"
+  }
+}
