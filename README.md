@@ -26,7 +26,13 @@ The Windows preview reads local sessions, checks settings, context, repeated fai
 
 ## Quick prompts in the current Codex chat
 
-Click the badge and find **快捷会话** (Quick prompts). **You review and send the draft.** Each message you send uses normal chat quota. On Mac, allow Accessibility for Codex Pulse to insert directly. If the editor cannot be identified, Pulse copies the prompt for manual paste. Insertion may replace clipboard contents.
+Click the badge and look for **快捷会话** near the bottom. Pulse never sends a message. You decide when to send it using your normal chat quota.
+
+**No Mac permission needed for copy or drag.** Click a prompt to copy it, then click the chat input and press **⌘V**. You can also drag the button into an editor that accepts dropped text. Copying and automatic paste can replace clipboard contents.
+
+**Optional direct insertion on Mac.** Select **设置自动填入…** and then **打开辅助功能设置** to open System Settings → Privacy & Security → Accessibility. Enable **Codex Pulse** and confirm in macOS. If it is missing, use **在访达中显示** to find the installed app and add it with **+**. The guide updates automatically. If the editor is unavailable, Pulse copies the prompt for manual paste.
+
+[View the setup guide](docs/accessibility.png) · [Apple's Accessibility instructions](https://support.apple.com/guide/mac-help/mh43185/mac)
 
 - **鹈鹕生图** inserts the exact [pelican SVG animation prompt](shared/prompts.json) below. Check the order of the riders and the animation yourself. There is no automatic visual grade.
 - **数字指纹** inserts one numeric challenge into the current chat. Wait for the final answer before clicking again. After one or two valid replies, Pulse shows three ranked candidates. After three, it adds their relative weights within the reference library. The top candidate can still fall short of the acceptance threshold.

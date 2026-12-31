@@ -218,16 +218,26 @@ final class ComposerBadge {
         timer = Timer.scheduledTimer(withTimeInterval: 0.22, repeats: true) { [weak self] _ in self?.update() }
         update()
     }
+    private var clearFeedback: DispatchWorkItem?
     private func fill(_ prompt: String) {
+        clearFeedback?.cancel()
+        state.refreshPermission()
         let target = host
         let wasMenu = menuPopover.isShown
         state.composerMessage = ""
         func copyFallback() {
             NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(prompt,forType:.string)
-            state.composerMessage = "未能确认输入框，已复制。请在当前会话按 ⌘V。"
+            let copied = NSPasteboard.general.setString(prompt,forType:.string)
+            if copied {
+                state.composerMessage = state.canInsert
+                    ? "未能直接填入。已复制，请在输入框按 ⌘V。"
+                    : "已复制。点击聊天输入框，按 ⌘V 粘贴。"
+            } else { state.composerMessage = "复制失败，请将按钮拖到输入框。" }
+            let clear = DispatchWorkItem { [weak self] in self?.state.composerMessage = "" }
+            clearFeedback = clear
+            DispatchQueue.main.asyncAfter(deadline:.now()+6, execute:clear)
         }
-        guard AXIsProcessTrusted(), let target = target,
+        guard state.canInsert, let target = target,
               let app = NSRunningApplication(processIdentifier:target.pid),
               !app.isHidden else { copyFallback(); return }
         details.dismiss()

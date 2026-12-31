@@ -17,6 +17,15 @@ final class PulseState: ObservableObject {
     @Published var placement = "估算位置"
     var insertPrompt: ((String) -> Void)?
     @Published var composerMessage = ""
+    @Published var canInsert = AXIsProcessTrusted()
+    var showGuide: (() -> Void)?
+    func refreshPermission() {
+        let trusted = AXIsProcessTrusted()
+        if canInsert != trusted {
+            canInsert = trusted
+            composerMessage = ""
+        }
+    }
     var resetPlacement: (() -> Void)?
     var probe: Probe?
     @Published var selection = TestKind.quick
@@ -104,7 +113,14 @@ struct Panel: View {
         }.font(.system(size: 13))
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 4) {
+                Text("顺手留颗 Star，作者能高兴一整天").foregroundColor(.secondary)
+                Text("·").foregroundColor(.secondary)
+                Link("行，给你一颗 Star",destination:URL(string:"https://github.com/shaobeichen/codex-pulse")!)
+                    .fontWeight(.medium).foregroundColor(.blue)
+            }.font(.system(size:12)).lineLimit(1).minimumScaleFactor(0.90)
+                .frame(maxWidth:.infinity,alignment:.center)
             HStack(spacing: 7) {
                 Image(systemName: "waveform.path.ecg").foregroundColor(state.color).font(.system(size: 19, weight: .bold))
                 Text("Codex Pulse").font(.system(size: 15, weight: .semibold))
@@ -127,7 +143,6 @@ struct Panel: View {
                     .font(.system(size: 12)).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             }.padding(14).frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 12).fill(state.color.opacity(0.11)))
-            if let prompts = Shortcuts.shared { QuickPanel(state:state, prompts:prompts) }
             Group {
                 VStack(spacing: 11) {
                     line("cpu", "模型标识", r.model.isEmpty ? "未知" : r.model)
@@ -194,6 +209,13 @@ struct Panel: View {
                     }
                 }
             }
+            Group {
+                if let prompts = Shortcuts.shared {
+                    ConversationRanking(batch:r.conversation)
+                    Divider()
+                    QuickPanel(state:state,prompts:prompts)
+                }
+            }
             HStack {
                 Toggle("输入框旁显示图标", isOn: $state.showBadge).toggleStyle(.switch).controlSize(.small)
                 Spacer()
@@ -210,7 +232,6 @@ struct Panel: View {
                 Text(r.id.isEmpty ? "本地观察 · 无额外请求" : "最近写入  " + r.date.formatted(date: .abbreviated, time: .shortened))
                 Spacer()
                 Link("说明", destination: URL(string:"https://github.com/shaobeichen/codex-pulse")!)
-                Button("退出") { NSApp.terminate(nil) }.buttonStyle(.plain)
             }.font(.caption).foregroundColor(.secondary)
         }.padding(18).frame(width: 354).fixedSize(horizontal: false, vertical: true)
     }
@@ -221,6 +242,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     let monitor: Monitor
     let popover = NSPopover()
     var badge: ComposerBadge?
+    var guide: GuideWindow?
     var item: NSStatusItem!
     var timer: Timer?
     var busy = false
@@ -234,6 +256,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(rootView: Panel(state: state))
         badge = ComposerBadge(state, popover)
+        state.showGuide = { [weak self] in
+            guard let self = self else { return }
+            self.badge?.dismissDetails()
+            self.popover.performClose(nil)
+            if self.guide == nil { self.guide = GuideWindow(state:self.state) }
+            NSApp.activate(ignoringOtherApps:true)
+            self.guide?.makeKeyAndOrderFront(nil)
+        }
         UNUserNotificationCenter.current().delegate = self
         tick()
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.tick() }
@@ -248,6 +278,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
     }
     func tick() {
+        state.refreshPermission()
         guard !busy else { return }
         if state.paused { paint(); return }
         busy = true

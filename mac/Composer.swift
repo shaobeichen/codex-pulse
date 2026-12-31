@@ -99,49 +99,66 @@ struct QuickPanel: View {
     @ObservedObject var state: PulseState
     let prompts: Shortcuts
     var batch: ConversationSamples { state.report.conversation }
+    private func shortcut(_ title: String, icon: String, prompt: String) -> some View {
+        Button { state.insertPrompt?(prompt) } label: {
+            HStack { Image(systemName:icon); Text(title) }.frame(maxWidth:.infinity)
+        }.help(prompt)
+         .onDrag { NSItemProvider(object:prompt as NSString) }
+    }
     var body: some View {
         VStack(alignment:.leading,spacing:8) {
             HStack {
                 Text("快捷会话").fontWeight(.semibold)
                 Spacer()
-                Text("只填入 · 不发送").font(.caption).foregroundColor(.secondary)
-            }
-            HStack {
-                Button { state.insertPrompt?(prompts.pelican) } label: {
-                    HStack { Image(systemName:"bird"); Text("鹈鹕生图") }.frame(maxWidth:.infinity)
-                }.help(prompts.pelican)
-                Button { state.insertPrompt?(prompts.prompt(batch.next(prompts))) } label: {
-                    HStack { Image(systemName:"number"); Text("数字指纹") }.frame(maxWidth:.infinity)
-                }.help(prompts.prompt(batch.next(prompts)))
-            }.buttonStyle(PromptButton())
-            if !state.composerMessage.isEmpty {
-                Text(state.composerMessage).font(.caption).fixedSize(horizontal:false,vertical:true)
-                if !AXIsProcessTrusted() {
-                    Button("允许辅助功能以直接填入") {
-                        _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt":true] as CFDictionary)
-                    }.buttonStyle(.link).font(.caption)
-                }
-            }
-            if batch.count > 0 {
-                HStack {
-                    Text("当前会话 · 数字指纹  \(batch.count)/3").fontWeight(.medium)
-                    Spacer()
-                    Link("Dubias ↗",destination:URL(string:"https://lm.ikale.io/")!).foregroundColor(.blue)
-                }
-                ForEach(Array(batch.ranking.enumerated()),id:\.offset) { i, item in
-                    HStack {
-                        Text("\(i+1)   " + item.model).lineLimit(1).minimumScaleFactor(0.75)
-                        Spacer()
-                        if batch.count == 3 {
-                            ProgressView(value:item.in_library_probability).tint(.blue).frame(width:74)
-                            Text(String(format:"%.1f%%", item.in_library_probability*100)).monospacedDigit()
-                        }
-                    }.font(.caption)
-                }
-                Text(batch.count == 3 ? "ModelTrace 库内相对权重，不能证明真实身份。" : "ModelTrace 暂列前三 · 再发送 \(3-batch.count) 次数字题查看权重。")
+                Text(state.canInsert ? "只填入 · 不发送" : "点击复制 · ⌘V 粘贴")
                     .font(.caption).foregroundColor(.secondary)
             }
-            if !batch.warning.isEmpty { Text(batch.warning).font(.caption).foregroundColor(.orange) }
+            HStack {
+                shortcut("鹈鹕生图",icon:"bird",prompt:prompts.pelican)
+                shortcut("数字指纹",icon:"number",prompt:prompts.prompt(batch.next(prompts)))
+            }.buttonStyle(PromptButton())
+            if !state.canInsert {
+                HStack {
+                    Text("也可拖到输入框，无需授权。").foregroundColor(.secondary)
+                    Spacer()
+                    Button("设置自动填入…") { state.showGuide?() }
+                        .buttonStyle(.plain).foregroundColor(.blue).fontWeight(.medium)
+                }.font(.caption)
+            }
+            if !state.composerMessage.isEmpty {
+                Text(state.composerMessage).font(.callout).foregroundColor(.primary)
+                    .fixedSize(horizontal:false,vertical:true)
+            }
         }.font(.callout)
+    }
+}
+
+struct ConversationRanking: View {
+    let batch: ConversationSamples
+    var body: some View {
+        if batch.count > 0 || !batch.warning.isEmpty {
+            VStack(alignment:.leading,spacing:8) {
+                if batch.count > 0 {
+                    HStack {
+                        Text("当前会话 · 数字指纹  \(batch.count)/3").fontWeight(.medium)
+                        Spacer()
+                        Link("Dubias ↗",destination:URL(string:"https://lm.ikale.io/")!).foregroundColor(.blue)
+                    }
+                    ForEach(Array(batch.ranking.enumerated()),id:\.offset) { i, item in
+                        HStack {
+                            Text("\(i+1)   " + item.model).lineLimit(1).minimumScaleFactor(0.75)
+                            Spacer()
+                            if batch.count == 3 {
+                                ProgressView(value:item.in_library_probability).tint(.blue).frame(width:74)
+                                Text(String(format:"%.1f%%", item.in_library_probability*100)).monospacedDigit()
+                            }
+                        }.font(.caption)
+                    }
+                    Text(batch.count == 3 ? "ModelTrace 库内相对权重，不能证明真实身份。" : "ModelTrace 暂列前三 · 再发送 \(3-batch.count) 次数字题查看权重。")
+                        .font(.caption).foregroundColor(.secondary)
+                }
+                if !batch.warning.isEmpty { Text(batch.warning).font(.caption).foregroundColor(.orange) }
+            }.font(.callout)
+        }
     }
 }
