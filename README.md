@@ -3,75 +3,64 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="mac/Info.plist"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.1-3268d4"></a>
-  <a href="install-mac.command"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
-  <a href="Codex-Pulse-Windows.cmd"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.2-3268d4"></a>
+  <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
+  <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml"><img alt="Windows CI" src="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml/badge.svg"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/shaobeichen/codex-pulse?style=flat&amp;color=efb441"></a>
 </p>
 
-**Is Codex getting dumber?** Hover over the badge by the model picker to see why an answer was flagged. Click for the quality check and closest model fingerprint. Routine monitoring runs locally with **zero extra model requests**.
+**Is Codex getting dumber?** Codex Pulse adds a quality indicator next to the model picker. Hover to see which instruction Codex missed, or click for details. Run an optional fingerprint check to see which model the output resembles. Routine checks stay on your computer and **use no extra model requests**.
 
-| Installation | How it works |
-| --- | --- |
-| [Install directly](#direct) | [Download the source ZIP](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip) to build on Mac or extract and run on Windows |
-| [Install through Codex](#installer) | Add the project marketplace, select **Codex Pulse Installer** and ask Codex to install the same desktop badge |
+## Preview
 
 <p align="center"><img src="docs/pulse-en.png" width="354" alt="Simulated Codex quality check showing 2/4 correct and a top model fingerprint weight of 91.5%"></p>
 
 Simulated result. 🟢 No signs of decline · 🟡 Review suggested · 🔴 Likely quality drop.
 
-<a id="direct"></a>
+<a id="download"></a>
 
-## Option 1 · Install directly
+## Get Codex Pulse
 
-### macOS 13+
+Choose one option. The direct download needs no terminal or developer tools.
 
-Install Apple Command Line Tools with `xcode-select --install` if needed.
-
-If you already downloaded the ZIP, open Terminal in the extracted folder and run `sh install-mac.command`. Otherwise use Git.
-
-```sh
-git clone https://github.com/shaobeichen/codex-pulse.git
-cd codex-pulse
-./install-mac.command
-```
-
-This builds, locally signs and launches `~/Applications/Codex Pulse.app`. No admin access, Node.js or separate API key required. The app is not Apple-notarized. Open the same panel from the menu bar. Use **More options** to pause, manage notifications, adjust the badge or run a separate fingerprint test.
-
-### Windows 10 / 11 preview
-
-1. Install [Python 3.10+ with Tk](https://www.python.org/downloads/windows/). Fingerprint scoring also needs [Node.js 22+](https://nodejs.org/).
-2. [Download the ZIP](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip), extract the entire folder and double-click [Codex-Pulse-Windows.cmd](Codex-Pulse-Windows.cmd). Alternatively, run `py -3 windows/app.py` from the repository.
-3. Open Codex and click the badge next to the model picker. Monitoring continues when minimized. Windows supports local checks and both prompt shortcuts. Separate CLI tests are Mac-only.
+| [**Download for Mac · DMG**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | [**Download for Windows · EXE**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | [**Install with Codex**](#installer) |
+| :---: | :---: | :---: |
+| macOS 13+ · Apple Silicon / Intel | Windows 10 / 11 · x64 · preview | Copy marketplace link ↓ |
 
 <a id="installer"></a>
 
-## Option 2 · Install through Codex
+**Copy marketplace link**
 
-1. Open **Plugins → Add → Add marketplace** in Codex desktop. Paste `https://github.com/shaobeichen/codex-pulse.git`. Refresh the marketplace if you already added Pulse.
-2. Find and install **Codex Pulse Installer**. In a new chat, select its **Install Codex Pulse** skill and ask “Install the Codex Pulse desktop badge on this computer.”
-3. Approve the download and installation when prompted. The installer verifies the source and launches the app. Open a local Codex chat and drag the badge into place if needed.
-
-**Installing the plugin adds a skill. Run it once to install the app.** The same platform requirements apply. The Mac skill uses Python 3 from Apple Command Line Tools. Windows installs to `%LOCALAPPDATA%\Programs\Codex Pulse`. You can disable Installer afterwards. No monitoring hooks are required.
-
-<details>
-<summary>Add the installer from Codex CLI</summary>
-
-```sh
-codex plugin marketplace add https://github.com/shaobeichen/codex-pulse.git
-codex plugin add codex-pulse-installer@pulse-local
+```text
+https://github.com/shaobeichen/codex-pulse.git
 ```
 
-For an existing marketplace, replace the first line with `codex plugin marketplace upgrade pulse-local`. Then invoke `$codex-pulse-installer:install-codex-pulse` in a new chat.
+The Mac app is not notarized and the Windows installer is unsigned. Your system may warn you on first launch. Only proceed if you trust the source. [Apple’s guide to opening apps](https://support.apple.com/en-us/102445)
 
-</details>
+## Installation
+
+**Mac**　Open the DMG and drag **Codex Pulse** to the **Applications** folder beside it. Open Codex Pulse from Applications.
+
+**Windows**　Double-click **Codex-Pulse-Setup.exe** and follow the installer. You can reopen Codex Pulse from the Start menu.
+
+**Through Codex**
+
+1. In the Codex desktop app, go to **Plugins → Add → Add marketplace** and paste the link above. If you already added Pulse, refresh the marketplace.
+2. Find **Codex Pulse Installer** and click **Install**.
+3. In a new chat, choose the **Install Codex Pulse** skill and send “Install Codex Pulse on this computer.” Confirm the download and installation when prompted.
+
+Pasting the link adds the marketplace. Running the skill once installs the same desktop app as the direct download. You can then disable the installer.
+
+**How do I know it worked?** Open a local Codex chat. Look for a pulse icon just left of the model name at the bottom right of the composer. Drag it to adjust its position. Monitoring works without Accessibility access.
+
+## More about Codex Pulse
 
 You need a Codex client that writes local session logs. On launch the panel and shortcuts follow your system language. Pulse supports English, Simplified Chinese and Japanese, with English as the fallback. Restart Pulse after changing languages.
 
 <p align="center">⭐ A star would make our day &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star on GitHub</a></p>
 
-## ✨ What does Codex Pulse check?
+### ✨ What does Codex Pulse check?
 
 | Badge | What triggered it | What to try |
 | --- | --- | --- |
@@ -84,7 +73,7 @@ Codex Pulse checks local session logs for signs of model degradation. Long chats
 
 **Why is the badge red with a 91.5% match?** In this simulated example, the number samples look like the selected model, but it missed two out of four reasoning questions. A close fingerprint match can coexist with poor answers.
 
-## ⚡ Three shortcuts
+### ⚡ Three shortcuts
 
 - **Quick check** (Mac) asks four randomized reasoning questions in **one separate request** after confirmation. Pulse grades the answers locally and flags invalid output as unscored.
 - **Pelican SVG** prepares a [layered animation prompt](shared/prompts.json). Inspect the result yourself. Did each rider end up in the right place?
@@ -94,7 +83,7 @@ Codex Pulse checks local session logs for signs of model degradation. Long chats
 
 **Neither prompt sends automatically.** On Mac, click to copy and paste with **⌘V**, or drag into a compatible composer. For direct insertion, choose [Set up autofill](docs/guide-en.png) and enable Codex Pulse in System Settings → Privacy & Security → Accessibility. On Windows use **Ctrl+V** if automatic insertion is unavailable. Insertion can overwrite the clipboard. Sending the draft uses normal chat quota.
 
-## 💬 FAQ
+### 💬 FAQ
 
 **Does 91.5% mean a 91.5% chance of a model swap?** The percentage is the leading model’s relative weight among 23 candidates in the local ModelTrace library. The actual model may be outside the library. “Inconclusive” means the identification threshold was missed, even with a high weight. Sampling follows [Dubias](https://lm.ikale.io/). Local scoring can differ from the website.
 
@@ -112,9 +101,12 @@ Codex Pulse checks local session logs for signs of model degradation. Long chats
 
 </details>
 
-## 🛠 Updates and development
+### 🛠 Updates and development
 
-To update, quit the app, move the old app or folder aside and use either method above. On Mac you can quit `CodexPulse` in Activity Monitor. Remove the app or folder to uninstall. The older [chat alerts plugin](docs/plugin.md) is independent of the installer. Disable it to avoid duplicate alerts.
+Quit Pulse before updating. Replace the existing Mac app in its original location or rerun Setup on Windows. On Mac you can quit `CodexPulse` in Activity Monitor and move the app to Trash to uninstall. On Windows uninstall from Settings → Apps. Disable the older [chat alerts plugin](docs/plugin.md) to avoid duplicate alerts.
+
+<details>
+<summary>Build and test from source</summary>
 
 ```sh
 sh mac/build.sh
@@ -124,6 +116,8 @@ sh mac/test.sh
 
 Tests use synthetic samples. Run `python3 -m unittest discover -s tests -v` for Python tests alone. Full scoring tests require Node.js 22+. See [grading logic](mac/Assessment.swift) and the [Windows monitor](windows/monitor.py).
 
-## 🤝 Credits
+</details>
+
+### 🤝 Credits
 
 [ModelTrace](https://github.com/xqy2006/ModelTrace/tree/9dfc8ae9e6a162b5a7f27e088bf7db7e2ecca6ab/codex-plugin/modeltrace-guard) supplies the local fingerprint library and scorer, with the [original license](vendor/ModelTrace/LICENSE) and [provenance](vendor/ModelTrace/provenance.json). [Dubias](https://github.com/Ikaleio/dubias) inspired the sampling workflow. Codex Pulse is an independent project.

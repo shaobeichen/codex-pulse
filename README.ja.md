@@ -3,75 +3,64 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="mac/Info.plist"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.1-3268d4"></a>
-  <a href="install-mac.command"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
-  <a href="Codex-Pulse-Windows.cmd"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.2-3268d4"></a>
+  <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
+  <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml"><img alt="Windows CI" src="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml/badge.svg"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/shaobeichen/codex-pulse?style=flat&amp;color=efb441"></a>
 </p>
 
-**Codex の回答品質が落ちた？** モデル名の横のアイコンにカーソルを合わせると警告の理由がわかります。クリックすると検査結果と最も近いモデル指紋を表示します。普段の監視は端末内で行い、**追加のモデルリクエストはありません**。
+**Codex の回答品質が落ちた？** Codex Pulse はモデル名の横にアイコンを表示し、指示の見落としを知らせます。カーソルを合わせると理由がわかり、クリックすると詳細を確認できます。数字を使ったモデル指紋の検査も選べます。通常の監視は端末内で完結し、**追加のモデルリクエストは発生しません**。
 
-| インストール方法 | 手順 |
-| --- | --- |
-| [直接インストール](#direct) | [ソース ZIP](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip) をダウンロード。Mac はビルド、Windows は展開して実行 |
-| [Codex 経由でインストール](#installer) | マーケットプレイスにある **Codex Pulse Installer** から同じデスクトップ版を導入 |
+## 画面イメージ
 
 <p align="center"><img src="docs/pulse-ja.png" width="354" alt="Codex の回答品質チェックの模擬例。推論テストは 4 問中 2 問正解で、モデル指紋の最有力候補は 91.5%"></p>
 
 画像は模擬例です。🟢 劣化の兆候なし · 🟡 要確認 · 🔴 品質低下の疑いが強い
 
-<a id="direct"></a>
+<a id="download"></a>
 
-## 方法 1 · 直接インストール
+## ダウンロード
 
-### macOS 13 以降
+いずれか一つを選んでください。直接ダウンロードすればターミナルや開発ツールは不要です。
 
-Apple のコマンドラインツールがない場合は `xcode-select --install` でインストールします。
-
-ZIP をダウンロード済みの場合は展開先で `sh install-mac.command` を実行します。Git で取得する場合は次の手順です。
-
-```sh
-git clone https://github.com/shaobeichen/codex-pulse.git
-cd codex-pulse
-./install-mac.command
-```
-
-ローカルでビルド・署名し、`~/Applications/Codex Pulse.app` を起動します。管理者権限、Node.js、別途 API キーの入力は不要です。Apple の公証は受けていません。メニューバーからも同じパネルを開けます。**その他の機能** から監視の一時停止、通知やアイコンの設定、独立指紋テストを利用できます。
-
-### Windows 10 / 11 プレビュー版
-
-1. [Tk 付き Python 3.10 以上](https://www.python.org/downloads/windows/) をインストールします。指紋の採点には [Node.js 22 以上](https://nodejs.org/) も必要です。
-2. [ZIP をダウンロード](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip)してすべて展開し、[Codex-Pulse-Windows.cmd](Codex-Pulse-Windows.cmd) をダブルクリックします。リポジトリ内で `py -3 windows/app.py` を実行しても起動できます。
-3. Codex の会話を開き、モデル名の横のアイコンをクリックします。最小化しても監視は続きます。Windows ではローカル検査と 2 つの入力ショートカットが使えます。CLI を使う独立テストは Mac 限定です。
+| [**Mac 版 · DMG**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | [**Windows 版 · EXE**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | [**Codex からインストール**](#installer) |
+| :---: | :---: | :---: |
+| macOS 13+ · Apple Silicon / Intel | Windows 10 / 11 · x64 · プレビュー版 | マーケットプレイスのリンクをコピー ↓ |
 
 <a id="installer"></a>
 
-## 方法 2 · Codex プラグインからインストール
+**マーケットプレイスのリンクをコピー**
 
-1. Codex デスクトップ版の **プラグイン → 追加 → マーケットプレイスを追加** で `https://github.com/shaobeichen/codex-pulse.git` を入力します。Pulse を追加済みの場合はマーケットプレイスを更新します。
-2. **Codex Pulse Installer** を探してインストールします。新しい会話で **Install Codex Pulse** スキルを選択し、「このパソコンに Codex Pulse デスクトップ版をインストールして」と送ります。
-3. 画面の案内に従ってダウンロードとインストールを許可します。ソースの検証後にアプリが起動します。ローカルの Codex の会話を開き、必要に応じてアイコンをドラッグします。
-
-**プラグインを追加した後に、インストール用スキルを一度実行してください。** 上記と同じ動作環境が必要です。Mac のスキルでは Apple コマンドラインツールの Python 3 を使用します。Windows のインストール先は `%LOCALAPPDATA%\Programs\Codex Pulse` です。導入後は Installer を無効にできます。Hooks の設定は不要です。
-
-<details>
-<summary>Codex CLI でインストーラーを追加する</summary>
-
-```sh
-codex plugin marketplace add https://github.com/shaobeichen/codex-pulse.git
-codex plugin add codex-pulse-installer@pulse-local
+```text
+https://github.com/shaobeichen/codex-pulse.git
 ```
 
-追加済みの場合、1 行目は `codex plugin marketplace upgrade pulse-local` に変更します。新しい会話で `$codex-pulse-installer:install-codex-pulse` を実行します。
+Mac 版は Apple の公証を受けておらず、Windows 版は未署名です。初回起動時に警告が出る場合があります。配布元を信頼できる場合のみ続行してください。 [Apple の安全ガイド](https://support.apple.com/ja-jp/102445)
 
-</details>
+## インストール手順
+
+**Mac**　DMG を開き、**Codex Pulse** を隣の **Applications（アプリケーション）** フォルダにドラッグします。「アプリケーション」から Codex Pulse を起動します。
+
+**Windows**　**Codex-Pulse-Setup.exe** をダブルクリックし、画面の案内に従います。次回からはスタートメニューで起動できます。
+
+**Codex からインストールする場合**
+
+1. Codex デスクトップの **プラグイン → 追加 → マーケットプレイスを追加** で上のリンクを貼り付けます。Pulse を追加済みならマーケットプレイスを更新します。
+2. **Codex Pulse Installer** を探し、**インストール** をクリックします。
+3. 新しいチャットで **Install Codex Pulse** スキルを選び、「このパソコンに Codex Pulse をインストールして」と送ります。画面の案内に従ってダウンロードとインストールを承認します。
+
+リンクの貼り付けでマーケットプレイスが追加されます。スキルを一度実行すると、直接ダウンロードと同じデスクトップアプリが入ります。その後はインストーラーを無効にできます。
+
+**インストールできたか確認するには？** ローカルの Codex チャットを開き、入力欄右下のモデル名の左にある波形アイコンを探してください。ドラッグで位置を調整できます。通常の監視にアクセシビリティの許可は不要です。
+
+## 補足情報
 
 ローカルに会話ログを残す Codex が必要です。起動時にシステムの表示言語に合わせて、日本語・簡体字中国語・英語を自動選択します。その他の言語では英語を使います。言語の変更後は Pulse を再起動してください。
 
 <p align="center">⭐ Star で応援してもらえると嬉しいです &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star を贈る</a></p>
 
-## ✨ Codex Pulse で何がわかる？
+### ✨ Codex Pulse で何がわかる？
 
 | 表示 | 検出したこと | 次に試すこと |
 | --- | --- | --- |
@@ -84,7 +73,7 @@ Codex の回答品質低下の検出にはローカルで確認できる情報�
 
 **一致度が 91.5% なのに、なぜ赤いの？** この模擬例では、数字の並びは選択したモデルに似ています。一方、推論テストでは 4 問のうち 2 問を間違えました。モデルの特徴が似ていても、正しい答えが返るとは限りません。
 
-## ⚡ 3 つのショートカット
+### ⚡ 3 つのショートカット
 
 - **推論テスト**（Mac）は確認後に **1 回の独立リクエスト** でランダムな 4 問を送り、ローカルで採点します。形式が違う回答は採点不能と表示します。
 - **ペリカン描画** は[アニメーションのプロンプト](shared/prompts.json)を下書きに入れます。誰が何に乗っているかを自分の目で確認してみてください。自動採点はしません。
@@ -94,7 +83,7 @@ Codex の回答品質低下の検出にはローカルで確認できる情報�
 
 **下書きは自動送信されません。** Mac では権限を追加せず、クリックでコピーして **⌘V** で貼り付けるか、対応する入力欄へドラッグできます。直接入力するには[自動入力の設定](docs/guide-ja.png)から「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で Codex Pulse をオンにします。Windows で自動入力できない場合は **Ctrl+V** を使います。クリップボードの内容が上書きされることがあります。送信すると通常の会話と同じように利用枠を消費します。
 
-## 💬 よくある質問
+### 💬 よくある質問
 
 **91.5% はモデルが切り替わった確率ですか？** この数値はローカルの ModelTrace データに含まれる 23 候補の中で、首位のモデルが占める相対的な重みです。実際のモデルが候補に含まれない場合もあります。数値が高くても「判定保留」は証拠不足を意味します。採取方法は [Dubias](https://lm.ikale.io/) を参考にしており、ローカルでの採点結果はサイトと異なることがあります。
 
@@ -112,9 +101,12 @@ Codex の回答品質低下の検出にはローカルで確認できる情報�
 
 </details>
 
-## 🛠 更新と開発
+### 🛠 更新と開発
 
-更新するにはアプリを終了し、古いアプリまたはフォルダを移動して上記の方法で再インストールします。Mac ではアクティビティモニタで `CodexPulse` を終了できます。削除する場合はアプリまたはフォルダを取り除きます。以前の[チャット通知プラグイン](docs/plugin.md)はインストーラーと別に動作します。通知が重複する場合は無効にしてください。
+更新時は Pulse を終了し、Mac では元の場所でアプリを置き換え、Windows ではインストーラーを再実行します。Mac はアクティビティモニタで `CodexPulse` を終了し、アプリをゴミ箱に移すと削除できます。Windows は「設定 → アプリ」から削除します。以前の[チャット通知プラグイン](docs/plugin.md)を無効にすると通知の重複を防げます。
+
+<details>
+<summary>ソースからのビルドとテスト</summary>
 
 ```sh
 sh mac/build.sh
@@ -124,6 +116,8 @@ sh mac/test.sh
 
 テストには模擬データを使います。Python テストだけなら `python3 -m unittest discover -s tests -v` を実行します。指紋テスト一式には Node.js 22 以上が必要です。[判定処理](mac/Assessment.swift)と [Windows 版](windows/monitor.py)も参照してください。
 
-## 🤝 謝辞
+</details>
+
+### 🤝 謝辞
 
 指紋データと採点処理は [ModelTrace](https://github.com/xqy2006/ModelTrace/tree/9dfc8ae9e6a162b5a7f27e088bf7db7e2ecca6ab/codex-plugin/modeltrace-guard) から提供され、[元のライセンス](vendor/ModelTrace/LICENSE)と[出典](vendor/ModelTrace/provenance.json)を同梱しています。サンプル採取は [Dubias](https://github.com/Ikaleio/dubias) を参考にしました。Codex Pulse は独立したプロジェクトです。

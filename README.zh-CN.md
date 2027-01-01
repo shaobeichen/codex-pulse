@@ -3,75 +3,64 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="mac/Info.plist"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.1-3268d4"></a>
-  <a href="install-mac.command"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
-  <a href="Codex-Pulse-Windows.cmd"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.2-3268d4"></a>
+  <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
+  <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml"><img alt="Windows CI" src="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml/badge.svg"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/shaobeichen/codex-pulse?style=flat&amp;color=efb441"></a>
 </p>
 
-**Codex 降智了吗？** 看模型名旁的浮标。悬停看原因，点开看本轮质量和最匹配的模型指纹。日常监测在本机完成，**不额外消耗模型额度**。
+**Codex Pulse 是一款 Codex 降智检测工具。** 模型名旁的浮标会提示本轮回答是否漏了要求。鼠标悬停看原因，点击查看详情。想知道输出最像哪个模型，可以手动测数字指纹。日常监测在本机完成，**不额外消耗模型额度**。
 
-| 安装方式 | 怎么选 |
-| --- | --- |
-| [直接安装](#direct) | [下载源码 ZIP](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip)，在 Mac 上本地编译，Windows 上解压运行 |
-| [从 Codex 插件安装](#installer) | 添加项目的插件市场，选择 **Codex Pulse Installer**，再让 Codex 安装同一个桌面浮标 |
+## 界面展示
 
 <p align="center"><img src="docs/pulse-zh.png" width="354" alt="Codex 降智检测模拟示例，能力快测答对 2/4 题，指纹第一名的库内权重为 91.5%"></p>
 
 上图是模拟结果。🟢 未见降智迹象 · 🟡 需要复核 · 🔴 明显异常。[查看展开后的面板](docs/options-zh.png)
 
-<a id="direct"></a>
+<a id="download"></a>
 
-## 方式一 · 直接安装
+## 安装入口
 
-### macOS 13 及以上
+任选一种即可。推荐直接下载安装包，无需打开终端或安装开发工具。
 
-先安装 Apple 命令行工具，缺少时运行 `xcode-select --install`。
-
-已下载 ZIP 的用户，在解压后的项目目录打开终端，执行 `sh install-mac.command`。也可以直接用 Git 安装。
-
-```sh
-git clone https://github.com/shaobeichen/codex-pulse.git
-cd codex-pulse
-./install-mac.command
-```
-
-应用会在本机编译、签名并启动，位置为 `~/Applications/Codex Pulse.app`。无需管理员权限、Node.js 或单独的 API Key。应用未经过 Apple 公证。菜单栏也能打开面板，点击 **更多功能** 可暂停、管理提醒、调整浮标或运行独立指纹检测。
-
-### Windows 10 / 11 预览版
-
-1. 安装带 Tk 的 [Python 3.10+](https://www.python.org/downloads/windows/)。数字指纹评分还需 [Node.js 22+](https://nodejs.org/)。
-2. [下载 ZIP](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip)，完整解压，双击 [Codex-Pulse-Windows.cmd](Codex-Pulse-Windows.cmd)，或在项目目录运行 `py -3 windows/app.py`。
-3. 打开 Codex 对话，点击模型旁的浮标。最小化面板仍会监测。Windows 提供本地检查和两项快捷提示词，独立 CLI 抽测仅限 Mac。
+| [**下载 Mac 版 · DMG**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | [**下载 Windows 版 · EXE**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | [**通过 Codex 安装**](#installer) |
+| :---: | :---: | :---: |
+| macOS 13+ · Apple Silicon / Intel | Windows 10 / 11 · x64 · 预览版 | 复制市场链接 ↓ |
 
 <a id="installer"></a>
 
-## 方式二 · 从 Codex 插件安装
+**复制市场链接**
 
-1. 在 Codex 桌面端打开 **插件 → 添加 → 添加插件市场**，粘贴 `https://github.com/shaobeichen/codex-pulse.git`。如果已经添加过 Pulse，先刷新市场。
-2. 搜索并安装 **Codex Pulse Installer**。在新对话里选择该插件的 **Install Codex Pulse** 技能，发送「请在这台电脑上安装 Codex Pulse 桌面浮标」。
-3. 按提示允许下载和安装。安装器校验源码后启动 App。打开一条本机 Codex 对话，查看模型旁的浮标。位置有偏差可以直接拖动。
-
-**安装插件后还要调用一次安装技能。** 两种方式的系统要求相同。Mac 安装技能会用到 Apple 命令行工具里的 Python 3。Windows 版安装到 `%LOCALAPPDATA%\Programs\Codex Pulse`。装好后可以停用 Installer，无需启用 Hooks。
-
-<details>
-<summary>用 Codex CLI 添加安装器</summary>
-
-```sh
-codex plugin marketplace add https://github.com/shaobeichen/codex-pulse.git
-codex plugin add codex-pulse-installer@pulse-local
+```text
+https://github.com/shaobeichen/codex-pulse.git
 ```
 
-已添加过市场时，将第一行换为 `codex plugin marketplace upgrade pulse-local`。然后在新对话里调用 `$codex-pulse-installer:install-codex-pulse`。
+Mac 版尚未经过 Apple 公证，Windows 安装包未签名。首次打开可能出现系统提示。仅在确认来源后继续。 [Apple 安全提示说明](https://support.apple.com/zh-cn/102445)
 
-</details>
+## 安装教程
+
+**Mac**　打开下载的 DMG，把 **Codex Pulse** 拖到旁边的 **Applications（应用程序）** 文件夹。随后从「应用程序」打开 Codex Pulse。
+
+**Windows**　双击 **Codex-Pulse-Setup.exe**，按向导完成安装。之后可以从开始菜单打开 Codex Pulse。
+
+**通过 Codex 安装**
+
+1. 在 Codex 桌面端点击 **插件 → 添加 → 添加插件市场**，粘贴上面的链接。已经添加过 Pulse 就刷新市场。
+2. 找到 **Codex Pulse Installer**，点击 **安装**。
+3. 新建对话，选择 **Install Codex Pulse** 技能，发送「请帮我安装 Codex Pulse」。按提示确认下载和安装。
+
+粘贴链接只会添加插件市场。调用一次安装技能后，装的就是上面的桌面应用，之后可以停用安装器。
+
+**怎么知道装好了？** 打开本机 Codex 对话，在输入框右下角找模型名左侧的心电图标。位置有偏差时可以拖动。日常监测无需开启辅助功能。
+
+## 其他说明
 
 两端都需要 Codex 在本机写入会话记录。启动时跟随系统语言，支持简体中文、英语、日本語，其他语言默认英语。切换语言后重新启动 Pulse。
 
 <p align="center">⭐ 顺手留颗 Star，作者能高兴一整天 &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">行，给你一颗 Star</a></p>
 
-## ✨ Codex Pulse 能看出什么？
+### ✨ Codex Pulse 能看出什么？
 
 | 浮标 | 什么时候会看到 | 接下来怎么做 |
 | --- | --- | --- |
@@ -84,7 +73,7 @@ Codex 降智检测只依据本机能观察到的信号。长对话、上下文�
 
 **指纹有 91.5%，怎么还亮红灯？** 这张模拟图里，数字样本最像所选模型，但四道推理题只答对了两道。一个看输出特征，一个看答题表现，两件事可以同时发生。
 
-## ⚡ 三个常用操作
+### ⚡ 三个常用操作
 
 - **能力快测**（Mac）只需确认一次，发送 **1 次独立请求**。随机出四道题，本机判分。格式不符会提示无法评分。
 - **鹈鹕生图** 把[多层骑乘动画提示词](shared/prompts.json)放入草稿。自己看每一层有没有骑对，画面不会自动计分。
@@ -94,7 +83,7 @@ Codex 降智检测只依据本机能观察到的信号。长对话、上下文�
 
 **两项快捷提示词都不会自动发送。** Mac 不开辅助功能也能用，点击复制后按 **⌘V**，或拖入支持文本拖放的输入框。想直接填入，点[设置自动填入](docs/guide-zh.png)，打开「系统设置 → 隐私与安全性 → 辅助功能」，开启 Codex Pulse。Windows 自动填入受限时按 **Ctrl+V**。填入可能覆盖剪贴板，发出草稿后按正常聊天计费。
 
-## 💬 常见问题
+### 💬 常见问题
 
 **91.5% 是换模型的概率吗？** 它表示第一名在本地 ModelTrace 库 23 个候选中的相对权重。其他模型可能不在库里。即使权重很高，标有「未达阈值」仍表示证据不足。采样参考 [Dubias](https://lm.ikale.io/)，评分在本地完成，和网站结果可能不同。
 
@@ -112,9 +101,12 @@ Codex 降智检测只依据本机能观察到的信号。长对话、上下文�
 
 </details>
 
-## 🛠 更新与开发
+### 🛠 更新与开发
 
-更新前先退出桌面版，把旧应用或目录移走，再按上面的任一方式安装。Mac 可在「活动监视器」退出 `CodexPulse`。卸载时移除应用或解压目录。旧版[聊天提醒插件](docs/plugin.md)与安装器相互独立，使用桌面浮标时可停用旧版，避免重复提示。
+更新时先退出 Pulse，Mac 用新版替换原位置的应用，Windows 重新运行安装包。Mac 可在「活动监视器」退出 `CodexPulse`，卸载时将应用移到废纸篓。Windows 在「设置 → 应用」里卸载。使用过旧版[聊天提醒插件](docs/plugin.md)的用户可以停用它，避免重复提醒。
+
+<details>
+<summary>开发者构建与测试</summary>
 
 ```sh
 sh mac/build.sh
@@ -124,6 +116,8 @@ sh mac/test.sh
 
 测试使用模拟数据。Python 测试可单独运行 `python3 -m unittest discover -s tests -v`，完整指纹测试需要 Node.js 22+。查看[判定逻辑](mac/Assessment.swift)和 [Windows 实现](windows/monitor.py)。
 
-## 🤝 致谢
+</details>
+
+### 🤝 致谢
 
 感谢 [ModelTrace](https://github.com/xqy2006/ModelTrace/tree/9dfc8ae9e6a162b5a7f27e088bf7db7e2ecca6ab/codex-plugin/modeltrace-guard) 提供指纹库与评分器，保留[原许可](vendor/ModelTrace/LICENSE)和[来源记录](vendor/ModelTrace/provenance.json)。快捷采样参考 [Dubias](https://github.com/Ikaleio/dubias)。Codex Pulse 是独立项目。

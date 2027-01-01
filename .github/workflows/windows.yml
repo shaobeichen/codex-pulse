@@ -41,14 +41,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-      - name: Verify the installer in an isolated Windows directory
-        env:
-          PULSE_NO_OPEN: "1"
+      - name: Validate the public download using the plugin installer
+        shell: powershell
         run: |
-          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP "Pulse Test"
-          $script = "plugins/codex-pulse-installer/skills/install-codex-pulse/scripts/install.py"
-          python -I $script
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $app = Join-Path $env:LOCALAPPDATA "Programs/Codex Pulse"
-          if (!(Test-Path "$app/Codex-Pulse-Windows.cmd")) { throw "Launcher missing" }
-          python "$app/windows/app.py" --smoke
+          & "./plugins/codex-pulse-installer/skills/install-codex-pulse/scripts/install-windows.ps1" -CheckOnly

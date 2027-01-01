@@ -1,15 +1,12 @@
-import importlib.util
 import json
 from pathlib import Path
-import tempfile
+import subprocess
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins" / "codex-pulse-installer"
 SKILL = PLUGIN / "skills" / "install-codex-pulse"
-spec = importlib.util.spec_from_file_location("installer", SKILL / "scripts" / "install.py")
-installer = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(installer)
 
 
 class InstallerTest(unittest.TestCase):
@@ -28,10 +25,24 @@ class InstallerTest(unittest.TestCase):
         for name in ("hooks", "mcp.json", ".mcp.json"):
             self.assertFalse((PLUGIN / name).exists())
 
-    def test_reject_unexpected_archive_before_extracting(self):
-        with tempfile.TemporaryDirectory() as temp:
-            archive = Path(temp) / "source.zip"
-            archive.write_bytes(b"unexpected")
-            with self.assertRaisesRegex(ValueError, "checksum"):
-                installer.unpack(archive, Path(temp) / "target")
-            self.assertFalse((Path(temp) / "target").exists())
+    def test_installer_urls_and_checksums(self):
+        version = json.loads((PLUGIN / "plugin.json").read_text("utf8"))["version"]
+        for source, asset in (("install-mac.sh", "Codex-Pulse.dmg"),
+                              ("install-windows.ps1", "Codex-Pulse-Setup.exe")):
+            script = (SKILL / "scripts" / source).read_text("utf8")
+            self.assertIn(f"https://github.com/shaobeichen/codex-pulse/releases/download/v{version}/{asset}", script)
+            self.assertRegex(script, r"expected\s*=\s*'[0-9a-f]{64}'")
+            for readme in ROOT.glob("README*.md"):
+                self.assertIn("releases/latest/download/" + asset, readme.read_text("utf8"))
+
+    @unittest.skipUnless(sys.platform == "darwin", "Uses macOS shasum")
+    def test_reject_unexpected_disk_image(self):
+        # Run the real download/check sequence with a deliberately wrong payload.
+        source = (SKILL / "scripts/install-mac.sh").read_text("utf8")
+        start = source.index("curl --proto")
+        end = source.index("mkdir ", start)
+        script = source[:start] + 'echo unexpected > "$work/Pulse.dmg"\n' + source[source.index("echo \"$expected", start):end] + "exit 0\n"
+        result = subprocess.run(["/bin/sh", "-s", "--", "--check-only"], input=script,
+                                text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("FAILED", result.stdout)
