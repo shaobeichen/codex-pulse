@@ -36,7 +36,13 @@ if args.dropFirst().first == "--quick-check" {
 }
 if args.contains("--test-bank") {
     let fp = Fingerprint(resources: Bundle.main.resourceURL!)
-    let arrays = (1...3).map { seed in "[" + (0..<325).map { String(($0 * 37 + seed) % 355 + 1) }.joined(separator: ",") + "]" }
+    let arrays: [String] = (1...3).map { seed in
+        let values: [String] = (0..<325).map { index in
+            let value: Int = (index * 37 + seed) % 355 + 1
+            return String(value)
+        }
+        return "[" + values.joined(separator: ",") + "]"
+    }
     do {
         guard fp.models.count == 23 else { throw ProbeError.bank }
         let result = try fp.score(arrays)
