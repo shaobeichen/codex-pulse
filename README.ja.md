@@ -19,6 +19,8 @@
 
 <p align="center">⭐ Star で応援してもらえると嬉しいです &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star を贈る</a></p>
 
+<p align="center"><a href="https://shaobeichen.github.io/codex-pulse/ja/#check">Codex の回答品質が落ちたときの確認手順とモデル変更の調べ方</a></p>
+
 ## 画面イメージ
 
 <p align="center"><img src="docs/pulse-ja.png" width="354" alt="Codex Pulse の表示例。品質の警告はなく、モデル指紋は選択と一致"></p>

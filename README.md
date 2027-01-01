@@ -19,6 +19,8 @@
 
 <p align="center">⭐ A star would make our day &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star on GitHub</a></p>
 
+<p align="center"><a href="https://shaobeichen.github.io/codex-pulse/#check">How to check for Codex quality degradation or a model downgrade</a></p>
+
 ## Preview
 
 <p align="center"><img src="docs/pulse-en.png" width="354" alt="Codex Pulse showing no quality warnings and a fingerprint consistent with the selected model"></p>

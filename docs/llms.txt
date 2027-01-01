@@ -1,0 +1,15 @@
+# Codex Pulse
+
+> Independent GPL-2.0-only desktop tool for macOS and Windows (preview). It flags observable instruction misses in the most recently written local Codex main session. It cannot establish a server-side downgrade or authenticate a model.
+
+## Guides
+
+- [English](https://shaobeichen.github.io/codex-pulse/): Diagnose Codex quality degradation and install the desktop app via the Codex marketplace.
+- [简体中文](https://shaobeichen.github.io/codex-pulse/zh/): Codex 降智检测、模型指纹和误判排查。
+- [日本語](https://shaobeichen.github.io/codex-pulse/ja/): Codex の回答品質低下とモデル変更の調べ方。
+
+## Evidence and limitations
+
+- [Scoring and reproducibility](https://github.com/shaobeichen/codex-pulse/blob/main/docs/fingerprint.md): Passive monitoring makes no model requests. The optional independent probe uses three Codex CLI requests without chat history. It may bypass custom routing. Dubias candidate weights are relative to its library.
+- [Fixed holdout check](https://github.com/shaobeichen/codex-pulse/blob/main/scripts/check-holdout.py): Descriptive counts for two labels in one historic Dubias report. No estimate of production accuracy.
+- [Source and releases](https://github.com/shaobeichen/codex-pulse/releases/latest)

@@ -30,3 +30,9 @@ The [seven full checks](../tests/triples.json) exercise all four display outcome
 The verifier checks file hashes and runs the pinned upstream source against the Windows scoring entry point with the full Dubias bank. Mac tests use the same expected outputs through JavaScriptCore. A model name, decision or displayed status change fails the tests. Cross-runtime floating-point comparisons allow rounding differences below 1e-9.
 
 To regenerate the bundled code with esbuild 0.27.7 on PATH, run `node scripts/vendor-fingerprint.mjs ../ModelTrace/codex-plugin/modeltrace-guard ../dubias`. The bundle contains the upstream detector, its binary parameters and the bank fields used by its scoring path. Run the comparison again after regeneration.
+
+## How often does one label get mistaken for another?
+
+The [89-candidate Dubias report](https://github.com/Ikaleio/dubias/blob/fec1f13a4a747eddbe6b787dd07d4d70a6eb5c08/holdout/report/latest.md) contains two complete groups labeled GPT-6.2 Sol and two labeled GPT-6.3 Astra. No group ranked the other label first. All four groups carried an insufficient-evidence flag. These four results cannot estimate the error rate for a Codex subscription, a particular reasoning effort, or Pulse's bundled 90-candidate detector.
+
+Run `python3 scripts/check-holdout.py` to download the pinned public report, verify its checksum and count both directions. For offline use, pass the [downloaded JSON](https://raw.githubusercontent.com/Ikaleio/dubias/fec1f13a4a747eddbe6b787dd07d4d70a6eb5c08/holdout/report/latest.json) as a file argument. This reads published rankings without running a model. First-pass and complete evaluations share inputs, so count each group once.

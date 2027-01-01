@@ -19,6 +19,8 @@
 
 <p align="center">⭐ 顺手留颗 Star，作者能高兴一整天 &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">行，给你一颗 Star</a></p>
 
+<p align="center"><a href="https://shaobeichen.github.io/codex-pulse/zh/#check">Codex 降智怎么判断？从指令遗漏到模型切换的排查步骤</a></p>
+
 ## 界面展示
 
 <p align="center"><img src="docs/pulse-zh.png" width="354" alt="Codex Pulse 面板显示本轮未触发提醒，模型指纹与所选模型相符"></p>
