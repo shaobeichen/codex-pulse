@@ -14,10 +14,7 @@ python -m PyInstaller @argsForBuild
 if ($LASTEXITCODE) { throw 'PyInstaller failed' }
 $runtime = 'dist/Codex Pulse/_internal'
 Copy-Item LICENSE,NOTICE 'dist/Codex Pulse/'
-$tkRoot = python -c 'import sys;print(sys.base_prefix)'
-foreach ($lib in @('tcl8.6','tk8.6')) {
-    Copy-Item (Join-Path $tkRoot "tcl/$lib/license.terms") "$runtime/$lib-LICENSE.txt"
-}
+Copy-Item vendor/TclTk/Tcl-LICENSE,vendor/TclTk/Tk-LICENSE $runtime
 $node = (Get-Command node.exe).Source
 Copy-Item $node "$runtime/node.exe"
 Copy-Item (Join-Path (Split-Path $node) 'LICENSE') "$runtime/node-LICENSE.txt"

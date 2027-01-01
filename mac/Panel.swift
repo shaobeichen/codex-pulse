@@ -308,7 +308,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         item.button?.sendAction(on:[.leftMouseUp, .rightMouseUp])
         // Register installed copies only, never a mounted DMG or a developer preview.
         if FileManager.default.urls(for:.applicationDirectory, in:[.userDomainMask,.localDomainMask]).contains(where: {
-            Bundle.main.bundleURL.path.hasPrefix($0.path + "/")
+            Bundle.main.bundleURL.path.hasPrefix($0.standardizedFileURL.path + "/") || Bundle.main.bundleURL.deletingLastPathComponent().standardizedFileURL == $0.standardizedFileURL
         }) {
             loginItem.firstLaunch()
         }

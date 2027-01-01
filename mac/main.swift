@@ -8,6 +8,11 @@ let args = CommandLine.arguments
 if args.dropFirst().first == "--check-access" {
     exit(AXIsProcessTrusted() && !AccessStatus.apiDisabled() ? 0 : 1)
 }
+if args.dropFirst().first == "--login-status" {
+    let item = LoginItem()
+    print("login:", item.enabled ? "enabled" : "disabled", "system status:", item.status.rawValue)
+    exit(0)
+}
 if args.contains("--status") {
     let current = Monitor(root: sessions).poll()
     let assessment = Assessment(current, records: RecentTests.load())

@@ -24,7 +24,7 @@ final class LoginItem: ObservableObject {
     func firstLaunch() {
         // Never undo a choice made later in System Settings or the Pulse menu.
         guard !defaults.bool(forKey: initializedKey) else { return }
-        if status == .notRegistered { set(true) }
+        if status == .notRegistered || status == .notFound { set(true) }
         else if status == .enabled || status == .requiresApproval {
             defaults.set(true, forKey: initializedKey)
         }
