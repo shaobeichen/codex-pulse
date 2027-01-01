@@ -1,9 +1,13 @@
-<h1 align="center"><img src="plugins/codex-pulse/assets/pulse.png" width="34" alt=""> Codex Pulse</h1>
+<p align="center">
+  <img src="docs/banner.svg" alt="Codex Pulse" width="100%">
+</p>
+
+<h1 align="center"><img src="docs/wordmark.svg" alt="Codex Pulse" width="242" height="40"></h1>
 
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.2-3268d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.3-3268d4"></a>
   <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml"><img alt="Windows CI" src="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml/badge.svg"></a>
@@ -11,6 +15,8 @@
 </p>
 
 **Codex の回答品質が落ちた？** Codex Pulse はモデル名の横にアイコンを表示し、指示の見落としを知らせます。カーソルを合わせると理由がわかり、クリックすると詳細を確認できます。数字を使ったモデル指紋の検査も選べます。通常の監視は端末内で完結し、**追加のモデルリクエストは発生しません**。
+
+<p align="center">⭐ Star で応援してもらえると嬉しいです &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star を贈る</a></p>
 
 ## 画面イメージ
 
@@ -20,45 +26,54 @@
 
 <a id="download"></a>
 
-## ダウンロード
+## インストール方法
 
-いずれか一つを選んでください。直接ダウンロードすればターミナルや開発ツールは不要です。
-
-| [**Mac 版 · DMG**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | [**Windows 版 · EXE**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | [**Codex からインストール**](#installer) |
-| :---: | :---: | :---: |
-| macOS 13+ · Apple Silicon / Intel | Windows 10 / 11 · x64 · プレビュー版 | マーケットプレイスのリンクをコピー ↓ |
-
-<a id="installer"></a>
-
-**マーケットプレイスのリンクをコピー**
+**Codex からのインストールがおすすめです。** 次のリンクをコピーし、デスクトップ版の「マーケットプレイスを追加」に貼り付けます。Mac と Windows で共通です。
 
 ```text
 https://github.com/shaobeichen/codex-pulse.git
 ```
 
+[図解を見る](#installer)　·　[Mac 版または Windows 版を直接ダウンロード](#standalone)
+
+<a id="installer"></a>
+
+## Codex からインストール（おすすめ）
+
+### 1–2　Pulse マーケットプレイスを追加
+
+1. ChatGPT デスクトップアプリで Codex を開き、サイドバーの **プラグイン** から右上の **追加 → マーケットプレイスを追加** を選びます。
+2. 上のリンクを貼り付けて追加します。すでに **Pulse** がある場合は、マーケットプレイスを更新してください。
+
+![マーケットプレイスの追加画面に Codex Pulse のリンクを貼り付ける操作例](docs/marketplace-ja.svg)
+
+### 3–4　インストーラーを追加して実行
+
+3. **Pulse** マーケットプレイスで **Codex Pulse Installer** を検索し、**インストール** をクリックします。末尾に **Installer** が付くものを選んでください。旧版の Codex Pulse はテキスト通知用です。
+4. **新しいチャット** を開き、入力欄に [`@`](https://learn.chatgpt.com/docs/plugins) を入力します。**Install Codex Pulse** スキルを選び、「このパソコンに Codex Pulse をインストールして」と送ります。ダウンロードとインストールを承認し、Windows ではセットアップ画面の案内に従います。
+
+![Codex Pulse Installer を追加し、新しいチャットで Install Codex Pulse を選ぶ操作例](docs/installer-ja.svg)
+
+**アイコンが表示されたら完了です。** ローカルの Codex チャットで、入力欄右下のモデル名の左にアイコンが表示されます。Mac ではメニューバーにも白いアイコンが表示されます。入力欄のアイコンはドラッグで移動できます。通常の監視にアクセシビリティの許可は不要です。
+
+> プラグインを追加するとスキルが使えるようになります。一度実行すればアプリは単独で動くので、インストーラーを無効にできます。スキルが見つからない場合はプラグインを更新し、新しいチャットを開いてください。
+
+<a id="standalone"></a>
+
+## 直接ダウンロードしてインストール
+
+「マーケットプレイスを追加」が見つからない場合は、同じアプリを直接インストールできます。どちらか一つの方法で十分です。開発ツールは不要です。
+
+| 対応環境 | ダウンロード | 手順 |
+| --- | --- | --- |
+| macOS 13 以降 · Apple シリコン / Intel | [**DMG をダウンロード**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | DMG を開き、**Codex Pulse** を **Applications（アプリケーション）** にドラッグし、そこから起動します。 |
+| Windows 10 / 11 · x64 プレビュー版 | [**EXE をダウンロード**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | **Codex-Pulse-Setup.exe** をダブルクリックして案内に従います。次回からスタートメニューで起動できます。 |
+
 Mac 版は Apple の公証を受けておらず、Windows 版は未署名です。初回起動時に警告が出る場合があります。配布元を信頼できる場合のみ続行してください。 [Apple の安全ガイド](https://support.apple.com/ja-jp/102445)
-
-## インストール手順
-
-**Mac**　DMG を開き、**Codex Pulse** を隣の **Applications（アプリケーション）** フォルダにドラッグします。「アプリケーション」から Codex Pulse を起動します。
-
-**Windows**　**Codex-Pulse-Setup.exe** をダブルクリックし、画面の案内に従います。次回からはスタートメニューで起動できます。
-
-**Codex からインストールする場合**
-
-1. Codex デスクトップの **プラグイン → 追加 → マーケットプレイスを追加** で上のリンクを貼り付けます。Pulse を追加済みならマーケットプレイスを更新します。
-2. **Codex Pulse Installer** を探し、**インストール** をクリックします。
-3. 新しいチャットで **Install Codex Pulse** スキルを選び、「このパソコンに Codex Pulse をインストールして」と送ります。画面の案内に従ってダウンロードとインストールを承認します。
-
-リンクの貼り付けでマーケットプレイスが追加されます。スキルを一度実行すると、直接ダウンロードと同じデスクトップアプリが入ります。その後はインストーラーを無効にできます。
-
-**インストールできたか確認するには？** ローカルの Codex チャットを開き、入力欄右下のモデル名の左にある波形アイコンを探してください。ドラッグで位置を調整できます。通常の監視にアクセシビリティの許可は不要です。
 
 ## 補足情報
 
 ローカルに会話ログを残す Codex が必要です。起動時にシステムの表示言語に合わせて、日本語・簡体字中国語・英語を自動選択します。その他の言語では英語を使います。言語の変更後は Pulse を再起動してください。
-
-<p align="center">⭐ Star で応援してもらえると嬉しいです &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star を贈る</a></p>
 
 ### ✨ Codex Pulse で何がわかる？
 

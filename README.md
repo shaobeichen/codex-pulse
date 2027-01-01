@@ -1,9 +1,13 @@
-<h1 align="center"><img src="plugins/codex-pulse/assets/pulse.png" width="34" alt=""> Codex Pulse</h1>
+<p align="center">
+  <img src="docs/banner.svg" alt="Codex Pulse" width="100%">
+</p>
+
+<h1 align="center"><img src="docs/wordmark.svg" alt="Codex Pulse" width="242" height="40"></h1>
 
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.2-3268d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.3-3268d4"></a>
   <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml"><img alt="Windows CI" src="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml/badge.svg"></a>
@@ -11,6 +15,8 @@
 </p>
 
 **Is Codex getting dumber?** Codex Pulse adds a quality indicator next to the model picker. Hover to see which instruction Codex missed, or click for details. Run an optional fingerprint check to see which model the output resembles. Routine checks stay on your computer and **use no extra model requests**.
+
+<p align="center">⭐ A star would make our day &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star on GitHub</a></p>
 
 ## Preview
 
@@ -22,43 +28,52 @@ Simulated result. 🟢 No signs of decline · 🟡 Review suggested · 🔴 Like
 
 ## Get Codex Pulse
 
-Choose one option. The direct download needs no terminal or developer tools.
-
-| [**Download for Mac · DMG**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | [**Download for Windows · EXE**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | [**Install with Codex**](#installer) |
-| :---: | :---: | :---: |
-| macOS 13+ · Apple Silicon / Intel | Windows 10 / 11 · x64 · preview | Copy marketplace link ↓ |
-
-<a id="installer"></a>
-
-**Copy marketplace link**
+**We recommend installing through Codex.** Copy this link into **Add marketplace** in the desktop app. It works on both Mac and Windows.
 
 ```text
 https://github.com/shaobeichen/codex-pulse.git
 ```
 
+[Follow the illustrated steps](#installer) · [Download for Mac or Windows](#standalone)
+
+<a id="installer"></a>
+
+## Install through Codex (recommended)
+
+### 1–2　Add the Pulse marketplace
+
+1. In the ChatGPT desktop app, open Codex and choose **Plugins** in the sidebar. Select **Add → Add marketplace** at the top right.
+2. Paste the link above and confirm. If you already added **Pulse**, refresh the marketplace.
+
+![Illustration of Add marketplace and the Codex Pulse repository URL](docs/marketplace-en.svg)
+
+### 3–4　Install and run the installer
+
+3. Choose the **Pulse** marketplace, search for **Codex Pulse Installer** and select **Install**. Look for **Installer** in the name. The older Codex Pulse plugin provides text alerts.
+4. Open a **new chat**, type [`@`](https://learn.chatgpt.com/docs/plugins) in the composer, select **Install Codex Pulse** and send “Install Codex Pulse on this computer.” Approve the download and installation when prompted. On Windows, follow the Setup wizard to finish.
+
+![Illustration of Codex Pulse Installer and the Install Codex Pulse skill in a new chat](docs/installer-en.svg)
+
+**Look for the badge** beside the model name at the bottom right of a local Codex chat. On Mac, a white icon also appears in the menu bar. Drag the badge to adjust its position. Monitoring works without Accessibility access.
+
+> Adding the marketplace and installing the plugin makes the skill available. Run it once to install the desktop app. The app runs independently, so you can then disable the installer. If the skill is missing, refresh Plugins and open a new chat.
+
+<a id="standalone"></a>
+
+## Install directly
+
+If you don’t see **Add marketplace**, download the same desktop app below. Choose one installation method. No developer tools are needed.
+
+| Platform | Download | Installation |
+| --- | --- | --- |
+| macOS 13+ · Apple silicon / Intel | [**Download DMG**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | Open the DMG, drag **Codex Pulse** into **Applications** and open it from there. |
+| Windows 10 / 11 · x64 preview | [**Download EXE**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | Double-click **Codex-Pulse-Setup.exe** and follow Setup. Reopen the app from the Start menu. |
+
 The Mac app is not notarized and the Windows installer is unsigned. Your system may warn you on first launch. Only proceed if you trust the source. [Apple’s guide to opening apps](https://support.apple.com/en-us/102445)
-
-## Installation
-
-**Mac**　Open the DMG and drag **Codex Pulse** to the **Applications** folder beside it. Open Codex Pulse from Applications.
-
-**Windows**　Double-click **Codex-Pulse-Setup.exe** and follow the installer. You can reopen Codex Pulse from the Start menu.
-
-**Through Codex**
-
-1. In the Codex desktop app, go to **Plugins → Add → Add marketplace** and paste the link above. If you already added Pulse, refresh the marketplace.
-2. Find **Codex Pulse Installer** and click **Install**.
-3. In a new chat, choose the **Install Codex Pulse** skill and send “Install Codex Pulse on this computer.” Confirm the download and installation when prompted.
-
-Pasting the link adds the marketplace. Running the skill once installs the same desktop app as the direct download. You can then disable the installer.
-
-**How do I know it worked?** Open a local Codex chat. Look for a pulse icon just left of the model name at the bottom right of the composer. Drag it to adjust its position. Monitoring works without Accessibility access.
 
 ## More about Codex Pulse
 
 You need a Codex client that writes local session logs. On launch the panel and shortcuts follow your system language. Pulse supports English, Simplified Chinese and Japanese, with English as the fallback. Restart Pulse after changing languages.
-
-<p align="center">⭐ A star would make our day &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star on GitHub</a></p>
 
 ### ✨ What does Codex Pulse check?
 

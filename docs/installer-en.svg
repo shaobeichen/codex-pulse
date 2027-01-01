@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 236" width="900" height="236" role="img" aria-labelledby="title">
+<title id="title">Codex Pulse Installer → New chat → Install Codex Pulse</title>
+<g font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', sans-serif">
+<rect x="0" y="0" width="900" height="236" rx="20" fill="#eef4f6" stroke="none" stroke-width="1"/>
+<rect x="12" y="12" width="350" height="212" rx="15" fill="#fff" stroke="#dbe4e9" stroke-width="1"/>
+<rect x="414" y="12" width="474" height="212" rx="15" fill="#fff" stroke="#dbe4e9" stroke-width="1"/>
+<path d="M376 118h23m-9-9 9 9-9 9" fill="none" stroke="#087762" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="30" y="28" width="28" height="28" rx="14" fill="#087762" stroke="none" stroke-width="1"/><text x="44" y="48" font-weight="700" font-size="17" fill="white" text-anchor="middle">3</text><text x="70" y="49" font-weight="650" font-size="20" fill="#142338" text-anchor="start">Pulse</text>
+<rect x="30" y="82" width="48" height="48" rx="13" fill="#6af4c5" stroke="none" stroke-width="1"/>
+<path d="M37 107h8l4-15 7 27 5-18 3 6h7" fill="none" stroke="#142338" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="111" font-weight="650" font-size="20" fill="#142338" text-anchor="start">Codex Pulse Installer</text>
+<rect x="31" y="162" width="110" height="38" rx="19" fill="#1c2532" stroke="none" stroke-width="1"/><text x="86" y="187" font-weight="600" font-size="16" fill="white" text-anchor="middle">Install</text>
+<rect x="436" y="28" width="28" height="28" rx="14" fill="#087762" stroke="none" stroke-width="1"/><text x="450" y="48" font-weight="700" font-size="17" fill="white" text-anchor="middle">4</text><text x="476" y="49" font-weight="650" font-size="20" fill="#142338" text-anchor="start">New chat</text>
+<rect x="434" y="76" width="434" height="130" rx="14" fill="#fff" stroke="#b8c9d4" stroke-width="1.2"/>
+<rect x="449" y="90" width="207" height="32" rx="9" fill="#ddf8ee" stroke="none" stroke-width="1"/>
+<text x="461" y="112" font-weight="650" font-size="16" fill="#087762" text-anchor="start">@ Install Codex Pulse</text>
+<text x="450" y="150" font-weight="500" font-size="16" fill="#142338" text-anchor="start">Install Codex Pulse on this computer.</text>
+<path d="M453 183h16m-8-8v16" fill="none" stroke="#657284" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="819" y="166" width="32" height="32" rx="16" fill="#142338" stroke="none" stroke-width="1"/>
+<path d="M835 190v-16m-7 7 7-7 7 7" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>

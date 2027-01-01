@@ -3,8 +3,8 @@ set -eu
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export PATH
 umask 077
-url='https://github.com/shaobeichen/codex-pulse/releases/download/v0.7.2/Codex-Pulse.dmg'
-expected='2a4693499ed5a62c7efdc38a0214cc38d3e35b41b4ddde383b84bb2bed559ff5'
+url='https://github.com/shaobeichen/codex-pulse/releases/download/v0.7.3/Codex-Pulse.dmg'
+expected='3ea4f99d9714510a4cbf5e5952e265f9c45c0d705395918969a618b9b34e8cc1'
 case "${1:-}" in
     --check-only|'') ;;
     *) exit 2 ;;

@@ -1,9 +1,13 @@
-<h1 align="center"><img src="plugins/codex-pulse/assets/pulse.png" width="34" alt=""> Codex Pulse</h1>
+<p align="center">
+  <img src="docs/banner.svg" alt="Codex Pulse" width="100%">
+</p>
+
+<h1 align="center"><img src="docs/wordmark.svg" alt="Codex Pulse" width="242" height="40"></h1>
 
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.2-3268d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.3-3268d4"></a>
   <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml"><img alt="Windows CI" src="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml/badge.svg"></a>
@@ -11,6 +15,8 @@
 </p>
 
 **Codex Pulse 是一款 Codex 降智检测工具。** 模型名旁的浮标会提示本轮回答是否漏了要求。鼠标悬停看原因，点击查看详情。想知道输出最像哪个模型，可以手动测数字指纹。日常监测在本机完成，**不额外消耗模型额度**。
+
+<p align="center">⭐ 顺手留颗 Star，作者能高兴一整天 &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">行，给你一颗 Star</a></p>
 
 ## 界面展示
 
@@ -22,43 +28,52 @@
 
 ## 安装入口
 
-任选一种即可。推荐直接下载安装包，无需打开终端或安装开发工具。
-
-| [**下载 Mac 版 · DMG**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | [**下载 Windows 版 · EXE**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | [**通过 Codex 安装**](#installer) |
-| :---: | :---: | :---: |
-| macOS 13+ · Apple Silicon / Intel | Windows 10 / 11 · x64 · 预览版 | 复制市场链接 ↓ |
-
-<a id="installer"></a>
-
-**复制市场链接**
+**推荐通过 Codex 安装。** Mac 和 Windows 都可以用同一个链接。复制下面一行，粘贴到 Codex 的「添加插件市场」里。
 
 ```text
 https://github.com/shaobeichen/codex-pulse.git
 ```
 
+[跟着图示安装](#installer)　·　[直接下载 Mac 或 Windows 版](#standalone)
+
+<a id="installer"></a>
+
+## 通过 Codex 安装（推荐）
+
+### 1–2　添加 Pulse 插件市场
+
+1. 在 ChatGPT 桌面端打开 Codex，点左侧的 **插件**，再点右上角的 **添加 → 添加插件市场**。
+2. 把上面的链接粘贴到地址栏，确认添加。已经添加过 **Pulse** 的用户，点刷新即可。
+
+![操作示意图，打开「添加插件市场」并粘贴 Codex Pulse 仓库链接](docs/marketplace-zh.svg)
+
+### 3–4　安装并运行安装器
+
+3. 在插件页选择 **Pulse** 市场，搜索 **Codex Pulse Installer**，点 **安装**。认准名称末尾的 **Installer**。列表里的 **Codex Pulse** 只提供旧版文字提醒。
+4. **新建对话**，在输入框键入 [`@`](https://learn.chatgpt.com/docs/plugins)，选择 **Install Codex Pulse** 技能，发送「请帮我安装 Codex Pulse」。按提示确认下载和安装。Windows 上请跟着安装向导完成最后一步。
+
+![操作示意图，安装 Codex Pulse Installer 后在新聊天中选择 Install Codex Pulse](docs/installer-zh.svg)
+
+**看到图标就装好了。** 打开一条本机 Codex 对话，在输入框右下角、模型名左侧找浮标。Mac 顶部菜单栏也有白色图标。浮标可以拖动，日常监测无需开启辅助功能。
+
+> 只添加市场或安装插件，还不会出现浮标。运行一次安装技能后，桌面应用就能独立运行，可以停用安装器。找不到技能时，刷新插件页并重新打开一个新对话。
+
+<a id="standalone"></a>
+
+## 单独下载安装
+
+如果客户端没有「添加插件市场」，可以直接安装同一个桌面应用。选一种方式即可，无需另外安装开发工具。
+
+| 平台 | 下载安装包 | 安装方法 |
+| --- | --- | --- |
+| macOS 13+ · Apple 芯片 / Intel | [**下载 DMG**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | 打开 DMG，将 **Codex Pulse** 拖到 **Applications（应用程序）**，再从那里打开它。 |
+| Windows 10 / 11 · x64 预览版 | [**下载 EXE**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | 双击 **Codex-Pulse-Setup.exe**，按向导完成安装。以后可从开始菜单打开。 |
+
 Mac 版尚未经过 Apple 公证，Windows 安装包未签名。首次打开可能出现系统提示。仅在确认来源后继续。 [Apple 安全提示说明](https://support.apple.com/zh-cn/102445)
-
-## 安装教程
-
-**Mac**　打开下载的 DMG，把 **Codex Pulse** 拖到旁边的 **Applications（应用程序）** 文件夹。随后从「应用程序」打开 Codex Pulse。
-
-**Windows**　双击 **Codex-Pulse-Setup.exe**，按向导完成安装。之后可以从开始菜单打开 Codex Pulse。
-
-**通过 Codex 安装**
-
-1. 在 Codex 桌面端点击 **插件 → 添加 → 添加插件市场**，粘贴上面的链接。已经添加过 Pulse 就刷新市场。
-2. 找到 **Codex Pulse Installer**，点击 **安装**。
-3. 新建对话，选择 **Install Codex Pulse** 技能，发送「请帮我安装 Codex Pulse」。按提示确认下载和安装。
-
-粘贴链接只会添加插件市场。调用一次安装技能后，装的就是上面的桌面应用，之后可以停用安装器。
-
-**怎么知道装好了？** 打开本机 Codex 对话，在输入框右下角找模型名左侧的心电图标。位置有偏差时可以拖动。日常监测无需开启辅助功能。
 
 ## 其他说明
 
 两端都需要 Codex 在本机写入会话记录。启动时跟随系统语言，支持简体中文、英语、日本語，其他语言默认英语。切换语言后重新启动 Pulse。
-
-<p align="center">⭐ 顺手留颗 Star，作者能高兴一整天 &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">行，给你一颗 Star</a></p>
 
 ### ✨ Codex Pulse 能看出什么？
 
