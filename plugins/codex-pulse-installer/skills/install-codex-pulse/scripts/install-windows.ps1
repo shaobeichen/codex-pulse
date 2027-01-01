@@ -1,7 +1,7 @@
 param([switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
-$url = 'https://github.com/shaobeichen/codex-pulse/releases/download/v0.7.5/Codex-Pulse-Setup.exe'
-$expected = 'bf341068ebc3845b48e711dbdd3d5953a52eb9313a108b85f9e824e480761e7b'
+$url = 'https://github.com/shaobeichen/codex-pulse/releases/download/v0.7.6/Codex-Pulse-Setup.exe'
+$expected = 'b08ff61a6d321370f9a9fca9040100a3a642c89e9aa89c15be61207d76c4d6ad'
 if (![Environment]::Is64BitOperatingSystem) { throw '64-bit Windows is required' }
 $dest = Join-Path $env:LOCALAPPDATA 'Programs\Codex Pulse'
 if (!$CheckOnly -and (Test-Path -LiteralPath $dest)) { throw "Already present, nothing changed: $dest" }

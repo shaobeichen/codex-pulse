@@ -8,7 +8,7 @@ fi
 DEST="${PULSE_INSTALL_DIR:-$HOME/Applications}"
 APP="$DEST/Codex Pulse.app"
 if [ -e "$APP" ]; then
-    echo "目标已存在，请先退出应用并将旧版移走：$APP" >&2
+    echo "安装位置已有 Codex Pulse，未更改 $APP" >&2
     exit 1
 fi
 sh mac/build.sh
