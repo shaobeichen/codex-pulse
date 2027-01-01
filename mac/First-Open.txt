@@ -1,0 +1,37 @@
+Codex Pulse  ·  macOS
+简体中文  /  English  /  日本語
+
+首次打开
+1. 将 Codex Pulse 拖入 Applications（应用程序），从「应用程序」打开。
+2. 若 macOS 提示 Apple 无法验证，点「好」。此版本尚未经过 Apple 公证。
+3. 仅当你确认安装包来自本项目的 GitHub Release 且信任它时，打开
+    → 系统设置 → 隐私与安全性，下滑到「安全性」。
+4. 找到「已阻止使用 Codex Pulse」，点「仍要打开」，按系统提示确认。
+   若没有这一项，请再尝试打开一次 App 后查看。请勿降低全局安全设置。
+   如果系统明确报告恶意软件或文件损坏，请停止安装。
+5. 顶部菜单栏出现白色图标即表示已启动。右键可关闭「登录时启动」。
+   日常监测和一键检测无需辅助功能权限。
+
+First launch
+Drag Codex Pulse to Applications, then open it from there. This build is
+not notarized. If Apple cannot verify it, dismiss the alert. Only if you
+trust the download from this project's GitHub release, go to Apple menu →
+System Settings → Privacy & Security → Security. Find Codex Pulse, click
+Open Anyway and confirm. If the option is missing, try opening the app again.
+Keep global security settings intact. Stop if macOS reports malware or damage.
+Right-click the white menu bar icon to turn off Open at Login. Accessibility
+is optional for monitoring and the single fingerprint check.
+
+初回起動
+Codex Pulse を「アプリケーション」にドラッグし、そこから開きます。
+このアプリは Apple の公証を受けていません。検証できないと表示されたら、
+いったん閉じます。公式 GitHub 配布元を確認し、信頼できる場合に限り、
+ → システム設定 → プライバシーとセキュリティ → セキュリティ で
+Codex Pulse の「このまま開く」を選び、画面に従ってください。
+表示されない場合はアプリをもう一度開いてから確認します。システム全体の
+設定は変更しないでください。マルウェアや破損の警告が出た場合は中止します。
+白いメニューバーアイコンを右クリックするとログイン時の起動を解除できます。
+通常の監視と単発の指紋検査にアクセシビリティの許可は不要です。
+
+https://github.com/shaobeichen/codex-pulse/releases
+https://support.apple.com/102445

@@ -144,16 +144,6 @@
     "en": "Fingerprint",
     "ja": "モデル指紋"
   },
-  "pelican": {
-    "zh": "鹈鹕生图",
-    "en": "Pelican SVG",
-    "ja": "ペリカン描画"
-  },
-  "numbers": {
-    "zh": "数字指纹",
-    "en": "Numbers",
-    "ja": "数字テスト"
-  },
   "notTested": {
     "zh": "尚未检测",
     "en": "Not tested",
@@ -250,9 +240,9 @@
     "ja": "位置をリセット"
   },
   "guide": {
-    "zh": "设置自动填入",
-    "en": "Set up autofill",
-    "ja": "自動入力の設定"
+    "zh": "设置自动定位",
+    "en": "Set up positioning",
+    "ja": "自動配置の設定"
   },
   "help": {
     "zh": "使用说明",
@@ -324,45 +314,20 @@
     "en": "Test cancelled",
     "ja": "テストを中止しました"
   },
-  "copy": {
-    "zh": "复制后按 ⌘V 粘贴，或拖入输入框",
-    "en": "Copy and press ⌘V, or drag into chat",
-    "ja": "コピー後 ⌘V、またはドラッグ"
-  },
-  "copied": {
-    "zh": "已复制，在输入框按 ⌘V 粘贴",
-    "en": "Copied. Press ⌘V in the chat.",
-    "ja": "コピー済み。入力欄で ⌘V"
-  },
-  "winCopied": {
-    "zh": "已复制，在输入框按 Ctrl+V 粘贴",
-    "en": "Copied. Press Ctrl+V in the chat.",
-    "ja": "コピー済み。入力欄で Ctrl+V"
-  },
-  "draft": {
-    "zh": "请确认草稿后发送",
-    "en": "Review the draft before sending",
-    "ja": "下書きを確認してから送信してください"
-  },
-  "copyError": {
-    "zh": "复制失败，请拖到输入框",
-    "en": "Could not copy. Drag to the chat.",
-    "ja": "コピーできません。ドラッグしてください"
-  },
   "badgeHelp": {
     "zh": "点击查看详情，拖动调整位置",
     "en": "Click for details or drag to reposition",
     "ja": "クリックで詳細、ドラッグで移動"
   },
   "guideTitle": {
-    "zh": "让 Pulse 直接填入提示词",
-    "en": "Insert prompts with one click",
-    "ja": "クリックでプロンプトを入力"
+    "zh": "让浮标跟随模型按钮",
+    "en": "Keep the badge beside the model picker",
+    "ja": "モデル選択欄の横にアイコンを表示"
   },
   "guideIntro": {
-    "zh": "辅助功能允许应用控制其他应用。Pulse 用它定位模型按钮和填写草稿，不会自动发送。",
-    "en": "Accessibility lets apps control other apps. Pulse uses it to locate the model selector and fill drafts. It never sends them.",
-    "ja": "アクセシビリティは他のアプリの操作を許可します。Pulse はモデルの位置を確認し下書きを入力します。自動送信はしません。"
+    "zh": "辅助功能允许应用控制其他应用。Pulse 只用它定位模型按钮。监测和指纹检测无需此权限。",
+    "en": "Accessibility allows control of other apps. Pulse uses it to locate the model picker. Monitoring and fingerprint checks work without it.",
+    "ja": "アクセシビリティは他のアプリの操作を許可します。Pulse はモデル選択欄の位置確認に使用します。監視と指紋検査には不要です。"
   },
   "openSettings": {
     "zh": "打开辅助功能设置",
@@ -405,14 +370,14 @@
     "ja": "Finder に表示"
   },
   "enabled": {
-    "zh": "已开启自动填入",
-    "en": "Autofill enabled",
-    "ja": "自動入力が有効です"
+    "zh": "自动定位权限已开启",
+    "en": "Positioning access granted",
+    "ja": "自動配置が許可されました"
   },
   "enabledNote": {
-    "zh": "回到 Codex，点击浮标选择提示词。确认草稿后再发送。",
-    "en": "Return to Codex and choose a prompt from the badge. Review the draft before sending.",
-    "ja": "Codex に戻り、アイコンからプロンプトを選んでください。下書きを確認してから送信します。"
+    "zh": "回到 Codex 查看浮标。如果曾拖动过浮标，可在设置里重置位置。",
+    "en": "Return to Codex. If you previously moved the badge, reset its position in Settings.",
+    "ja": "Codex に戻ってください。手動で移動した場合は設定で位置をリセットできます。"
   },
   "skip": {
     "zh": "暂不开启",
@@ -420,9 +385,9 @@
     "ja": "今はしない"
   },
   "instead": {
-    "zh": "也可以只复制，用 ⌘V 粘贴。",
-    "en": "You can still paste with ⌘V.",
-    "ja": "⌘V でも貼り付けできます。"
+    "zh": "也可以直接拖动浮标。",
+    "en": "You can also drag the badge.",
+    "ja": "ドラッグでも移動できます。"
   },
   "done": {
     "zh": "完成",
@@ -475,19 +440,19 @@
     "ja": "システムに合わせる"
   },
   "autofill": {
-    "zh": "快捷提示词自动填入",
-    "en": "Prompt autofill",
-    "ja": "プロンプトの自動入力"
+    "zh": "自动定位浮标",
+    "en": "Follow model picker",
+    "ja": "アイコンの自動配置"
   },
   "accessHelp": {
-    "zh": "开启后可将提示词直接填入草稿，仍需你手动发送。",
-    "en": "Fill a draft with one click. You decide when to send it.",
-    "ja": "クリックで下書きに入力できます。送信は手動です。"
+    "zh": "浮标会跟随模型按钮。拖动后可重置位置。",
+    "en": "The badge follows the model picker unless you move it manually.",
+    "ja": "アイコンはモデル選択欄に追従します。手動で移動した場合はリセットできます。"
   },
   "accessCopy": {
-    "zh": "未开启时可复制提示词，按 ⌘V 粘贴。",
-    "en": "You can also copy a prompt and paste with ⌘V.",
-    "ja": "許可しなくてもコピーして ⌘V で貼り付けられます。"
+    "zh": "未开启时使用估算位置，也可以手动拖动浮标。",
+    "en": "Without access, drag the badge to adjust its estimated position.",
+    "ja": "許可しなくても、アイコンをドラッグして位置を調整できます。"
   },
   "accessEnabled": {
     "zh": "已开启",
@@ -533,5 +498,25 @@
     "zh": "版本 {0}",
     "en": "Version {0}",
     "ja": "バージョン {0}"
+  },
+  "oneCheck": {
+    "zh": "一键检测 · 1 次请求",
+    "en": "Check now · 1 request",
+    "ja": "今すぐ検査 · 1 回"
+  },
+  "oneHelp": {
+    "zh": "使用 Codex CLI 默认登录发送一次独立指纹题，消耗额度，不附带对话。",
+    "en": "Uses one request with the default Codex CLI login. No chat content is sent.",
+    "ja": "Codex CLI の既定のログインで 1 回分の利用枠を使います。会話は送りません。"
+  },
+  "singleWeak": {
+    "zh": "单次 · 证据弱",
+    "en": "1 sample · weak",
+    "ja": "1 回・参考値"
+  },
+  "singleResult": {
+    "zh": "单次参考",
+    "en": "1 sample",
+    "ja": "1 回の参考値"
   }
 }

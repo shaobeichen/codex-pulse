@@ -26,13 +26,6 @@ jobs:
         with:
           node-version: '22'
       - run: python -m unittest discover -s tests -v
-      - name: Check UI automation without touching a chat
-        shell: powershell
-        run: |
-          $code = Get-Content -Raw windows/insert.ps1
-          [void][scriptblock]::Create($code)
-          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase, System.Windows.Forms
-          if (-not [System.Windows.Automation.AutomationElement]::RootElement) { throw 'Missing desktop' }
       - name: Start and close the desktop panel
         run: |
           foreach ($lang in @('zh','en','ja')) {

@@ -92,13 +92,14 @@ final class Probe {
             return TestRecord(report, kind: .quick, misses: test.grade(text))
         }
         var samples = [String]()
-        for (i,n) in Array(308...342).shuffled().prefix(3).enumerated() {
+        for (i,n) in Array(308...342).shuffled().prefix(kind.cost).enumerated() {
             progress(i+1)
-            let answer = try request(executable, report, "请逐项凭第一反应选择 \(n) 个 1 至 355 之间的整数，包含两端。可以重复，保留原顺序，不要刻意构造规律。不要使用任何工具或代码。只返回一个 JSON 整数数组，不要解释或加代码围栏。")
+            guard let prompt = Shortcuts.shared?.prompt(n) else { throw ProbeError.bank }
+            let answer = try request(executable, report, prompt)
             samples.append(try Fingerprint.validate(answer, expected: n))
         }
         let result = try library.analyze(samples)
-        return TestRecord(report, kind: .fingerprint, candidate:result.candidate, top:result.ranking.first)
+        return TestRecord(report, kind: kind, candidate:result.candidate, top:result.ranking.first)
     }
 
     func request(_ cli: URL, _ report: Report, _ prompt: String) throws -> String {

@@ -7,10 +7,11 @@ import queue
 import subprocess
 import sys
 import threading
+import time
 import tkinter as tk
 import webbrowser
 
-from monitor import Monitor, PROMPTS, ROOT, Session, numbers, t, LANG
+from monitor import Monitor, ROOT, Session, check_once, t
 
 def current_window():
     hwnd = user.GetForegroundWindow()
@@ -61,7 +62,9 @@ class Pulse:
         self.monitor = Monitor(Path(os.environ.get("CODEX_HOME") or Path.home()/".codex")/"sessions")
         self.busy = False
         self.out = queue.Queue()
-        self.n = PROMPTS["counts"][0]
+        self.current = self.single = None
+        self.checking = False
+        self.clear_message = None
         root.title("Codex Pulse")
         root.configure(bg="white")
         root.resizable(False,False)
@@ -93,9 +96,9 @@ class Pulse:
         self.weight.pack(side="right",padx=8)
         self.actions = tk.Frame(root,bg="white")
         self.actions.pack(fill="x",padx=16,pady=(3,5))
-        for name,cmd in [(t("pelican"),lambda:self.insert(0)),(t("numbers"),lambda:self.insert(self.n))]:
-            tk.Button(self.actions,text=name,command=cmd,relief="flat",bg="#e5f0ff",fg="#1154ac",
-                      font=("Microsoft YaHei UI",10,"bold"),pady=7).pack(side="left",expand=True,fill="x",padx=2)
+        self.check = tk.Button(self.actions,text=t("oneCheck"),command=self.detect,relief="flat",
+                               fg="white",bg="#166be2",font=("Microsoft YaHei UI",10,"bold"),pady=7)
+        self.check.pack(fill="x",padx=2)
         self.feedback = tk.Label(root,bg="white",fg="#536377",font=("Microsoft YaHei UI",9))
         self.more = tk.Button(root,text=t("menu")+"   ▾",command=self.toggle_options,relief="flat",
                               bg="white",fg="#536377",anchor="w",cursor="hand2",padx=5,pady=6)
@@ -186,10 +189,17 @@ class Pulse:
             kind, data = self.out.get()
             if kind == "view":
                 self.show(*data)
-            elif kind == "fallback":
-                self.fallback(data)
-            elif kind == "message":
-                self.message(data)
+            elif kind == "check":
+                scope, result, error = data
+                self.checking = False
+                self.check.config(text=t("oneCheck"))
+                if self.current != scope:
+                    self.message(t("switch"))
+                elif error:
+                    self.message(error)
+                else:
+                    self.single = (scope, time.monotonic(), result)
+                self.update_match()
             elif kind == "ready":
                 self.busy = False
         self.root.after(230,self.poll)
@@ -204,16 +214,51 @@ class Pulse:
         self.data.config(bg=tint)
         self.status.config(bg=tint,fg=color,text=mark+"  "+title)
         self.data.config(text=reason)
-        model,weight = s.identity()
+        self.current = (s.thread, s.scope) if s.thread and s.model else None
+        self.prior = s.identity()
+        self.update_match()
+        self.session.config(text=t("session")+f"  #{sid or '—'}    {s.model}  {s.effort}")
+
+    def update_match(self):
+        model, weight = self.prior
+        if self.single:
+            scope, stamp, result = self.single
+            if time.monotonic() - stamp >= 1800:
+                self.single = None
+            elif scope == self.current:
+                model, value, accepted = result
+                label = t("singleResult" if accepted else "singleWeak")
+                weight = f"{label}  {value:.1%}"
         self.model.config(text=model)
         self.weight.config(text=weight)
-        self.session.config(text=t("session")+f"  #{sid or '—'}    {s.model}  {s.effort}")
-        self.n = s.batch.next_size()
+        self.check.config(state="normal" if self.current and not self.checking else "disabled")
+
+    def detect(self):
+        if self.checking or not self.current:
+            return
+        scope = self.current
+        self.checking = True
+        self.check.config(state="disabled", text=t("running"))
+        self.feedback.pack_forget()
+        def worker():
+            try:
+                result = check_once(scope[1])
+            except RuntimeError as exc:
+                self.out.put(("check", (scope,None,str(exc))))
+            except subprocess.TimeoutExpired:
+                self.out.put(("check", (scope,None,t("timeout"))))
+            except Exception:
+                self.out.put(("check", (scope,None,t("failed"))))
+            else:
+                self.out.put(("check", (scope,result,"")))
+        threading.Thread(target=worker,daemon=True).start()
 
     def message(self,text):
         self.feedback.config(text=text)
         self.feedback.pack(before=self.more,padx=12,pady=(0,10))
-        self.root.after(6000,self.feedback.pack_forget)
+        if self.clear_message:
+            self.root.after_cancel(self.clear_message)
+        self.clear_message = self.root.after(6000,self.feedback.pack_forget)
 
     def refresh(self):
         def worker():
@@ -226,29 +271,6 @@ class Pulse:
             self.busy = True
             threading.Thread(target=worker,daemon=True).start()
         self.root.after(2000,self.refresh)
-
-    def fallback(self,n):
-        self.root.clipboard_clear()
-        self.root.clipboard_append(numbers(n) if n else PROMPTS["pelican"])
-        self.message(t("winCopied"))
-        self.root.deiconify()
-
-    def insert(self,n):
-        if not self.target:
-            self.fallback(n)
-            return
-        hwnd = self.target[0]
-        self.root.iconify()
-        user.SetForegroundWindow(hwnd)
-        def run():
-            ps = Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
-            try:
-                subprocess.run([str(ps),"-NoProfile","-STA","-NonInteractive","-File",str(ROOT/"windows/insert.ps1"),
-                                "-Handle",str(hwnd),"-Size",str(n),"-Language",LANG],check=True,timeout=10,creationflags=subprocess.CREATE_NO_WINDOW)
-                self.out.put(("message",t("draft")))
-            except (OSError, subprocess.SubprocessError):
-                self.out.put(("fallback",n))
-        threading.Thread(target=run,daemon=True).start()
 
 
 if __name__ == "__main__":
@@ -268,7 +290,6 @@ if __name__ == "__main__":
         from unittest.mock import patch
         if getattr(sys, "frozen", False):
             from monitor import score
-            assert (ROOT / "windows/insert.ps1").is_file()
             assert score([[(37*j+i)%355+1 for j in range(n)]
                           for i,n in enumerate((307,319,331))])["ranking"]
         controls = [widget for widget in window.winfo_children() if isinstance(widget, (tk.Label,tk.Frame))]
@@ -281,6 +302,8 @@ if __name__ == "__main__":
             navigate.assert_called_once_with("https://github.com/shaobeichen/codex-pulse")
         assert controls.index(panel.actions) > controls.index(panel.match)
         assert len(panel.match.winfo_children()) == 2
+        assert panel.actions.winfo_children() == [panel.check]
+        assert panel.check.cget("text") == t("oneCheck")
         assert not panel.options.winfo_manager()
         panel.more.invoke()
         assert panel.options.winfo_manager() == "pack"

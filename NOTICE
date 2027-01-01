@@ -1,0 +1,18 @@
+Codex Pulse
+Copyright (C) 2027 shaobeichen
+SPDX-License-Identifier: GPL-2.0-only
+
+Codex Pulse is free software. You can redistribute it and/or modify it under
+version 2 of the GNU General Public License as published by the Free Software
+Foundation. It comes without any warranty, including the implied warranties
+of merchantability or fitness for a particular purpose. See LICENSE.
+
+Source code and build scripts are available alongside each new release at
+https://github.com/shaobeichen/codex-pulse/releases in the matching source
+archive. See mac/build.sh, mac/package.sh, windows/package.ps1 and
+.github/workflows/release.yml for build and packaging instructions.
+
+Separately licensed components keep their own notices. ModelTrace, copyright
+(c) 2026 xqy2006, is supplied under the MIT license in vendor/ModelTrace/LICENSE.
+The Windows distribution includes Python, Tcl/Tk and a separate Node.js
+runtime. Their respective notices accompany the distribution.

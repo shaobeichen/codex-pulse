@@ -54,7 +54,6 @@ class WindowsMonitor(unittest.TestCase):
         self.assertIsNone(s.expected)
         s.settings({"model":"b"})
         self.assertIn("模型",s.notice)
-        self.assertEqual(TEMPLATES["pelican"],"创建一个HTML，内容是SVG绘制一个鹈鹕骑骑士骑菠萝骑外星人骑北极熊骑东北虎骑小米su7骑自行车的2D动画，你不需要任何测试")
 
     def test_grades_and_locale(self):
         s = Session()
@@ -106,3 +105,26 @@ class WindowsMonitor(unittest.TestCase):
         self.assertAlmostEqual(s.batch.ranking[0][1],.988914,places=5)
         self.assertEqual(t("weak"),s.batch.warning)
         self.assertIn(t("weak"),s.identity()[1])
+
+
+class SingleCheck(unittest.TestCase):
+    def test_one_request_no_user_text(self):
+        from windows.monitor import check_once
+        requests = []
+        def fake(args, **kwargs):
+            requests.append(args)
+            self.assertIn("--ephemeral", args)
+            self.assertEqual(args[args.index("--sandbox")+1], "read-only")
+            self.assertEqual(args[args.index("-m")+1], "gpt-6.3-astra")
+            self.assertEqual(kwargs["stdin"], subprocess.DEVNULL)
+            Path(args[args.index("-o")+1]).write_text(json.dumps(list(range(1,326))),"utf8")
+        def scorer(samples):
+            self.assertEqual(len(samples), 1)
+            return {"ranking":[["gpt-6.3-astra",.6]],"accepted":None}
+        args = dict(cli="codex.exe",runner=fake,scorer=scorer)
+        self.assertEqual(check_once(("gpt-6.3-astra","high","openai"),**args),("gpt-6.3-astra",.6,False))
+        for model, provider in [("gpt-6.3-astra","custom"),("unknown","openai")]:
+            with self.assertRaises(RuntimeError):
+                check_once((model,"high",provider),**args)
+        self.assertEqual(len(requests),1)
+        self.assertFalse(Path(requests[0][requests[0].index("-o")+1]).exists())

@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import sys
 import time
+import tempfile
+import random
 
 BUNDLED = getattr(sys, "frozen", False)
 ROOT = Path(sys._MEIPASS) if BUNDLED else Path(__file__).resolve().parents[1]
@@ -51,11 +53,58 @@ def score(samples):
     return json.loads(proc.stdout)
 
 
+def find_cli():
+    # Prefer native executables. Never pass prompts through a shell or cmd wrapper.
+    roots = [Path(p) for p in os.get_exec_path() if Path(p).is_absolute()]
+    roots += [Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Programs" / "Codex" / "resources",
+              Path.home() / ".local" / "bin"]
+    for root in roots:
+        if (root / "codex.exe").is_file():
+            return root / "codex.exe"
+        npm = root / "node_modules" / "@openai" / "codex"
+        for vendor in (npm / "vendor", npm / "node_modules" / "@openai" / "codex-win32-x64" / "vendor"):
+            exe = vendor / "x86_64-pc-windows-msvc" / "codex" / "codex.exe"
+            if exe.is_file():
+                return exe
+    return None
+
+
+def check_once(scope, *, cli=None, runner=subprocess.run, scorer=score):
+    model, effort, provider = scope
+    library = json.loads((ROOT / "vendor/ModelTrace/unified_bank.json").read_text("utf8"))
+    if (provider != "openai" or not re.fullmatch(r"gpt-[a-z0-9_.-]+", model)
+            or model not in {entry["id"] for entry in library["models"]}):
+        raise RuntimeError(t("unknown"))
+    cli = cli or find_cli()
+    if not cli:
+        raise RuntimeError(t("missing"))
+    n = random.SystemRandom().randint(308, 342)
+    with tempfile.TemporaryDirectory(prefix="pulse-") as work:
+        result = Path(work) / "result.txt"
+        args = [str(cli), "exec", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config",
+                "--no-read-memories", "--no-subagents", "--sandbox", "read-only", "--web-search",
+                "disabled", "--disable", "plugins", "-m", model, "-o", str(result)]
+        if effort in ("none","minimal","low","medium","high","xhigh"):
+            args.extend(["--effort",effort])
+        runner(args + [numbers(n)], cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+               stderr=subprocess.DEVNULL, timeout=180, check=True,
+               creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        batch = Batch()
+        if not result.is_file() or result.stat().st_size > 5000:
+            raise RuntimeError(t("retry"))
+        batch.add(n, result.read_text("utf8").strip(), scorer)
+        if not batch.ranking:
+            raise RuntimeError(batch.warning or t("retry"))
+        model, weight = batch.ranking[0]
+        return model, weight, batch.accepted
+
+
 class Batch:
     def __init__(self):
         self.samples = {}
         self.ranking = []
         self.warning = ""
+        self.accepted = False
         self.scope = None
         self.start = 0
 
@@ -93,12 +142,14 @@ class Batch:
             self.warning = t("node")
             return
         self.samples, self.ranking = pending, result["ranking"]
+        self.accepted = bool(result["accepted"])
         self.warning = t("weak") if len(pending) == 3 and not result["accepted"] else ""
 
 
 class Session:
     def __init__(self):
         self.model = self.effort = self.provider = self.turn = ""
+        self.thread = ""
         self.child = False
         self.usage = self.limit = self.compactions = 0
         self.batch = Batch()
@@ -319,5 +370,6 @@ class Monitor:
             except OSError:
                 continue
             if session.turn and not session.child:
+                session.thread = p.stem
                 return p.stem[-6:], session
         return "", Session()

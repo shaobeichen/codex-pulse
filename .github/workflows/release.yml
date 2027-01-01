@@ -24,6 +24,12 @@ jobs:
         run: echo "version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' mac/Info.plist)" >> "$GITHUB_OUTPUT"
       - run: PULSE_UNIVERSAL=1 sh mac/build.sh
       - run: sh mac/package.sh
+      - run: git archive --format=zip --prefix=codex-pulse/ -o build/Codex-Pulse-Source.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source
+          path: build/Codex-Pulse-Source.zip
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: macos
@@ -75,9 +81,11 @@ jobs:
           VERSION: ${{ needs.mac.outputs.version }}
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          sha256sum Codex-Pulse.dmg Codex-Pulse-Setup.exe | tee SHA256SUMS.txt
+          sha256sum Codex-Pulse.dmg Codex-Pulse-Setup.exe Codex-Pulse-Source.zip | tee SHA256SUMS.txt
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Codex Pulse $VERSION" \
-            --notes "Mac (macOS 13+, Apple silicon & Intel): open the DMG and drag Codex Pulse to Applications. Windows (10/11 x64 preview): run Setup. No separate Python or Node.js installation required. The Mac app is ad hoc signed and not notarized. The Windows installer is unsigned.
+            --notes "GPL-2.0-only. Corresponding source and build scripts: Codex-Pulse-Source.zip.
 
-            Mac 打开 DMG 后将应用拖到 Applications。Windows 双击 EXE 安装。Mac 版未公证，Windows 版未签名，系统可能提示验证。" \
-            Codex-Pulse.dmg Codex-Pulse-Setup.exe SHA256SUMS.txt
+            Mac (macOS 13+, Apple silicon & Intel): open the DMG and drag Codex Pulse to Applications. Windows (10/11 x64 preview): run Setup. No separate Python or Node.js installation required. The Mac app is ad hoc signed and not notarized. See First Open inside the DMG for macOS verification help. The Windows installer is unsigned.
+
+            Mac 打开 DMG 后将应用拖到 Applications。Windows 双击 EXE 安装。Mac 版未公证，遇到验证提示请查看 DMG 中的「首次打开」说明。Windows 版未签名。" \
+            Codex-Pulse.dmg Codex-Pulse-Setup.exe Codex-Pulse-Source.zip SHA256SUMS.txt

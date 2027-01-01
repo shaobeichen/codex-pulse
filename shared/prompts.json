@@ -1,5 +1,4 @@
 {
-  "pelican": "创建一个HTML，内容是SVG绘制一个鹈鹕骑骑士骑菠萝骑外星人骑北极熊骑东北虎骑小米su7骑自行车的2D动画，你不需要任何测试",
   "numbers": "请凭直觉随手写出 {n} 个 1 到 355 之间的整数（含两端）。允许重复，保留生成顺序，不排序，不刻意构造规律，不要使用工具或代码。只输出 JSON 数组。",
   "counts": [
     307,
@@ -7,11 +6,9 @@
     331
   ],
   "en": {
-    "pelican": "Create an HTML file with a 2D SVG animation of a pelican riding a knight riding a pineapple riding an alien riding a polar bear riding a Siberian tiger riding a Xiaomi SU7 riding a bicycle. No tests are needed.",
     "numbers": "Write {n} integers between 1 and 355 inclusive by intuition. Repeats are allowed. Keep the original order, without sorting or deliberately creating patterns. Do not use tools or code. Return only a JSON array."
   },
   "ja": {
-    "pelican": "ペリカンが騎士に、騎士がパイナップルに、パイナップルが宇宙人に、宇宙人がホッキョクグマに、ホッキョクグマがアムールトラに、アムールトラが Xiaomi SU7 に乗り、SU7 が自転車に乗る 2D アニメーションを SVG で描いた HTML を作成してください。テストは不要です。",
     "numbers": "1 から 355 まで（両端を含む）の整数を直感で {n} 個書いてください。重複は可。並べ替えず、規則性を意図的に作らず、生成順を保ってください。ツールやコードは使わず、JSON 配列だけを返してください。"
   }
 }

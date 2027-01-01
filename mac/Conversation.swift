@@ -1,19 +1,17 @@
 import Foundation
 
 struct Shortcuts: Decodable {
-    struct Pair: Decodable { let pelican: String; let numbers: String }
-    private let original: String
+    struct Pair: Decodable { let numbers: String }
     private let numbers: String
     let en: Pair, ja: Pair
-    private enum CodingKeys:String,CodingKey { case original = "pelican", numbers, en, ja, counts }
+    private enum CodingKeys:String,CodingKey { case numbers, en, ja, counts }
     private var pair: Pair {
         switch UIStrings.current {
         case "ja": return ja
-        case "zh": return Pair(pelican:original,numbers:numbers)
+        case "zh": return Pair(numbers:numbers)
         default: return en
         }
     }
-    var pelican: String { pair.pelican }
     let counts: [Int]
     static let shared: Shortcuts? = {
         guard let path = Bundle.main.url(forResource: "prompts", withExtension: "json"),

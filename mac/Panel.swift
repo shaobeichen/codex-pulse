@@ -19,14 +19,11 @@ final class PulseState: ObservableObject {
     @Published var language = UIStrings.preference {
         didSet {
             UserDefaults.standard.set(language, forKey:UIStrings.key)
-            composerMessage = ""
             if !working { progress = "" }
             languageChanged?()
         }
     }
     var languageChanged: (() -> Void)?
-    var insertPrompt: ((String) -> Void)?
-    @Published var composerMessage = ""
     @Published private(set) var canInsert = false
     @Published private(set) var restartPending = false
     @Published var restartFailed = false
@@ -42,7 +39,6 @@ final class PulseState: ObservableObject {
         access.update(trusted:trusted, disabled:trusted && !canInsert && AccessStatus.apiDisabled())
         if canInsert != (access.mode == .ready) {
             canInsert = access.mode == .ready
-            composerMessage = ""
         }
         if canInsert {
             freshGrant = false
@@ -67,6 +63,12 @@ final class PulseState: ObservableObject {
         case .caution: return Color(red:0.92,green:0.67,blue:0.02)
         case .risk: return .red
         }
+    }
+    func checkOnce() {
+        guard !working && !asking && !paused && !report.model.isEmpty else { return }
+        selection = .single
+        progress = ""
+        start(report)
     }
     func ask(_ kind: TestKind) {
         expanded = false; selection = kind; captured = report; asking = true; progress = ""
@@ -152,6 +154,14 @@ struct Panel: View {
             .background(RoundedRectangle(cornerRadius:11).fill(color))
     }
 
+    private func rowLabel(_ title: String, _ symbol: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName:symbol).frame(width:16, height:16)
+            Text(t(title))
+            Spacer(minLength:0)
+        }.frame(minHeight:18).contentShape(Rectangle())
+    }
+
     private var options: some View {
         VStack(alignment:.leading,spacing:9) {
             Button { state.expanded.toggle() } label: {
@@ -176,21 +186,20 @@ struct Panel: View {
                 }
                 block {
                     VStack(alignment:.leading,spacing:10) {
-                        Button { state.ask(.fingerprint) } label: {
-                            Label(t("probe"),systemImage:"touchid")
-                        }.disabled(state.paused || state.working || r.model.isEmpty)
-                    }.buttonStyle(.plain)
+                        Button { state.ask(.quick) } label: { rowLabel("quick","bolt.fill") }
+                        Button { state.ask(.fingerprint) } label: { rowLabel("probe","touchid") }
+                    }.buttonStyle(.plain).disabled(state.paused || state.working || r.model.isEmpty)
                 }
                 block {
                     VStack(alignment:.leading,spacing:10) {
                         Button { state.paused.toggle() } label: {
-                            Label(t(state.paused ? "resume" : "pause"),systemImage:state.paused ? "play" : "pause")
+                            rowLabel(state.paused ? "resume" : "pause",state.paused ? "play" : "pause")
                         }
                         Toggle(isOn:Binding(get:{state.alerts},set:{ _ in state.toggleAlerts() })) {
-                            HStack { Label(t("alerts"),systemImage:"bell"); Spacer() }
+                            rowLabel("alerts","bell")
                         }
                         Toggle(isOn:$state.showBadge) {
-                            HStack { Label(t("badge"),systemImage:"waveform.path.ecg"); Spacer() }
+                            rowLabel("badge","waveform.path.ecg")
                         }
                         if state.showBadge && state.manualPlacement {
                             Button(t("reposition")) { state.resetPlacement?() }.foregroundColor(.accentColor)
@@ -260,7 +269,14 @@ struct Panel: View {
                 }
             } else {
                 if !state.progress.isEmpty { Text(state.progress).font(.callout).foregroundColor(.secondary) }
-                if let prompts = Shortcuts.shared { QuickPanel(state:state,prompts:prompts) }
+                Button { state.checkOnce() } label: {
+                    HStack(spacing:6) {
+                        Image(systemName:"touchid")
+                        Text(t("oneCheck")).fontWeight(.semibold)
+                    }.frame(maxWidth:.infinity).padding(.vertical,4)
+                }.buttonStyle(PrimaryAction())
+                    .disabled(state.paused || r.model.isEmpty)
+                    .help(t("oneHelp"))
             }
             if !state.working && !state.asking { options }
             if state.notificationError { Text(t("alertFailed")).font(.callout) }

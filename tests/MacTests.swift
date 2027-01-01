@@ -88,7 +88,6 @@ enum Tests {
         precondition(!Rules("JSON 配列だけを返してください。").failures("{}").isEmpty)
         precondition(!Rules("JSON の例を見せてください。").active)
         let prompts = Shortcuts.shared!
-        precondition(prompts.pelican == "创建一个HTML，内容是SVG绘制一个鹈鹕骑骑士骑菠萝骑外星人骑北极熊骑东北虎骑小米su7骑自行车的2D动画，你不需要任何测试")
         var conversation = Session()
         conversation.report.id = "sample"
         for (i,n) in prompts.counts.enumerated() {
@@ -129,6 +128,15 @@ enum Tests {
         model.provider = "openai"; model.model = "gpt-6.3-astra"; model.effort = "high"
         let _ = try Probe().run(model, library: library, cli: fake) { steps.append($0) }
         precondition(steps == [1,2,3])
+        var once = [Int]()
+        let one = try Probe().run(model,library:library,kind:.single,cli:fake) { once.append($0) }
+        precondition(once == [1] && one.kind.cost == 1 && one.top != nil)
+        model.thread = "current"
+        let measured = TestRecord(model,kind:.single,top:one.top)
+        let id = Assessment(model,records:[measured]).identity
+        precondition(id.label == t("singleWeak") && id.weight != nil)
+        model.thread = "other"
+        precondition(Assessment(model,records:[measured]).identity.model == nil)
         model.provider = "custom"
         do {
             _ = try Probe().run(model, library: library, cli: fake) { _ in fatalError() }

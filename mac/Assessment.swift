@@ -34,9 +34,9 @@ struct QuickCheck {
 }
 
 enum TestKind: String, Codable {
-    case quick, fingerprint
+    case quick, fingerprint, single
     var label: String { t(self == .quick ? "quick" : "fp") }
-    var cost: Int { self == .quick ? 1 : 3 }
+    var cost: Int { self == .fingerprint ? 3 : 1 }
 }
 
 struct TestRecord: Codable {
@@ -75,7 +75,11 @@ struct Identity {
             model = fp.top?.model ?? fp.candidate
             weight = fp.top?.in_library_probability
             source = t("external")
-            label = t(fp.candidate == nil ? "weak" : (fp.candidate == r.model ? "top" : "different"))
+            if fp.kind == .single {
+                label = t(fp.candidate == nil ? "singleWeak" : "singleResult")
+            } else {
+                label = t(fp.candidate == nil ? "weak" : (fp.candidate == r.model ? "top" : "different"))
+            }
         } else {
             model = batch.ranking.first?.model
             weight = batch.count == 3 ? batch.ranking.first?.in_library_probability : nil
@@ -108,7 +112,7 @@ struct Assessment {
     init(_ r: Report, records: [TestRecord], now: Date = Date()) {
         let valid = records.filter { $0.applies(to:r,now:now) }.sorted { $0.date > $1.date }
         let quick = valid.first { $0.kind == .quick }
-        let fp = valid.first { $0.kind == .fingerprint }
+        let fp = valid.first { $0.kind != .quick }
         samples = [quick,fp].compactMap { $0 }
         identity = Identity(r,fp)
         let issue = r.qualityIssue ?? ""

@@ -56,7 +56,7 @@ enum PreferencesTests {
         defer { state.language = old }
         let app = AppDelegate(root:FileManager.default.temporaryDirectory)
         let expected = ["zh":"设置","en":"Settings","ja":"設定"]
-        let guide = ["zh":"让 Pulse 直接填入提示词","en":"Insert prompts with one click","ja":"クリックでプロンプトを入力"]
+        let guide = ["zh":"让浮标跟随模型按钮","en":"Keep the badge beside the model picker","ja":"モデル選択欄の横にアイコンを表示"]
         let prompts = Shortcuts.shared!
         var drafts = Set<String>()
         for code in ["zh","en","ja"] {
@@ -65,14 +65,14 @@ enum PreferencesTests {
             let menu = app.statusMenu()
             let commands = menu.items.map { $0.title }
             precondition(commands.first == t("launchLogin") && commands.contains(expected[code]!) && commands.last == t("quit"))
-            drafts.insert(prompts.pelican)
+            drafts.insert(prompts.prompt(307))
             if CommandLine.arguments.contains("--render") {
                 try render(Preferences(state:state,login:login), "settings-"+code)
                 try render(AccessGuide(state:state,close:{}), "guide-"+code)
             }
         }
         precondition(drafts.count == 3)
-        print("Live language selection, status menus, guides and shortcuts passed.")
+        print("Live language selection, status menus, guides and test prompts passed.")
     }
 
     static func render<V: View>(_ view: V, _ name: String) throws {
