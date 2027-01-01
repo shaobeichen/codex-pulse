@@ -1,6 +1,6 @@
 {
   "name": "codex-pulse-installer",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "description": "Install the Codex Pulse desktop badge on macOS or Windows on explicit request.",
   "interface": {
     "displayName": "Codex Pulse Installer",

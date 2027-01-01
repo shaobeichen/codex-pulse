@@ -7,7 +7,7 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.6-3268d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.7-3268d4"></a>
   <a href="LICENSE"><img alt="GPL-2.0-only" src="https://img.shields.io/badge/license-GPL--2.0--only-217a65"></a>
   <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
@@ -21,11 +21,11 @@
 
 ## 界面展示
 
-<p align="center"><img src="docs/pulse-zh.png" width="354" alt="Codex 降智检测面板示例，能力快测答对 2 道题，模型指纹单次相符"></p>
+<p align="center"><img src="docs/pulse-zh.png" width="354" alt="Codex Pulse 面板显示本轮未触发提醒，模型指纹与所选模型相符"></p>
 
 🟢 未见异常　🟡 建议复核　🔴 明显异常　·　[展开面板](docs/options-zh.png)
 
-图中是模拟结果。四道题只答对两道，所以亮红灯。指纹仍可与所选模型相符，因为它衡量的是数字输出特征，无法判断答案对错。
+上图为模拟结果。上方颜色提示本轮回答质量，下方指纹显示采样结果最像哪个模型。两者独立判断。
 
 <a id="download"></a>
 
@@ -84,21 +84,22 @@ Mac 版尚未经过 Apple 公证。DMG 内附有[首次打开说明](mac/First-O
 
 ## 一键检测怎么看？
 
-点击 **一键检测 · 1 次请求**，Pulse 通过已登录的 Codex CLI 发起一次独立采样，不附带聊天内容。它把同一组数字交给本地运行的 [ModelTrace Guard](https://github.com/xqy2006/ModelTrace/tree/9dfc8ae9e6a162b5a7f27e088bf7db7e2ecca6ab/codex-plugin/modeltrace-guard) 和 [Dubias](https://github.com/Ikaleio/dubias/tree/a83878c97a1f4a99168e02ad1b4f760ea99dde1e)，不会自动重试。
+点击 **一键检测**，直接看排名第一的模型和结论。Pulse 在后台通过已登录的 Codex CLI 独立采样 3 次，消耗相应额度，不附带聊天内容。日常监测不会自动采样。
 
-| 面板提示 | 如何理解 |
+| 显示结果 | 如何理解 |
 | --- | --- |
-| 单次相符 | 两套算法的第一名都是所选模型，且达到 Guard 的相符条件。 |
-| 单次差异 | 两套算法都把另一个模型排在第一，且达到 Guard 的差异条件。建议复核。 |
-| 证据不足、排名不一致或样本异常 | 暂时无法判断，隐藏百分比。与库中记录完全重复的样本也会被标记。 |
+| 与所选模型相符 | 两套算法都把所选模型排在第一，且有足够证据支持。 |
+| 疑似模型不符 | 两套算法都指向另一个模型，建议复核。 |
+| 最相似 / 结果有分歧 | 显示最可能的候选，证据有限或两套算法的排名不同。 |
+| 样本无效、异常或重复 | 本次没有可靠结果，不展示猜测。 |
 
-**76.9% 是什么？** 图中显示的是 ModelTrace Guard 给第一名的权重。Dubias 单份样本只给排名。这个数值不能解释成降智或换模型的概率。[查看算法、判定阈值和离线验证](docs/fingerprint.md) · [Dubias 官网](https://lm.ikale.io/)
+图中的 **94.1%** 是 Dubias 指纹库中第一名的相对权重。ModelTrace Guard 参与交叉核对。这一数字不能解释成降智或换模型的概率。[检测原理与离线验证](docs/fingerprint.md)
 
 ## 使用说明
 
-- **会话范围**　浮标跟踪最近写入本地日志的 Codex 主会话。并行工作时，展开「更多功能」核对会话编号。普通 ChatGPT 网页不在监测范围内。
+- **会话范围**　浮标跟踪最近写入本地日志的 Codex 主会话。并行工作时可能切换到其他会话，普通 ChatGPT 网页不在监测范围内。
 - **额度与隐私**　日常监测在本机读取 `$CODEX_HOME/sessions`，默认目录为 `~/.codex/sessions`。聊天和密钥不会发给指纹项目。一键检测仅支持指纹库内的 OpenAI GPT 模型，独立请求忽略用户配置，可能与自定义代理走不同路由，无法证明之前的回答由哪个模型生成。
-- **Mac 菜单栏**　右键可切换登录时启动、打开[设置](docs/settings-zh.png)或退出。浮标可以拖动，只有自动定位需要[辅助功能权限](docs/guide-zh.png)。在「更多功能」里还可单独运行能力快测（1 次请求）或 ModelTrace 三样本检测（3 次请求）。
+- **菜单与设置**　「更多功能」可暂停监测或开关浮标。Mac 右键点击菜单栏图标可管理登录时启动、打开[设置](docs/settings-zh.png)或退出。浮标可手动拖动，只有自动定位需要[辅助功能权限](docs/guide-zh.png)。
 - **语言**　跟随系统显示简体中文、英语或日语。其他语言默认显示英语。
 
 [源代码与构建脚本](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Source.zip) · [GPL-2.0-only](LICENSE) · [第三方声明](NOTICE)

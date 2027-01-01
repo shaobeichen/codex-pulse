@@ -7,7 +7,7 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.6-3268d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.7-3268d4"></a>
   <a href="LICENSE"><img alt="GPL-2.0-only" src="https://img.shields.io/badge/license-GPL--2.0--only-217a65"></a>
   <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
@@ -21,11 +21,11 @@
 
 ## 画面イメージ
 
-<p align="center"><img src="docs/pulse-ja.png" width="354" alt="Codex Pulse の表示例。推論テストは 4 問中 2 問正解で、モデル指紋は一致"></p>
+<p align="center"><img src="docs/pulse-ja.png" width="354" alt="Codex Pulse の表示例。品質の警告はなく、モデル指紋は選択と一致"></p>
 
 🟢 異常の兆候なし　🟡 要確認　🔴 品質低下の疑い　·　[詳細パネル](docs/options-ja.png)
 
-画像はシミュレーションです。4 問中 2 問しか正解できず、赤い警告が出ています。指紋は数列の特徴を比較するため、回答に誤りがあっても選択したモデルと一致することがあります。
+画面は表示例です。上の色はローカルの回答品質チェックを示し、下の指紋は生成した数列がどのモデルに最も近いかを示します。
 
 <a id="download"></a>
 
@@ -84,21 +84,22 @@ Mac 版は Apple の公証を受けていません。DMG にも[初回起動の�
 
 ## モデル指紋の見方
 
-**今すぐ検査 · 1 回** を押すと、ログイン中の Codex CLI に独立したセッションで数列の生成を 1 回依頼します。同じ数列を端末上で [ModelTrace Guard](https://github.com/xqy2006/ModelTrace/tree/9dfc8ae9e6a162b5a7f27e088bf7db7e2ecca6ab/codex-plugin/modeltrace-guard) と [Dubias](https://github.com/Ikaleio/dubias/tree/a83878c97a1f4a99168e02ad1b4f760ea99dde1e) に渡します。会話履歴の送信や自動再試行は行いません。
+**今すぐ検査** を押すと最有力候補と判定が表示されます。ログイン中の Codex CLI で独立したリクエストを 3 回実行し、利用枠を消費します。会話履歴は送りません。通常の監視中は自動で検査しません。
 
 | 表示 | 意味 |
 | --- | --- |
-| 単発・一致 | 両方の 1 位が選択中のモデルで、Guard の一致条件も満たしています。 |
-| 単発・差異 | 両方が同じ別のモデルを 1 位とし、Guard の差異条件も満たしています。再確認をおすすめします。 |
-| 根拠不足、順位の不一致、異常な標本 | 判断を保留し、パーセント表示を隠します。参照データと完全に重複する数列も判定に使いません。 |
+| 選択と一致 | 両方の 1 位が選択中のモデルで、判定に必要な根拠もあります。 |
+| 不一致の疑い | 両方が同じ別のモデルを示しています。再確認をおすすめします。 |
+| 最有力候補 / 判定に差あり | 根拠が弱い場合や 1 位が異なる場合は、参考として候補を表示します。 |
+| 標本が無効、異常、重複 | 信頼できる結果を得られず、候補を表示しません。 |
 
-**76.9% は何を示すの？** 画面例で ModelTrace Guard が最上位の候補に付けた重みです。Dubias は標本が 1 件の場合、順位だけを返します。この数値からモデルのすり替えや性能劣化の確率はわかりません。[判定条件とオフライン検証](docs/fingerprint.md) · [Dubias 公式サイト](https://lm.ikale.io/)
+例の **94.1%** は Dubias の参照モデル内での 1 位の相対的な重みです。ModelTrace Guard で照合します。この数値から性能低下やモデルのすり替えの確率はわかりません。[判定方法とオフライン検証](docs/fingerprint.md)
 
 ## 使い方と注意点
 
-- **対象の会話**　ローカルに最後に書き込まれた Codex のメインセッションを監視します。複数の作業を並行する場合は詳細パネルでセッション ID を確認してください。ブラウザー版 ChatGPT は対象外です。
+- **対象の会話**　ローカルに最後に書き込まれた Codex のメインセッションを監視します。並行作業中は表示対象が切り替わる場合があります。ブラウザー版 ChatGPT は対象外です。
 - **利用枠とプライバシー**　通常の監視では端末内の `$CODEX_HOME/sessions`（既定は `~/.codex/sessions`）を読みます。会話や鍵を指紋プロジェクトへ送信しません。単発検査は参照データに含まれる OpenAI の GPT モデルに対応します。独立した CLI リクエストはユーザー設定を読み込まないため、独自プロキシと経路が異なることがあります。過去の回答を生成したモデルの特定はできません。
-- **Mac のメニューバー**　右クリックでログイン時の起動、[設定](docs/settings-ja.png)、終了を選べます。アイコンはドラッグで移動でき、自動配置だけに[アクセシビリティの許可](docs/guide-ja.png)が必要です。詳細パネルから推論テスト（1 回）と ModelTrace の 3 標本検査（3 回）も実行できます。
+- **操作**　「その他の機能」で監視を一時停止したりアイコンを非表示にしたりできます。Mac ではメニューバーを右クリックしてログイン時の起動、[設定](docs/settings-ja.png)、終了を選べます。アイコンはドラッグで移動でき、自動配置だけに[アクセシビリティの許可](docs/guide-ja.png)が必要です。
 - **表示言語**　システムに合わせて日本語、簡体字中国語、英語を表示します。その他の言語では英語になります。
 
 [ソースとビルド手順](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Source.zip) · [GPL-2.0-only](LICENSE) · [第三者の権利表示](NOTICE)

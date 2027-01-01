@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "codex-pulse-installer",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "description": "Install the Codex Pulse desktop badge on macOS or Windows on explicit request.",
   "extensions": {
     "com.openai": {
