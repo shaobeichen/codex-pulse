@@ -390,9 +390,9 @@
     "ja": "macOS で確認する"
   },
   "authNote": {
-    "zh": "使用触控 ID 或输入 Mac 密码。授权后此窗口会自动更新。",
-    "en": "Use Touch ID or your Mac password. This guide updates automatically.",
-    "ja": "Touch ID または Mac のパスワードで確認すると表示が更新されます。"
+    "zh": "用触控 ID 或 Mac 密码确认。授权后自动生效，必要时 Pulse 会自动重启。",
+    "en": "Confirm with Touch ID or your Mac password. Pulse applies access automatically and restarts only if needed.",
+    "ja": "Touch ID または Mac のパスワードで確認します。許可は自動で反映され、必要な場合のみ Pulse が再起動します。"
   },
   "manual": {
     "zh": "请按第 1 步手动打开设置",
@@ -410,9 +410,9 @@
     "ja": "自動入力が有効です"
   },
   "enabledNote": {
-    "zh": "回到 Codex，点浮标选择提示词，确认草稿后再发送。",
-    "en": "Return to Codex and choose a prompt. Review the draft before sending.",
-    "ja": "Codex でプロンプトを選び、下書きを確認してから送信してください。"
+    "zh": "回到 Codex，点击浮标选择提示词。确认草稿后再发送。",
+    "en": "Return to Codex and choose a prompt from the badge. Review the draft before sending.",
+    "ja": "Codex に戻り、アイコンからプロンプトを選んでください。下書きを確認してから送信します。"
   },
   "skip": {
     "zh": "暂不开启",
@@ -433,5 +433,105 @@
     "zh": "会话",
     "en": "Session",
     "ja": "セッション"
+  },
+  "launchLogin": {
+    "zh": "登录时启动",
+    "en": "Open at Login",
+    "ja": "ログイン時に開く"
+  },
+  "loginApproval": {
+    "zh": "请在系统设置中允许 Codex Pulse 登录时启动。",
+    "en": "Allow Codex Pulse in Login Items.",
+    "ja": "システム設定のログイン項目で Codex Pulse を許可してください。"
+  },
+  "loginError": {
+    "zh": "登录项更新失败，请在系统设置中检查。",
+    "en": "Could not update the login item. Check System Settings.",
+    "ja": "ログイン項目を変更できません。システム設定をご確認ください。"
+  },
+  "loginManage": {
+    "zh": "打开登录项",
+    "en": "Open Login Items",
+    "ja": "ログイン項目を開く"
+  },
+  "settings": {
+    "zh": "设置",
+    "en": "Settings",
+    "ja": "設定"
+  },
+  "quit": {
+    "zh": "退出 Codex Pulse",
+    "en": "Quit Codex Pulse",
+    "ja": "Codex Pulse を終了"
+  },
+  "language": {
+    "zh": "界面语言",
+    "en": "Language",
+    "ja": "表示言語"
+  },
+  "automatic": {
+    "zh": "跟随系统",
+    "en": "System default",
+    "ja": "システムに合わせる"
+  },
+  "autofill": {
+    "zh": "快捷提示词自动填入",
+    "en": "Prompt autofill",
+    "ja": "プロンプトの自動入力"
+  },
+  "accessHelp": {
+    "zh": "开启后可将提示词直接填入草稿，仍需你手动发送。",
+    "en": "Fill a draft with one click. You decide when to send it.",
+    "ja": "クリックで下書きに入力できます。送信は手動です。"
+  },
+  "accessCopy": {
+    "zh": "未开启时可复制提示词，按 ⌘V 粘贴。",
+    "en": "You can also copy a prompt and paste with ⌘V.",
+    "ja": "許可しなくてもコピーして ⌘V で貼り付けられます。"
+  },
+  "accessEnabled": {
+    "zh": "已开启",
+    "en": "Enabled",
+    "ja": "有効"
+  },
+  "accessManage": {
+    "zh": "管理权限",
+    "en": "Manage access",
+    "ja": "権限を管理"
+  },
+  "restart": {
+    "zh": "重启 Codex Pulse",
+    "en": "Restart Codex Pulse",
+    "ja": "Codex Pulse を再起動"
+  },
+  "notApplied": {
+    "zh": "已授权但仍未生效？",
+    "en": "Already allowed access?",
+    "ja": "許可が反映されないとき"
+  },
+  "restartFailed": {
+    "zh": "无法自动重启，请退出并重新打开 Codex Pulse。",
+    "en": "Could not restart. Quit and reopen Codex Pulse.",
+    "ja": "再起動できません。Codex Pulse を終了して開き直してください。"
+  },
+  "restartWaiting": {
+    "zh": "检测结束后将重启 Pulse。",
+    "en": "Pulse will restart when the test finishes.",
+    "ja": "テスト終了後に Pulse を再起動します。"
+  },
+  "restartPending": {
+    "zh": "正在应用权限，稍后自动重启…",
+    "en": "Applying access. Pulse will restart shortly…",
+    "ja": "権限を反映しています。まもなく再起動します…"
+  },
+  "high": {
+    "zh": "高",
+    "en": "High",
+    "ja": "高"
+  },
+  "aboutVersion": {
+    "zh": "版本 {0}",
+    "en": "Version {0}",
+    "ja": "バージョン {0}"
   }
 }

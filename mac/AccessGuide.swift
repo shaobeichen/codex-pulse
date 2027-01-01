@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-private struct GuideAction: ButtonStyle {
+struct GuideAction: ButtonStyle {
     var primary = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -32,6 +32,7 @@ struct AccessGuide: View {
         }
     }
     private func openSettings() {
+        state.awaitingSettings = !state.canInsert
         let url = URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
         openFailed = !NSWorkspace.shared.open(url)
         if openFailed, let settings = NSWorkspace.shared.urlForApplication(withBundleIdentifier:"com.apple.systempreferences") {
@@ -44,6 +45,7 @@ struct AccessGuide: View {
                 Text(t("enabled")).font(.title2).fontWeight(.semibold)
                 Text(t("enabledNote"))
                     .fixedSize(horizontal:false,vertical:true)
+                Button(t("openSettings"),action:openSettings).buttonStyle(GuideAction())
             } else {
                 Text(t("guideTitle")).font(.title2).fontWeight(.semibold)
                 Text(t("guideIntro"))
@@ -59,13 +61,26 @@ struct AccessGuide: View {
                     }.buttonStyle(GuideAction())
                 }
             }
+            if state.restartFailed && !state.canInsert {
+                Text(t("restartFailed")).foregroundColor(.orange)
+            } else if state.restartPending {
+                Text(t(state.working ? "restartWaiting" : "restartPending")).foregroundColor(.secondary)
+            }
+            if !state.canInsert && (!state.restartPending || state.restartFailed) {
+                HStack {
+                    Text(t("notApplied")).font(.callout).foregroundColor(.secondary)
+                    Spacer()
+                    Button(t("restart")) { state.restart?() }.buttonStyle(.plain).foregroundColor(.blue)
+                        .disabled(state.working || state.asking)
+                }
+            }
             Divider()
             HStack {
                 if !state.canInsert { Text(t("instead")).font(.callout).foregroundColor(.secondary) }
                 Spacer()
                 Button(state.canInsert ? t("done") : t("skip"),action:close).buttonStyle(GuideAction()).keyboardShortcut(.cancelAction)
             }
-        }.padding(20).frame(width:366,alignment:.leading).fixedSize(horizontal:false,vertical:true)
+        }.padding(20).frame(width:412,alignment:.leading).fixedSize(horizontal:false,vertical:true)
             .background(Color(NSColor.windowBackgroundColor))
     }
 }

@@ -7,4 +7,5 @@ cp plugins/codex-pulse/assets/pulse.png shared/ui.json shared/prompts.json vendo
 PULSE_LANGUAGE=zh build/MacTests
 xcrun swiftc -module-cache-path "$PWD/build/modules" mac/MenuBarIcon.swift tests/MenuBarIconTests.swift -o build/MenuBarIconTests
 build/MenuBarIconTests
+sh mac/test-preferences.sh
 python3 -m unittest discover -s tests -v

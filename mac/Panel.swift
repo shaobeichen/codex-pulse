@@ -15,17 +15,43 @@ final class PulseState: ObservableObject {
     @Published var showBadge = (UserDefaults.standard.object(forKey: "showComposerBadge") as? Bool) ?? true {
         didSet { UserDefaults.standard.set(showBadge, forKey: "showComposerBadge") }
     }
-    @Published var placement = "估算位置"
+    @Published var manualPlacement = UserDefaults.standard.array(forKey:"composerOffset") != nil
+    @Published var language = UIStrings.preference {
+        didSet {
+            UserDefaults.standard.set(language, forKey:UIStrings.key)
+            composerMessage = ""
+            if !working { progress = "" }
+            languageChanged?()
+        }
+    }
+    var languageChanged: (() -> Void)?
     var insertPrompt: ((String) -> Void)?
     @Published var composerMessage = ""
-    @Published var canInsert = AXIsProcessTrusted()
+    @Published private(set) var canInsert = false
+    @Published private(set) var restartPending = false
+    @Published var restartFailed = false
     var showGuide: (() -> Void)?
+    var restart: (() -> Void)?
+    var awaitingSettings = false
+    var sawSettings = false
+    var freshGrant = false
+    private var access = AccessStatus()
     func refreshPermission() {
         let trusted = AXIsProcessTrusted()
-        if canInsert != trusted {
-            canInsert = trusted
+        // Check the API on grant and retry while macOS is applying the change.
+        access.update(trusted:trusted, disabled:trusted && !canInsert && AccessStatus.apiDisabled())
+        if canInsert != (access.mode == .ready) {
+            canInsert = access.mode == .ready
             composerMessage = ""
         }
+        if canInsert {
+            freshGrant = false
+            awaitingSettings = false
+            sawSettings = false
+            if restartFailed { restartFailed = false }
+        }
+        let pending = access.mode == .restart || (freshGrant && !trusted)
+        if restartPending != pending { restartPending = pending }
     }
     var resetPlacement: (() -> Void)?
     var probe: Probe?
@@ -166,7 +192,7 @@ struct Panel: View {
                         Toggle(isOn:$state.showBadge) {
                             HStack { Label(t("badge"),systemImage:"waveform.path.ecg"); Spacer() }
                         }
-                        if state.showBadge && state.placement == "手动定位" {
+                        if state.showBadge && state.manualPlacement {
                             Button(t("reposition")) { state.resetPlacement?() }.foregroundColor(.accentColor)
                         }
                     }.toggleStyle(.switch).controlSize(.small).buttonStyle(.plain)
@@ -248,6 +274,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     let popover = NSPopover()
     var badge: ComposerBadge?
     var guide: GuideWindow?
+    let loginItem = LoginItem()
+    var preferencesWindow: PreferencesWindow?
+    var restarting = false
+    var autoRestarted = CommandLine.arguments.contains("--after-access-restart")
     var item: NSStatusItem!
     private var menuSymbol = ""
     var timer: Timer?
@@ -257,7 +287,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     init(root: URL) { monitor = Monitor(root: root); super.init() }
     func applicationDidFinishLaunching(_ notification: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.target = self; item.button?.action = #selector(toggle)
+        item.button?.target = self
+        item.button?.action = #selector(statusClick)
+        item.button?.sendAction(on:[.leftMouseUp, .rightMouseUp])
+        // Register installed copies only, never a mounted DMG or a developer preview.
+        if FileManager.default.urls(for:.applicationDirectory, in:[.userDomainMask,.localDomainMask]).contains(where: {
+            Bundle.main.bundleURL.path.hasPrefix($0.path + "/")
+        }) {
+            loginItem.firstLaunch()
+        }
+        state.languageChanged = { [weak self] in
+            guard let self = self else { return }
+            self.preferencesWindow?.title = "Codex Pulse · " + t("settings")
+            self.guide?.title = "Codex Pulse · " + t("guide")
+            DispatchQueue.main.async { self.paint() }
+        }
+        state.restart = { [weak self] in self?.restartForAccess() }
+        state.refreshPermission()
         item.button?.imagePosition = .imageLeading
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(rootView: Panel(state: state))
@@ -269,6 +315,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             if self.guide == nil { self.guide = GuideWindow(state:self.state) }
             NSApp.activate(ignoringOtherApps:true)
             self.guide?.makeKeyAndOrderFront(nil)
+        }
+        if CommandLine.arguments.contains("--after-access-restart") {
+            state.paused = CommandLine.arguments.contains("--paused")
+            if CommandLine.arguments.contains("--show-guide") { state.showGuide?() }
         }
         UNUserNotificationCenter.current().delegate = self
         tick()
@@ -286,6 +336,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
     func tick() {
         state.refreshPermission()
+        checkAfterSettings()
+        if state.canInsert { autoRestarted = false }
+        if state.restartPending && !state.working && !state.asking {
+            if !autoRestarted { restartForAccess() }
+            else if !restarting && !state.restartFailed { state.restartFailed = true }
+        }
         guard !busy else { return }
         if state.paused { paint(); return }
         busy = true

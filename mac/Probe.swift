@@ -2,7 +2,8 @@ import Foundation
 import JavaScriptCore
 
 enum ProbeError: String, Error {
-    var message: String { t(self == .invalid ? "retry" : rawValue) }
+    var messageKey: String { self == .invalid ? "retry" : rawValue }
+    var message: String { t(messageKey) }
     case missing
     case failed
     case timeout

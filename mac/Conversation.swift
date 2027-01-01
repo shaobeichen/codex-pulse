@@ -42,7 +42,8 @@ struct ConversationSamples {
     private(set) var ranking: [Match] = []
     private(set) var sampled = Date.distantPast
     private(set) var accepted = false
-    private(set) var warning = ""
+    private var warningKey = ""
+    var warning: String { warningKey.isEmpty ? "" : t(warningKey) }
     var count: Int { samples.count }
     func next(_ prompts: Shortcuts) -> Int {
         prompts.counts.first { !sizes.contains($0) } ?? prompts.counts[0]
@@ -60,14 +61,14 @@ struct ConversationSamples {
         do {
             let value = try Fingerprint.validate(answer, expected: expected)
             let digits = value.filter { !$0.isWhitespace }
-            guard !samples.contains(digits) else { warning = t("duplicate"); return }
+            guard !samples.contains(digits) else { warningKey = "duplicate"; return }
             if count == 3 { samples = []; sizes = []; ranking = [] }
-            guard !sizes.contains(expected) else { warning = t("duplicate"); return }
+            guard !sizes.contains(expected) else { warningKey = "duplicate"; return }
             let result = try library.analyze(samples + [digits])
             samples.append(digits); sizes.append(expected)
             ranking = result.ranking
             accepted = result.candidate != nil
-            warning = result.candidate == nil && count == 3 ? t("weak") : ""
-        } catch { warning = (error as? ProbeError)?.message ?? t("retry") }
+            warningKey = result.candidate == nil && count == 3 ? "weak" : ""
+        } catch { warningKey = (error as? ProbeError)?.messageKey ?? "retry" }
     }
 }

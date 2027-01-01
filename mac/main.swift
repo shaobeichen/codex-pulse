@@ -5,6 +5,9 @@ let home = ProcessInfo.processInfo.environment["CODEX_HOME"].map { URL(fileURLWi
     ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex")
 let sessions = home.appendingPathComponent("sessions")
 let args = CommandLine.arguments
+if args.dropFirst().first == "--check-access" {
+    exit(AXIsProcessTrusted() && !AccessStatus.apiDisabled() ? 0 : 1)
+}
 if args.contains("--status") {
     let current = Monitor(root: sessions).poll()
     let assessment = Assessment(current, records: RecentTests.load())
@@ -78,7 +81,12 @@ if args.contains("--preview"), let path = args.last {
     }
     exit(1)
 }
-if NSRunningApplication.runningApplications(withBundleIdentifier: "io.github.shaobeichen.codexpulse").count > 1 {
+// Allow only the outgoing instance of this same bundle during a restart.
+let replacingPID: pid_t? = args.count > 2 && args[1] == "--after-access-restart" ? pid_t(args[2]) : nil
+if NSRunningApplication.runningApplications(withBundleIdentifier: "io.github.shaobeichen.codexpulse").contains(where: {
+    $0.processIdentifier != ProcessInfo.processInfo.processIdentifier &&
+    !($0.processIdentifier == replacingPID && $0.bundleURL == Bundle.main.bundleURL)
+}) {
     exit(0)
 }
 let delegate = AppDelegate(root: sessions)

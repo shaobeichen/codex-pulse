@@ -65,7 +65,7 @@ final class BadgeButton: NSButton {
             .withSymbolConfiguration(.init(pointSize: 15, weight: .semibold))
         symbol?.isTemplate = true; image = symbol
         contentTintColor = NSColor(state.color)
-        setAccessibilityLabel("Codex Pulse，" + state.hint)
+        setAccessibilityLabel("Codex Pulse · " + state.hint)
         setAccessibilityHelp(t("badgeHelp"))
     }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -207,6 +207,7 @@ final class ComposerBadge {
         button.move = { [weak self] point, done in self?.move(point, done) }
         state.insertPrompt = { [weak self] prompt in self?.fill(prompt) }
         state.resetPlacement = { [weak self] in
+            self?.state.manualPlacement = false
             UserDefaults.standard.removeObject(forKey: "composerOffset")
             self?.lastCheck = .distantPast; self?.located = nil
         }
@@ -288,8 +289,8 @@ final class ComposerBadge {
             }
         }
         // The user can always reposition the estimate without granting Accessibility.
-        let mode = manual != nil ? "手动定位" : (trusted && located != nil ? "跟随模型按钮" : "估算位置")
-        if state.placement != mode { state.placement = mode }
+        if state.manualPlacement != (manual != nil) { state.manualPlacement = manual != nil }
+        if !trusted { located = nil }
         let frame = Placement.icon(in: current.frame, model: located, offset: manual, collapsed: false)
             ?? Placement.icon(in: current.frame, model: nil, offset: nil, collapsed: false)
         guard let frame = frame else { hide(); return }
@@ -343,7 +344,7 @@ struct BadgePreview: View {
             HStack(spacing: 5) {
                 ButtonPreview(state: state).frame(width: 26, height: 26)
                 Text("GPT-6.3 Astra").font(.system(size: 15))
-                Text("高").foregroundColor(.secondary).font(.system(size: 15))
+                Text(t("high")).foregroundColor(.secondary).font(.system(size: 15))
                 Image(systemName: "mic").font(.system(size: 16)).padding(.horizontal, 12)
                 Image(systemName: "waveform").foregroundColor(.white)
                     .frame(width: 32, height: 32).background(Circle().fill(Color.blue))
