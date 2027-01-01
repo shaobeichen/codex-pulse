@@ -129,6 +129,12 @@ enum Tests {
         model.provider = "openai"; model.model = "gpt-6.3-astra"; model.effort = "high"
         let _ = try Probe().run(model, library: library, cli: fake) { steps.append($0) }
         precondition(steps == [1,2,3])
+        var clicks = [Int]()
+        do {
+            _ = try Probe().run(model,library:library,kind:.full,cli:fake) { clicks.append($0) }
+            fatalError("Constant samples should be rejected")
+        } catch ProbeError.fpShape {}
+        precondition(clicks == [1,2,3])
         var once = [Int]()
         let one = try Probe().run(model,library:library,kind:.single,cli:fake) { once.append($0) }
         precondition(once == [1] && one.kind.cost == 1 && one.single?.label == "fpShape")

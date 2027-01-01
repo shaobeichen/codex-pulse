@@ -11,6 +11,7 @@ enum ProbeError: String, Error {
     case unknown
     case bank
     case cancelled
+    case fpShape, fpReplay
 }
 
 struct SingleResult: Codable {
@@ -20,6 +21,12 @@ struct SingleResult: Codable {
     let replay: Bool
     var showWeight: Bool { ["fpMatch", "fpDiff"].contains(label) }
     var showModel: Bool { showWeight || label == "singleWeak" }
+}
+
+struct FingerprintVerdict: Codable {
+    let model, label, trace: String
+    let weight: Double
+    let support: Int
 }
 
 struct Fingerprint {
@@ -61,6 +68,14 @@ struct Fingerprint {
     }
 
     func single(_ answer: String, count: Int, model: String) throws -> SingleResult {
+        return try evaluate(["text":answer,"count":count,"model":model], function:"checkFingerprint")
+    }
+
+    func triple(_ samples: [Object], model: String) throws -> FingerprintVerdict {
+        return try evaluate(["samples":samples,"model":model], function:"checkTriple")
+    }
+
+    private func evaluate<T: Decodable>(_ input: Object, function: String) throws -> T {
         let js = try context()
         for name in ["guard.js", "detector.js", "single.js"] {
             guard let source = try? String(contentsOf: resources.appendingPathComponent(name), encoding: .utf8)
@@ -84,12 +99,12 @@ struct Fingerprint {
               let destination = JSObjectGetTypedArrayBytesPtr(js.jsGlobalContextRef, buffer, nil) else { throw ProbeError.bank }
         bytes.copyBytes(to: destination.assumingMemoryBound(to: UInt8.self), count: bytes.count)
         js.setObject(JSValue(jsValueRef:buffer, in:js), forKeyedSubscript:"detectorBytes" as NSString)
-        js.setObject(["text":answer, "count":count, "model":model] as Object, forKeyedSubscript:"challenge" as NSString)
-        guard let value = js.evaluateScript("checkFingerprint(challenge, analyzeGlobalOutputs, JSON.parse(bankText), detectorBytes)"),
+        js.setObject(input, forKeyedSubscript:"challenge" as NSString)
+        guard let value = js.evaluateScript("\(function)(challenge, analyzeGlobalOutputs, JSON.parse(bankText), detectorBytes)"),
               js.exception == nil, let result = value.toDictionary() as? Object else { throw ProbeError.bank }
-        if result["error"] != nil { throw ProbeError.invalid }
+        if let error = result["error"] as? String { throw ProbeError(rawValue:error) ?? .invalid }
         guard let data = try? JSONSerialization.data(withJSONObject:result),
-              let record = try? JSONDecoder().decode(SingleResult.self, from:data) else { throw ProbeError.bank }
+              let record = try? JSONDecoder().decode(T.self, from:data) else { throw ProbeError.bank }
         return record
     }
 
@@ -139,16 +154,27 @@ final class Probe {
             let text = try request(executable, report, test.prompt)
             return TestRecord(report, kind: .quick, misses: test.grade(text))
         }
+        var replies = [Object]()
         var samples = [String]()
         for (i,n) in Array(292...332).shuffled().prefix(kind.cost).enumerated() {
             progress(i+1)
             guard let prompt = Shortcuts.shared?.prompt(n) else { throw ProbeError.bank }
             let answer = try request(executable, report, prompt)
+            if kind == .full {
+                replies.append(["text":answer, "count":n])
+                continue
+            }
             if kind == .single {
                 let result = try library.single(answer, count:n, model:report.model)
                 return TestRecord(report, kind:kind, single:result)
             }
             samples.append(try Fingerprint.validate(answer, expected: n))
+        }
+        if kind == .full {
+            let verdict = try library.triple(replies, model:report.model)
+            lock.lock(); let cancelled = stopped; lock.unlock()
+            if cancelled { throw ProbeError.cancelled }
+            return TestRecord(report,kind:kind,verdict:verdict)
         }
         let result = try library.analyze(samples)
         return TestRecord(report, kind: kind, candidate:result.candidate, top:result.ranking.first)

@@ -78,23 +78,25 @@ def check_once(scope, *, cli=None, runner=subprocess.run, scorer=score):
     cli = cli or find_cli()
     if not cli:
         raise RuntimeError(t("missing"))
-    n = random.SystemRandom().randint(292, 332)
-    with tempfile.TemporaryDirectory(prefix="pulse-") as work:
-        result = Path(work) / "result.txt"
-        args = [str(cli), "exec", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config",
-                "--no-read-memories", "--no-subagents", "--sandbox", "read-only", "--web-search",
-                "disabled", "--disable", "plugins", "-m", model, "-o", str(result)]
-        if effort in ("none","minimal","low","medium","high","xhigh"):
-            args.extend(["--effort",effort])
-        runner(args + [numbers(n)], cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-               stderr=subprocess.DEVNULL, timeout=180, check=True,
-               creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-        if not result.is_file() or result.stat().st_size > 20000:
-            raise RuntimeError(t("retry"))
-        outcome = scorer({"model": model, "count": n, "text": result.read_bytes().decode("utf8")})
-        if "error" in outcome:
-            raise RuntimeError(t(outcome["error"]))
-        return outcome
+    samples = []
+    for n in random.SystemRandom().sample(range(292, 333), 3):
+        with tempfile.TemporaryDirectory(prefix="pulse-") as work:
+            result = Path(work) / "result.txt"
+            args = [str(cli), "exec", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config",
+                    "--no-read-memories", "--no-subagents", "--sandbox", "read-only", "--web-search",
+                    "disabled", "--disable", "plugins", "-m", model, "-o", str(result)]
+            if effort in ("none","minimal","low","medium","high","xhigh"):
+                args.extend(["--effort",effort])
+            runner(args + [numbers(n)], cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL, timeout=180, check=True,
+                   creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+            if not result.is_file() or result.stat().st_size > 20000:
+                raise RuntimeError(t("retry"))
+            samples.append({"count":n, "text":result.read_bytes().decode("utf8")})
+    outcome = scorer({"model": model, "samples": samples})
+    if "error" in outcome:
+        raise RuntimeError(t(outcome["error"]))
+    return outcome
 
 
 class Batch:

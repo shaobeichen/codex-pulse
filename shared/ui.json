@@ -219,16 +219,6 @@
     "en": "Resume monitoring",
     "ja": "監視を再開"
   },
-  "alerts": {
-    "zh": "异常通知",
-    "en": "Notifications",
-    "ja": "通知"
-  },
-  "alertFailed": {
-    "zh": "请在系统设置中允许通知",
-    "en": "Enable notifications in System Settings",
-    "ja": "システム設定で通知を許可してください"
-  },
   "badge": {
     "zh": "显示输入框浮标",
     "en": "Show floating badge",
@@ -249,16 +239,6 @@
     "en": "User guide",
     "ja": "使い方"
   },
-  "probe": {
-    "zh": "独立指纹检测 · 3 次请求",
-    "en": "Fingerprint · 3 requests",
-    "ja": "独立指紋テスト · 3 回"
-  },
-  "begin": {
-    "zh": "开始检测",
-    "en": "Start test",
-    "ja": "開始"
-  },
   "cancel": {
     "zh": "取消",
     "en": "Cancel",
@@ -268,11 +248,6 @@
     "zh": "停止",
     "en": "Stop",
     "ja": "停止"
-  },
-  "confirm": {
-    "zh": "{0} · 使用 CLI 默认登录向 {1} 发送 {2} 次独立请求。消耗额度，不带原对话，路由可能不同。",
-    "en": "{0} · Requests to {1} with your default CLI login: {2}. Uses quota. Your chat is excluded and routing may differ.",
-    "ja": "{0} · CLI の既定のログインで {1} に {2} 回送信します。利用枠を使います。会話は含まず、経路が異なる場合があります。"
   },
   "running": {
     "zh": "检测中",
@@ -500,14 +475,14 @@
     "ja": "バージョン {0}"
   },
   "oneCheck": {
-    "zh": "一键检测 · 1 次请求",
-    "en": "Check now · 1 request",
-    "ja": "今すぐ検査 · 1 回"
+    "zh": "一键检测",
+    "en": "Check now",
+    "ja": "今すぐ検査"
   },
   "oneHelp": {
-    "zh": "使用 Codex CLI 默认登录发送一次独立指纹题，消耗额度，不附带对话。",
-    "en": "Uses one request with the default Codex CLI login. No chat content is sent.",
-    "ja": "Codex CLI の既定のログインで 1 回分の利用枠を使います。会話は送りません。"
+    "zh": "点击后通过 Codex CLI 独立采样 3 次，消耗额度，不附带对话。",
+    "en": "Uses three independent Codex CLI requests. No chat history is sent.",
+    "ja": "Codex CLI で 3 回分の利用枠を使います。会話履歴は送りません。"
   },
   "singleWeak": {
     "zh": "单次 · 证据不足",
@@ -543,5 +518,40 @@
     "zh": "单次检测的百分比来自 ModelTrace Guard。Dubias 单样本只排名。",
     "en": "The single-check percentage comes from ModelTrace Guard. Dubias ranks one sample without a percentage.",
     "ja": "単発の数値は ModelTrace Guard の重みです。Dubias の単発結果は順位のみです。"
+  },
+  "aboutUs": {
+    "zh": "关于我们",
+    "en": "About us",
+    "ja": "このアプリについて"
+  },
+  "about": {
+    "zh": "关于 Codex Pulse",
+    "en": "About Codex Pulse",
+    "ja": "Codex Pulse について"
+  },
+  "consistent": {
+    "zh": "与所选模型相符",
+    "en": "Matches selection",
+    "ja": "選択と一致"
+  },
+  "mismatch": {
+    "zh": "疑似模型不符",
+    "en": "Possible mismatch",
+    "ja": "不一致の疑い"
+  },
+  "likely": {
+    "zh": "最相似",
+    "en": "Likely match",
+    "ja": "最有力候補"
+  },
+  "mixed": {
+    "zh": "结果有分歧",
+    "en": "Mixed evidence",
+    "ja": "判定に差あり"
+  },
+  "fullInfo": {
+    "zh": "百分比是指纹库内的相对权重，无法证明模型身份或回答质量。",
+    "en": "Percentage is relative to the reference library. It cannot verify identity or answer quality.",
+    "ja": "数値は参照モデル間の相対的な重みです。モデルの同一性や回答品質は保証しません。"
   }
 }

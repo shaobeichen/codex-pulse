@@ -49,8 +49,8 @@ final class BadgeDetails: NSPanel {
             scroll.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
             scroll.layer?.borderColor = NSColor.separatorColor.cgColor
         }
-        if frame != rect { setFrame(rect, display: true) }
         if content.frame.size != desired { content.setFrameSize(desired) }
+        if frame != rect { setFrame(rect, display:false) }
     }
 
     func present(above anchor: NSWindow) {

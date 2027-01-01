@@ -53,6 +53,9 @@ if args.contains("--test-bank") {
     }
     do {
         guard fp.models.count == 23 else { throw ProbeError.bank }
+        let samples: [Object] = zip(arrays,[307,319,331]).map { ["text":$0.0, "count":$0.1] }
+        let batch = try fp.triple(samples, model:"gpt-6.3-astra")
+        print("Full fingerprint test:", batch.label)
         let one = try fp.single(arrays[0], count:325, model:"gpt-6.3-astra")
         guard one.decision == "partial", one.dubias != nil else { throw ProbeError.bank }
         print("ModelTrace Guard + Dubias single:", one.label)

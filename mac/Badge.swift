@@ -205,6 +205,12 @@ final class ComposerBadge {
         button.target = self; button.action = #selector(clicked)
         button.onHover = { [weak self] inside in self?.hover(inside) }
         button.move = { [weak self] point, done in self?.move(point, done) }
+        state.resizeDetails = { [weak self] in
+            DispatchQueue.main.async {
+                guard let self = self, self.details.isVisible else { return }
+                self.details.fit(above:self.panel)
+            }
+        }
         state.resetPlacement = { [weak self] in
             self?.state.manualPlacement = false
             UserDefaults.standard.removeObject(forKey: "composerOffset")
@@ -278,7 +284,7 @@ final class ComposerBadge {
         hover(false)
         if details.isVisible { details.dismiss(); return }
         if menuPopover.isShown { menuPopover.performClose(nil) }
-        state.expanded = false
+        state.setExpanded(false)
         details.present(above: panel)
     }
     private func hover(_ inside: Bool) {

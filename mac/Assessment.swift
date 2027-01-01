@@ -34,9 +34,9 @@ struct QuickCheck {
 }
 
 enum TestKind: String, Codable {
-    case quick, fingerprint, single
+    case quick, fingerprint, single, full
     var label: String { t(self == .quick ? "quick" : "fp") }
-    var cost: Int { self == .fingerprint ? 3 : 1 }
+    var cost: Int { self == .fingerprint || self == .full ? 3 : 1 }
 }
 
 struct TestRecord: Codable {
@@ -47,8 +47,10 @@ struct TestRecord: Codable {
     let candidate: String?
     let top: Match?
     let single: SingleResult?
+    let verdict: FingerprintVerdict?
 
-    init(_ report: Report, kind: TestKind, misses: [Int]? = nil, candidate: String? = nil, top: Match? = nil, single: SingleResult? = nil, date: Date = Date()) {
+    init(_ report: Report, kind: TestKind, misses: [Int]? = nil, candidate: String? = nil, top: Match? = nil, single: SingleResult? = nil, verdict: FingerprintVerdict? = nil, date: Date = Date()) {
+        self.verdict = verdict
         self.single = single; self.top = top; self.kind = kind; self.misses = misses; self.candidate = candidate
         self.date = date; thread = report.thread; model = report.model
         effort = report.effort; provider = report.provider
@@ -73,6 +75,13 @@ struct Identity {
     init(_ r: Report, _ record: TestRecord?) {
         let batch = r.conversation
         if let fp = record, fp.date > batch.sampled {
+            if let full = fp.verdict {
+                model = full.model
+                weight = full.weight
+                label = t(full.label)
+                source = t("fullInfo")
+                return
+            }
             if let sample = fp.single {
                 model = sample.showModel ? sample.model : nil
                 weight = sample.showWeight ? sample.weight : nil
@@ -116,7 +125,7 @@ struct Assessment {
     init(_ r: Report, records: [TestRecord], now: Date = Date()) {
         let valid = records.filter { $0.applies(to:r,now:now) }.sorted { $0.date > $1.date }
         let quick = valid.first { $0.kind == .quick }
-        let fp = valid.first { $0.kind == .fingerprint || $0.single != nil }
+        let fp = valid.first { $0.verdict != nil || $0.kind == .fingerprint || $0.single != nil }
         samples = [quick,fp].compactMap { $0 }
         identity = Identity(r,fp)
         let issue = r.qualityIssue ?? ""

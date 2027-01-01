@@ -86,10 +86,6 @@ struct Preferences: View {
                 if state.showBadge && state.manualPlacement {
                     Button(t("reposition")) { state.resetPlacement?() }.buttonStyle(GuideAction())
                 }
-                Toggle(isOn:Binding(get:{state.alerts},set:{ _ in state.toggleAlerts() })) {
-                    HStack { Label(t("alerts"),systemImage:"bell"); Spacer() }
-                }
-                if state.notificationError { Text(t("alertFailed")).foregroundColor(.secondary) }
             }
             Divider()
             HStack {
@@ -103,6 +99,14 @@ struct Preferences: View {
             }
             Text(t(state.canInsert ? "accessHelp" : "accessCopy"))
                 .foregroundColor(.secondary).font(.callout).fixedSize(horizontal:false,vertical:true)
+            Divider()
+            Link(destination:pulseHome) {
+                HStack {
+                    Label(t("about"),systemImage:"info.circle")
+                    Spacer()
+                    Image(systemName:"arrow.up.right")
+                }.contentShape(Rectangle())
+            }.foregroundColor(.blue)
         }
         .toggleStyle(.switch).controlSize(.regular)
         .padding(22).frame(width:406).fixedSize(horizontal:false,vertical:true)

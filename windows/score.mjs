@@ -18,6 +18,7 @@ if (Array.isArray(input)) {
     ranking: result.results.slice(0,1).map(({model,in_library_probability}) => [model,in_library_probability])
   }));
 } else {
-  console.log(JSON.stringify(checkFingerprint(input, analyzeGlobalOutputs, bank,
+  const check = input.samples ? checkTriple : checkFingerprint;
+  console.log(JSON.stringify(check(input, analyzeGlobalOutputs, bank,
     resource("vendor/Dubias/shared_detector.bin"))));
 }

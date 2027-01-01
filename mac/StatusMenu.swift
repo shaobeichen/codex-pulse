@@ -22,6 +22,7 @@ extension AppDelegate {
 
     func statusMenu() -> NSMenu {
         let menu = NSMenu()
+        menu.appearance = NSAppearance(named:.aqua)
         func add(_ title:String, _ action:Selector, _ key:String = "") -> NSMenuItem {
             let command = menu.addItem(withTitle:t(title), action:action, keyEquivalent:key)
             command.target = self
@@ -82,7 +83,7 @@ extension AppDelegate {
     }
 
     func restartForAccess() {
-        guard !restarting, !state.working, !state.asking else { return }
+        guard !restarting, !state.working else { return }
         restarting = true
         autoRestarted = true
         state.restartFailed = false

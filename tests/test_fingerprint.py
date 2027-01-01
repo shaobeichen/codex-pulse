@@ -29,3 +29,17 @@ class FingerprintTest(unittest.TestCase):
                 if "weight" in expected:
                     self.assertAlmostEqual(result.pop("weight"), expected.pop("weight"), places=9)
                 self.assertEqual(result, expected)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required for fingerprint scoring")
+    def test_full_check_against_upstream(self):
+        cases = json.loads((ROOT / "tests/triples.json").read_text("utf8"))
+        for case in cases:
+            with self.subTest(verdict=case["result"]):
+                result = score(case["input"])
+                expected = case["result"].copy()
+                if "weight" in expected:
+                    self.assertAlmostEqual(result.pop("weight"),expected.pop("weight"),places=9)
+                self.assertEqual(result,expected)
+        invalid = cases[0]["input"]
+        invalid["samples"][0]["text"] = "Not an array"
+        self.assertEqual(score(invalid),{"error":"retry"})

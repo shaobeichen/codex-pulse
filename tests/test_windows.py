@@ -108,7 +108,7 @@ class WindowsMonitor(unittest.TestCase):
 
 
 class SingleCheck(unittest.TestCase):
-    def test_one_request_no_user_text(self):
+    def test_one_click_three_requests_no_user_text(self):
         from windows.monitor import check_once
         requests = []
         def fake(args, **kwargs):
@@ -118,17 +118,19 @@ class SingleCheck(unittest.TestCase):
             self.assertEqual(args[args.index("-m")+1], "gpt-6.3-astra")
             self.assertEqual(kwargs["stdin"], subprocess.DEVNULL)
             Path(args[args.index("-o")+1]).write_text(json.dumps(list(range(1,326))),"utf8")
-        def scorer(samples):
-            self.assertEqual(set(samples), {"model","count","text"})
-            self.assertIn(samples["count"],range(292,333))
-            self.assertEqual(samples["model"],"gpt-6.3-astra")
-            self.assertIn(str(samples["count"]),requests[0][-1])
-            self.assertEqual(json.loads(samples["text"]),list(range(1,326)))
-            return {"label":"fpShape"}
+        def scorer(batch):
+            self.assertEqual(set(batch), {"model","samples"})
+            self.assertEqual(batch["model"],"gpt-6.3-astra")
+            self.assertEqual(len(set(item["count"] for item in batch["samples"])),3)
+            for i,item in enumerate(batch["samples"]):
+                self.assertIn(item["count"],range(292,333))
+                self.assertIn(str(item["count"]),requests[i][-1])
+                self.assertEqual(json.loads(item["text"]),list(range(1,326)))
+            return {"label":"mixed"}
         args = dict(cli="codex.exe",runner=fake,scorer=scorer)
-        self.assertEqual(check_once(("gpt-6.3-astra","high","openai"),**args),{"label":"fpShape"})
+        self.assertEqual(check_once(("gpt-6.3-astra","high","openai"),**args),{"label":"mixed"})
         for model, provider in [("gpt-6.3-astra","custom"),("unknown","openai")]:
             with self.assertRaises(RuntimeError):
                 check_once((model,"high",provider),**args)
-        self.assertEqual(len(requests),1)
+        self.assertEqual(len(requests),3)
         self.assertFalse(Path(requests[0][requests[0].index("-o")+1]).exists())

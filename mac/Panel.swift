@@ -1,17 +1,42 @@
 import AppKit
 import SwiftUI
-import UserNotifications
+
+let pulseHome = URL(string:"https://github.com/shaobeichen/codex-pulse")!
 
 final class PulseState: ObservableObject {
     @Published var report = Report()
-    @Published var expanded = false
+    @Published private(set) var expanded = false
+    @Published private(set) var expansion: CGFloat = 0
+    var resizeDetails: (() -> Void)?
+    private var transition: Timer?
+
+    func setExpanded(_ open: Bool, animated: Bool = false) {
+        transition?.invalidate()
+        transition = nil
+        expanded = open
+        let end: CGFloat = open ? 1 : 0
+        let start = expansion
+        guard animated, start != end, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            expansion = end
+            resizeDetails?()
+            return
+        }
+        // Drive the content and its floating AppKit window from the same clock.
+        let began = ProcessInfo.processInfo.systemUptime
+        let duration = max(0.08, 0.18 * Double(abs(end - start)))
+        let timer = Timer(timeInterval:1.0/60, repeats:true) { [weak self] timer in
+            guard let self = self else { timer.invalidate(); return }
+            let u = CGFloat(min(1, (ProcessInfo.processInfo.systemUptime - began) / duration))
+            self.expansion = start + (end - start) * u * u * (3 - 2 * u)
+            if u == 1 { timer.invalidate(); self.transition = nil; self.expansion = end }
+            self.resizeDetails?()
+        }
+        transition = timer
+        RunLoop.main.add(timer, forMode:.common)
+    }
     @Published var progress = ""
     @Published var working = false
     @Published var paused = false
-    @Published var asking = false
-    var captured = Report()
-    @Published var notificationError = false
-    @Published var alerts = UserDefaults.standard.bool(forKey: "alerts")
     @Published var showBadge = (UserDefaults.standard.object(forKey: "showComposerBadge") as? Bool) ?? true {
         didSet { UserDefaults.standard.set(showBadge, forKey: "showComposerBadge") }
     }
@@ -51,8 +76,7 @@ final class PulseState: ObservableObject {
     }
     var resetPlacement: (() -> Void)?
     var probe: Probe?
-    @Published var selection = TestKind.quick
-    @Published var records: [TestRecord] = RecentTests.load()
+    @Published var records: [TestRecord] = RecentTests.load().filter { $0.verdict != nil }
     var assessment: Assessment { Assessment(report, records: records) }
     var color: Color {
         if paused { return .secondary }
@@ -65,47 +89,23 @@ final class PulseState: ObservableObject {
         }
     }
     func checkOnce() {
-        guard !working && !asking && !paused && !report.model.isEmpty else { return }
-        records.removeAll { $0.kind != .quick && $0.applies(to: report, now: Date()) }
-        selection = .single
-        progress = ""
-        start(report)
-    }
-    func ask(_ kind: TestKind) {
-        expanded = false; selection = kind; captured = report; asking = true; progress = ""
-    }
-    func toggleAlerts() {
-        if alerts {
-            alerts = false
-            UserDefaults.standard.set(false, forKey: "alerts")
-            return
-        }
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
-            DispatchQueue.main.async {
-                self.alerts = granted; self.notificationError = !granted
-                UserDefaults.standard.set(granted, forKey: "alerts")
-            }
-        }
-    }
-    func start(_ captured: Report) {
-        guard !working else { return }
-        let job = Probe(), kind = selection
-        probe = job; working = true; asking = false
+        guard !working && !paused && !report.model.isEmpty else { return }
+        let captured = report, job = Probe()
+        records.removeAll { $0.applies(to: captured, now: Date()) }
+        probe = job; working = true; progress = ""
         let library = Fingerprint(resources: Bundle.main.resourceURL!)
         DispatchQueue.global(qos: .userInitiated).async {
             var result: TestRecord?
             var failure = ""
             do {
-                result = try job.run(captured, library: library, kind: kind) { i in
-                    DispatchQueue.main.async { self.progress = "\(kind.label) · \(captured.model) · \(i)/\(kind.cost)" }
-                }
+                result = try job.run(captured, library: library, kind:.full) { _ in }
             } catch { failure = (error as? ProbeError)?.message ?? t("failed") }
             let output = result, message = failure
             DispatchQueue.main.async {
                 self.working = false; self.probe = nil
                 self.progress = message
                 if let output = output {
-                    self.records = RecentTests.save(output)
+                    self.records = RecentTests.save(output).filter { $0.verdict != nil }
                     if !output.applies(to: self.report, now: Date()) {
                         self.progress = t("switch")
                     }
@@ -130,13 +130,15 @@ struct Panel: View {
     @ObservedObject var state: PulseState
     var result: Assessment { state.assessment }
     var r: Report { state.report }
-    let repository = URL(string:"https://github.com/shaobeichen/codex-pulse")!
+
+    // Avoid reading the logo from disk on every disclosure frame.
+    private static let logo = Bundle.main.url(forResource:"pulse",withExtension:"png")
+        .flatMap { NSImage(contentsOf:$0) }
 
     private var brand: some View {
         VStack(alignment:.leading,spacing:6) {
             HStack(spacing:8) {
-                if let path = Bundle.main.url(forResource:"pulse",withExtension:"png"),
-                   let logo = NSImage(contentsOf:path) {
+                if let logo = Self.logo {
                     Image(nsImage:logo).resizable().frame(width:27,height:27).accessibilityHidden(true)
                 }
                 Text("Codex Pulse").font(.system(size:17,weight:.bold))
@@ -144,7 +146,7 @@ struct Panel: View {
             HStack(spacing:4) {
                 Text(t("star")).foregroundColor(.secondary)
                 Text("·").foregroundColor(.secondary)
-                Link(t("starLink"),destination:repository).foregroundColor(.blue).fontWeight(.medium)
+                Link(t("starLink"),destination:pulseHome).foregroundColor(.blue).fontWeight(.medium)
             }.font(.system(size:11.5)).lineLimit(1).minimumScaleFactor(0.82)
         }
     }
@@ -164,56 +166,32 @@ struct Panel: View {
     }
 
     private var options: some View {
-        VStack(alignment:.leading,spacing:9) {
-            Button { state.expanded.toggle() } label: {
-                HStack {
-                    Label(t("menu"),systemImage:"slider.horizontal.3")
-                    Spacer()
-                    Image(systemName:state.expanded ? "chevron.up" : "chevron.down")
-                }.padding(.vertical,5).contentShape(Rectangle())
-            }.buttonStyle(.plain).foregroundColor(.secondary)
-            if state.expanded {
-                if !r.id.isEmpty {
-                    block {
-                        VStack(alignment:.leading,spacing:6) {
-                            HStack {
-                                Text(t("session") + "  #" + r.id)
-                                Spacer()
-                                if let load = r.loadPercent { Text(t("long",load)) }
-                            }.foregroundColor(.secondary)
-                            Text(r.model + "   " + r.effort).fontWeight(.medium)
-                        }
-                    }
-                }
-                block {
-                    VStack(alignment:.leading,spacing:10) {
-                        Button { state.ask(.quick) } label: { rowLabel("quick","bolt.fill") }
-                        Button { state.ask(.fingerprint) } label: { rowLabel("probe","touchid") }
-                    }.buttonStyle(.plain).disabled(state.paused || state.working || r.model.isEmpty)
-                }
+        VStack(spacing:0) {
+            if state.expansion > 0 {
                 block {
                     VStack(alignment:.leading,spacing:10) {
                         Button { state.paused.toggle() } label: {
                             rowLabel(state.paused ? "resume" : "pause",state.paused ? "play" : "pause")
-                        }
-                        Toggle(isOn:Binding(get:{state.alerts},set:{ _ in state.toggleAlerts() })) {
-                            rowLabel("alerts","bell")
-                        }
-                        Toggle(isOn:$state.showBadge) {
-                            rowLabel("badge","waveform.path.ecg")
-                        }
-                        if state.showBadge && state.manualPlacement {
-                            Button(t("reposition")) { state.resetPlacement?() }.foregroundColor(.accentColor)
-                        }
+                        }.disabled(state.working)
+                        Toggle(isOn:$state.showBadge) { rowLabel("badge","waveform.path.ecg") }
                     }.toggleStyle(.switch).controlSize(.small).buttonStyle(.plain)
                 }
-                block {
-                    HStack {
-                        Link(destination:repository) { Label(t("help"),systemImage:"book") }.foregroundColor(.blue)
-                        Spacer()
-                        Link(destination:URL(string:"https://lm.ikale.io/")!) { Label("Dubias",systemImage:"arrow.up.right") }.foregroundColor(.blue)
-                    }
-                }
+                .padding(.bottom,8).fixedSize(horizontal:false, vertical:true)
+                .frame(height:(78 * state.expansion).rounded(), alignment:.top)
+                .clipped().opacity(Double(state.expansion))
+                .allowsHitTesting(state.expanded)
+            }
+            HStack(spacing:8) {
+                Button { state.setExpanded(!state.expanded,animated:true) } label: {
+                    HStack(spacing:6) {
+                        Image(systemName:"slider.horizontal.3")
+                        Text(t("menu"))
+                        Image(systemName:"chevron.down").font(.system(size:10,weight:.medium))
+                            .rotationEffect(.degrees(180 * Double(state.expansion)))
+                    }.padding(.vertical,4).contentShape(Rectangle())
+                }.buttonStyle(.plain).foregroundColor(.secondary)
+                Spacer()
+                Link(t("aboutUs"), destination:pulseHome).foregroundColor(.blue)
             }
         }.font(.system(size:12.5))
     }
@@ -234,7 +212,7 @@ struct Panel: View {
                 Spacer()
                 Text(fp.label).foregroundColor(.secondary).font(.callout)
             }
-        }.help(fp.source == t("singleInfo") ? fp.source : fp.source + " · " + t("weight"))
+        }.help(fp.source == t("fullInfo") ? fp.source : fp.source + " · " + t("weight"))
     }
 
     var body: some View {
@@ -254,38 +232,31 @@ struct Panel: View {
                 }
             }.help("Codex Pulse · " + r.model + " " + r.effort)
             block { fingerprint }
-            if state.asking {
-                Text(t("confirm",state.selection.label,state.captured.model,state.selection.cost))
-                    .font(.callout).fixedSize(horizontal:false,vertical:true)
-                HStack {
-                    Button(t("cancel")) { state.asking = false }.buttonStyle(.plain)
-                    Spacer()
-                    Button(t("begin")) { state.start(state.captured) }.buttonStyle(PrimaryAction())
-                }
-            } else if state.working {
-                HStack {
-                    Text(state.progress.isEmpty ? t("running") : state.progress).font(.callout)
-                    Spacer()
-                    Button(t("stop")) { state.probe?.cancel() }.buttonStyle(.plain)
-                }
-            } else {
-                if !state.progress.isEmpty { Text(state.progress).font(.callout).foregroundColor(.secondary) }
-                Button { state.checkOnce() } label: {
-                    HStack(spacing:6) {
+            if !state.progress.isEmpty {
+                Text(state.progress).font(.callout).foregroundColor(.secondary)
+                    .fixedSize(horizontal:false,vertical:true)
+            }
+            Button {
+                if state.working { state.probe?.cancel() } else { state.checkOnce() }
+            } label: {
+                HStack(spacing:6) {
+                    if state.working {
+                        ProgressView().controlSize(.small)
+                        Text(t("running") + " · " + t("stop"))
+                    } else {
                         Image(systemName:"touchid")
                         Text(t("oneCheck")).fontWeight(.semibold)
-                    }.frame(maxWidth:.infinity).padding(.vertical,4)
-                }.buttonStyle(PrimaryAction())
-                    .disabled(state.paused || r.model.isEmpty)
-                    .help(t("oneHelp"))
-            }
-            if !state.working && !state.asking { options }
-            if state.notificationError { Text(t("alertFailed")).font(.callout) }
+                    }
+                }.frame(maxWidth:.infinity,minHeight:24)
+            }.buttonStyle(PrimaryAction())
+                .disabled(!state.working && (state.paused || r.model.isEmpty))
+                .help(t(state.working ? "stop" : "oneHelp"))
+            options
         }.padding(16).frame(width:354).fixedSize(horizontal:false,vertical:true)
     }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate {
     let state = PulseState()
     let monitor: Monitor
     let popover = NSPopover()
@@ -299,8 +270,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private var menuSymbol = ""
     var timer: Timer?
     var busy = false
-    var hasRead = false
-    var recent = [String: Date]()
     init(root: URL) { monitor = Monitor(root: root); super.init() }
     func applicationDidFinishLaunching(_ notification: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -324,6 +293,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         item.button?.imagePosition = .imageLeading
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(rootView: Panel(state: state))
+        popover.animates = false
         badge = ComposerBadge(state, popover)
         state.showGuide = { [weak self] in
             guard let self = self else { return }
@@ -337,7 +307,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             state.paused = CommandLine.arguments.contains("--paused")
             if CommandLine.arguments.contains("--show-guide") { state.showGuide?() }
         }
-        UNUserNotificationCenter.current().delegate = self
         tick()
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.tick() }
         timer?.tolerance = 0.4
@@ -347,7 +316,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         badge?.dismissDetails()
         if popover.isShown { popover.performClose(nil); return }
         guard let button = item.button else { return }
-        state.expanded = false
+        state.setExpanded(false)
         NSApp.activate(ignoringOtherApps: true)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
     }
@@ -355,7 +324,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         state.refreshPermission()
         checkAfterSettings()
         if state.canInsert { autoRestarted = false }
-        if state.restartPending && !state.working && !state.asking {
+        if state.restartPending && !state.working {
             if !autoRestarted { restartForAccess() }
             else if !restarting && !state.restartFailed { state.restartFailed = true }
         }
@@ -369,12 +338,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 guard !self.state.paused else { return }
                 let old = self.state.report
                 if !self.state.working && old.thread != next.thread { self.state.progress = "" }
-                if self.state.asking && (self.state.captured.thread != next.thread || self.state.captured.model != next.model || self.state.captured.effort != next.effort || self.state.captured.provider != next.provider) { self.state.asking = false }
-                if self.hasRead && self.state.alerts && !next.issues.isEmpty && (old.id != next.id || old.note != next.note)
-                    && abs(next.date.timeIntervalSinceNow) < 30 {
-                    self.notify(next)
-                }
-                self.hasRead = true
                 self.state.report = next; self.paint()
             }
         }
@@ -386,20 +349,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             menuSymbol = symbol
         }
         item.button?.toolTip = "Codex Pulse · " + state.hint
-    }
-    func notify(_ r: Report) {
-        recent = recent.filter { Date().timeIntervalSince($0.value) < 300 }
-        let key = r.id + r.note
-        guard recent[key] == nil else { return }
-        recent[key] = Date()
-        let content = UNMutableNotificationContent()
-        let assessment = Assessment(r,records:state.records)
-        content.title = "Codex Pulse"
-        content.body = assessment.reason
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
-    }
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
-                                withCompletionHandler handler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        handler([.banner])
     }
 }

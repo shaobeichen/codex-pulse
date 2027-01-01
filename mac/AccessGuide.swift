@@ -71,7 +71,7 @@ struct AccessGuide: View {
                     Text(t("notApplied")).font(.callout).foregroundColor(.secondary)
                     Spacer()
                     Button(t("restart")) { state.restart?() }.buttonStyle(.plain).foregroundColor(.blue)
-                        .disabled(state.working || state.asking)
+                        .disabled(state.working)
                 }
             }
             Divider()

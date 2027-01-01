@@ -67,3 +67,31 @@ for (const c of cases) {
   assert.deepEqual(actual,c.result);
 }
 console.log('Verified',cases.length,'offline cases against both upstream sources. No accuracy estimate.');
+
+// Verify the desktop action against the unbundled three-response ranker,
+// including the upstream WebAssembly shortlist pass and calibration.
+const triples = json('tests/triples.json');
+for (const {input, result} of triples) {
+  const actual = JSON.parse(execFileSync(process.execPath,['windows/score.mjs'],{
+    input:JSON.stringify(input), encoding:'utf8'
+  }));
+  const outputs = input.samples.map(({count,text}) => ({
+    text:JSON.stringify(validateNumbers(text,count)),expected_count:count
+  }));
+  const duResult = analyzeSharedOutputs(outputs,fullBank,detector);
+  const mtResult = analyzeGlobalOutputs(outputs,bank);
+  if (duResult.decision === 'not_model') assert.equal(actual.error,'fpShape');
+  else if (duResult.probability === null) {
+    assert.equal(duResult.evidence.method,'exact-replay');
+    assert.equal(actual.error,'fpReplay');
+  } else {
+    assert.equal(actual.model,duResult.prediction);
+    assert.equal(actual.weight,duResult.probability);
+    assert.equal(actual.trace,mtResult.prediction);
+    const target = actual.model === input.model ? 'compatible' : 'difference_signal';
+    const checks = outputs.map(row=>classifySample(analyzeGlobalOutputs([row],bank),input.model));
+    assert.equal(actual.support,checks.filter(g=>g.prediction===actual.model && g.outcome===target).length);
+  }
+  assert.deepEqual(actual,result);
+}
+console.log('Verified',triples.length,'complete triples against both upstream sources.');
