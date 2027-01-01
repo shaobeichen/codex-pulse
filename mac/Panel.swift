@@ -249,6 +249,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     var badge: ComposerBadge?
     var guide: GuideWindow?
     var item: NSStatusItem!
+    private var menuSymbol = ""
     var timer: Timer?
     var busy = false
     var hasRead = false
@@ -307,10 +308,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
     func paint() {
         let symbol = state.badgeSymbol
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Codex Pulse")
-        image?.isTemplate = true
-        item.button?.image = image
-        item.button?.contentTintColor = NSColor(state.color)
+        if symbol != menuSymbol {
+            item.button?.image = MenuBarIcon.image(for: symbol)
+            menuSymbol = symbol
+        }
         item.button?.toolTip = "Codex Pulse · " + state.hint
     }
     func notify(_ r: Report) {
