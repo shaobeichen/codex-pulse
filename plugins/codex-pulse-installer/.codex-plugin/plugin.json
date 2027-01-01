@@ -1,0 +1,15 @@
+{
+  "name": "codex-pulse-installer",
+  "version": "0.7.1",
+  "description": "Install the Codex Pulse desktop badge on macOS or Windows on explicit request.",
+  "interface": {
+    "displayName": "Codex Pulse Installer",
+    "shortDescription": "Install the desktop badge",
+    "longDescription": "安装 Codex Pulse 桌面浮标。Select the installation skill to install the desktop app. No monitoring hooks or MCP server.",
+    "category": "Productivity",
+    "composerIcon": "./assets/pulse.png",
+    "logo": "./assets/pulse.png",
+    "defaultPrompt": "Install Codex Pulse on this computer."
+  },
+  "skills": "./skills/"
+}

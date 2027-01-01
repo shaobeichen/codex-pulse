@@ -7,6 +7,7 @@ on:
       - 'vendor/ModelTrace/**'
       - 'tests/*.py'
       - 'plugins/codex-pulse/**'
+      - 'plugins/codex-pulse-installer/**'
       - '.github/workflows/windows.yml'
 permissions:
   contents: read
@@ -39,3 +40,15 @@ jobs:
             python windows/app.py --smoke
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+
+      - name: Verify the installer in an isolated Windows directory
+        env:
+          PULSE_NO_OPEN: "1"
+        run: |
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP "Pulse Test"
+          $script = "plugins/codex-pulse-installer/skills/install-codex-pulse/scripts/install.py"
+          python -I $script
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $app = Join-Path $env:LOCALAPPDATA "Programs/Codex Pulse"
+          if (!(Test-Path "$app/Codex-Pulse-Windows.cmd")) { throw "Launcher missing" }
+          python "$app/windows/app.py" --smoke
