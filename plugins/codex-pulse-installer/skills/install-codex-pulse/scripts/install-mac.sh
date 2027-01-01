@@ -3,8 +3,8 @@ set -eu
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export PATH
 umask 077
-url='https://github.com/shaobeichen/codex-pulse/releases/download/v0.7.3/Codex-Pulse.dmg'
-expected='3ea4f99d9714510a4cbf5e5952e265f9c45c0d705395918969a618b9b34e8cc1'
+url='https://github.com/shaobeichen/codex-pulse/releases/download/v0.7.5/Codex-Pulse.dmg'
+expected='7b2b63468e432e8177c31ef2302a166631621d433050d0e0d4b48235d800620b'
 case "${1:-}" in
     --check-only|'') ;;
     *) exit 2 ;;
@@ -41,6 +41,9 @@ app="$work/volume/Codex Pulse.app"
 codesign --verify --strict "$app"
 test "$(readlink "$work/volume/Applications")" = /Applications
 if [ "${1:-}" = --check-only ]; then
+    test -s "$app/Contents/Resources/LICENSE"
+    test -s "$app/Contents/Resources/ModelTrace-LICENSE"
+    test -s "$work/volume/首次打开 · First Open · 初回起動.txt"
     ditto "$app" "$work/Test.app"
     codesign --verify --strict "$work/Test.app"
     "$work/Test.app/Contents/MacOS/CodexPulse" --test-bank

@@ -7,7 +7,8 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.3-3268d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.5-3268d4"></a>
+  <a href="LICENSE"><img alt="GPL-2.0-only" src="https://img.shields.io/badge/license-GPL--2.0--only-217a65"></a>
   <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml"><img alt="Windows CI" src="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml/badge.svg"></a>
@@ -69,11 +70,27 @@ https://github.com/shaobeichen/codex-pulse.git
 | macOS 13 以降 · Apple シリコン / Intel | [**DMG をダウンロード**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | DMG を開き、**Codex Pulse** を **Applications（アプリケーション）** にドラッグし、そこから起動します。 |
 | Windows 10 / 11 · x64 プレビュー版 | [**EXE をダウンロード**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | **Codex-Pulse-Setup.exe** をダブルクリックして案内に従います。次回からスタートメニューで起動できます。 |
 
-Mac 版は Apple の公証を受けておらず、Windows 版は未署名です。初回起動時に警告が出る場合があります。配布元を信頼できる場合のみ続行してください。 [Apple の安全ガイド](https://support.apple.com/ja-jp/102445)
+#### Mac のみ · Apple がアプリを検証できないと表示された場合
+
+Mac 版は Apple の公証を受けていません。DMG にも[初回起動の手順](mac/First-Open.txt)が入っています。
+
+1. 「アプリケーション」から **Codex Pulse** を開き、検証できないという警告を閉じます。
+2. [公式リリース](https://github.com/shaobeichen/codex-pulse/releases)から入手し、配布元を信頼できる場合に限り、** → システム設定 → プライバシーとセキュリティ** で **セキュリティ** までスクロールします。
+3. **Codex Pulse** の **このまま開く** を選択して確認します。表示がなければアプリをもう一度開いてから確認してください。
+
+システム全体の設定は変更しないでください。破損やマルウェアの警告が出た場合は中止してください。[Apple 公式ガイド](https://support.apple.com/ja-jp/102445)
+
+Windows 版は未署名のため、起動時に警告が表示される場合があります。
 
 ## 補足情報
 
-ローカルに会話ログを残す Codex が必要です。起動時にシステムの表示言語に合わせて、日本語・簡体字中国語・英語を自動選択します。その他の言語では英語を使います。言語の変更後は Pulse を再起動してください。
+両方の OS で Codex のローカル会話ログが必要です。既定ではシステムの言語に合わせます。日本語・簡体字中国語・英語に対応し、それ以外の場合は英語で表示します。
+
+### Mac のメニューバー
+
+白いアイコンをクリックすると検査結果が表示されます。右クリックで **ログイン時に開く**（既定でオン）を切り替えたり、[設定](docs/settings-ja.png) を開いたりできます。**Codex Pulse を終了** してもログイン時の設定は変わりません。
+
+表示言語を切り替えるとパネルと案内がすぐに更新されます。通知やアイコンの表示設定、位置のリセットも可能です。[アクセシビリティの許可](docs/guide-ja.png) が必要なのは自動配置だけです。権限の変更を検出し、必要な場合のみ Pulse が再起動します。ドラッグでの移動には許可は不要です。
 
 ### ✨ Codex Pulse で何がわかる？
 
@@ -88,15 +105,11 @@ Codex の回答品質低下の検出にはローカルで確認できる情報�
 
 **一致度が 91.5% なのに、なぜ赤いの？** この模擬例では、数字の並びは選択したモデルに似ています。一方、推論テストでは 4 問のうち 2 問を間違えました。モデルの特徴が似ていても、正しい答えが返るとは限りません。
 
-### ⚡ 3 つのショートカット
+### ⚡ 今すぐ検査
 
-- **推論テスト**（Mac）は確認後に **1 回の独立リクエスト** でランダムな 4 問を送り、ローカルで採点します。形式が違う回答は採点不能と表示します。
-- **ペリカン描画** は[アニメーションのプロンプト](shared/prompts.json)を下書きに入れます。誰が何に乗っているかを自分の目で確認してみてください。自動採点はしません。
-- **数字テスト** は今の会話に問題を入力します。送信して最終回答を待ち、あと 2 回繰り返します。最初の 2 件では暫定首位と進捗を、3 件そろうと最有力候補 1 件とその相対値を表示します。
+モデル指紋の下の **今すぐ検査 · 1 回** をクリックすると、ログイン済みの Codex CLI で独立した検査を 1 回実行します。1 回分の利用枠を使い、現在の会話は送信せず、自動再試行もしません。ローカルの候補の中で最も近いモデルと相対的な重みだけを表示します。単発の結果は参考値です。
 
-> ペリカンが騎士に、騎士がパイナップルに、パイナップルが宇宙人に、宇宙人がホッキョクグマに、ホッキョクグマがアムールトラに、アムールトラが Xiaomi SU7 に乗り、SU7 が自転車に乗る 2D アニメーションを SVG で描いた HTML を作成してください。テストは不要です。
-
-**下書きは自動送信されません。** Mac では権限を追加せず、クリックでコピーして **⌘V** で貼り付けるか、対応する入力欄へドラッグできます。直接入力するには[自動入力の設定](docs/guide-ja.png)から「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で Codex Pulse をオンにします。Windows で自動入力できない場合は **Ctrl+V** を使います。クリップボードの内容が上書きされることがあります。送信すると通常の会話と同じように利用枠を消費します。
+Mac の[その他の機能](docs/options-ja.png)には、4 問の推論テスト（1 回分）と独立指紋テスト（3 回分）があります。実行前に確認が入ります。通常の監視は利用枠を消費しません。
 
 ### 💬 よくある質問
 
@@ -110,15 +123,14 @@ Codex の回答品質低下の検出にはローカルで確認できる情報�
 <summary>検査の仕組み、利用枠、プライバシー</summary>
 
 - 通常は `$CODEX_HOME/sessions`（既定は `~/.codex/sessions`）の会話やコマンドを含むログをメモリ上で解析します。ログの欠損、形式変更、並行作業で誤検知や見落としが起こり得ます。会話やキーを Dubias に送りません。
-- 1 から 355 の整数を順に 307、319、331 個求めます。同じ会話、モデル、プロバイダー、推論設定で 30 分以内の異なるサンプルを集計します。以前の回答が次の回答に影響する場合があります。
-- Mac の独立テストはログイン済みの Codex CLI と対応する OpenAI GPT モデルを使います。確認後に推論テストは 1 回、独立指紋テストは 3 回のリクエストを送ります。一時的な読み取り専用の作業場所を使い、ユーザー設定を無視します。元の会話やプロジェクトは送りません。独自の経路とは異なる可能性があり、過去の回答のモデルを特定することはできません。
+- 手動検査にはログイン済みの Codex CLI（Windows は codex.exe）が必要です。単発検査はライブラリ内の OpenAI GPT モデルに対応します。読み取り専用の一時作業環境を使用し、ユーザー設定を読み込みません。独自の接続経路とは異なる場合があり、過去の回答のモデルは特定できません。
 - Windows の結果はメモリ内に保持します。Mac は表示・通知設定に加え、セッション識別子、設定、時刻、誤答番号や指紋結果を含む要約を最大 12 件保存します。同じ会話・設定の直近 30 分以内の結果だけを使用します。
 
 </details>
 
 ### 🛠 更新と開発
 
-更新時は Pulse を終了し、Mac では元の場所でアプリを置き換え、Windows ではインストーラーを再実行します。Mac はアクティビティモニタで `CodexPulse` を終了し、アプリをゴミ箱に移すと削除できます。Windows は「設定 → アプリ」から削除します。以前の[チャット通知プラグイン](docs/plugin.md)を無効にすると通知の重複を防げます。
+更新時は Pulse を終了し、Mac では元の場所でアプリを置き換え、Windows ではインストーラーを再実行します。Mac はメニューバーから Codex Pulse を終了し、アプリをゴミ箱に移すと削除できます。Windows は「設定 → アプリ」から削除します。以前の[チャット通知プラグイン](docs/plugin.md)を無効にすると通知の重複を防げます。
 
 <details>
 <summary>ソースからのビルドとテスト</summary>
@@ -136,3 +148,7 @@ sh mac/test.sh
 ### 🤝 謝辞
 
 指紋データと採点処理は [ModelTrace](https://github.com/xqy2006/ModelTrace/tree/9dfc8ae9e6a162b5a7f27e088bf7db7e2ecca6ab/codex-plugin/modeltrace-guard) から提供され、[元のライセンス](vendor/ModelTrace/LICENSE)と[出典](vendor/ModelTrace/provenance.json)を同梱しています。サンプル採取は [Dubias](https://github.com/Ikaleio/dubias) を参考にしました。Codex Pulse は独立したプロジェクトです。
+
+### ライセンス
+
+Codex Pulse 独自のコードには [GNU GPL v2.0 only](LICENSE) を適用します。第三者のコンポーネントはそれぞれのライセンスに従います。[NOTICE](NOTICE) と[対応するソースコードおよびビルドスクリプト](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Source.zip)をご覧ください。

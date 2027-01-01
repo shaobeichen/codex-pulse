@@ -7,7 +7,8 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.3-3268d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.5-3268d4"></a>
+  <a href="LICENSE"><img alt="GPL-2.0-only" src="https://img.shields.io/badge/license-GPL--2.0--only-217a65"></a>
   <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
   <a href="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml"><img alt="Windows CI" src="https://github.com/shaobeichen/codex-pulse/actions/workflows/windows.yml/badge.svg"></a>
@@ -69,11 +70,27 @@ If you don’t see **Add marketplace**, download the same desktop app below. Cho
 | macOS 13+ · Apple silicon / Intel | [**Download DMG**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | Open the DMG, drag **Codex Pulse** into **Applications** and open it from there. |
 | Windows 10 / 11 · x64 preview | [**Download EXE**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | Double-click **Codex-Pulse-Setup.exe** and follow Setup. Reopen the app from the Start menu. |
 
-The Mac app is not notarized and the Windows installer is unsigned. Your system may warn you on first launch. Only proceed if you trust the source. [Apple’s guide to opening apps](https://support.apple.com/en-us/102445)
+#### Mac only · If Apple cannot verify the app
+
+The Mac app is not notarized. The DMG includes [first-launch instructions](mac/First-Open.txt).
+
+1. Open **Codex Pulse** from Applications. Dismiss the verification alert.
+2. Only if you trust the download from the [project release](https://github.com/shaobeichen/codex-pulse/releases), go to **Apple menu → System Settings → Privacy & Security** and scroll to **Security**.
+3. Next to **Codex Pulse**, click **Open Anyway** and confirm. If the option is missing, try opening the app again.
+
+Keep global security settings intact. Stop if macOS reports malware or damage. [Apple’s guide](https://support.apple.com/en-us/102445)
+
+The Windows installer is unsigned and may trigger a system warning.
 
 ## More about Codex Pulse
 
-You need a Codex client that writes local session logs. On launch the panel and shortcuts follow your system language. Pulse supports English, Simplified Chinese and Japanese, with English as the fallback. Restart Pulse after changing languages.
+Both platforms need local Codex session logs. Pulse follows your system language by default and supports English, Simplified Chinese and Japanese. Other languages fall back to English.
+
+### Mac menu bar
+
+Click the white icon to see results. Right-click to toggle **Open at Login** (on by default), open [Settings](docs/settings-en.png), or **Quit Codex Pulse** for this session.
+
+Switching languages updates the panel and guide immediately. You can also manage notifications, show or hide the badge, and reset its position. Only automatic positioning needs [Accessibility access](docs/guide-en.png). Pulse detects permission changes and restarts itself if needed. You can always drag the badge manually.
 
 ### ✨ What does Codex Pulse check?
 
@@ -88,15 +105,11 @@ Codex Pulse checks local session logs for signs of model degradation. Long chats
 
 **Why is the badge red with a 91.5% match?** In this simulated example, the number samples look like the selected model, but it missed two out of four reasoning questions. A close fingerprint match can coexist with poor answers.
 
-### ⚡ Three shortcuts
+### ⚡ Check now
 
-- **Quick check** (Mac) asks four randomized reasoning questions in **one separate request** after confirmation. Pulse grades the answers locally and flags invalid output as unscored.
-- **Pelican SVG** prepares a [layered animation prompt](shared/prompts.json). Inspect the result yourself. Did each rider end up in the right place?
-- **Numbers** prepares a fingerprint question in your current chat. Send it, wait for the final reply and repeat twice. The first two samples show a tentative leader and progress. After three valid replies you see just the top model and its relative weight.
+Select **Check now · 1 request** below Fingerprint to send one standalone sampling prompt through the signed-in Codex CLI. This uses one request, excludes the current chat and never retries automatically. Pulse shows the closest model in the local library and its relative weight. Treat a single sample as preliminary.
 
-> Create an HTML file with a 2D SVG animation of a pelican riding a knight riding a pineapple riding an alien riding a polar bear riding a Siberian tiger riding a Xiaomi SU7 riding a bicycle. No tests are needed.
-
-**Neither prompt sends automatically.** On Mac, click to copy and paste with **⌘V**, or drag into a compatible composer. For direct insertion, choose [Set up autofill](docs/guide-en.png) and enable Codex Pulse in System Settings → Privacy & Security → Accessibility. On Windows use **Ctrl+V** if automatic insertion is unavailable. Insertion can overwrite the clipboard. Sending the draft uses normal chat quota.
+On Mac, [More options](docs/options-en.png) includes a four-question **Quick check** (one request) and a three-request **Fingerprint** test. Each asks for confirmation. Routine monitoring makes no model requests.
 
 ### 💬 FAQ
 
@@ -110,15 +123,14 @@ Codex Pulse checks local session logs for signs of model degradation. Long chats
 <summary>How checks work, privacy and quota</summary>
 
 - Pulse reads local logs under `$CODEX_HOME/sessions` (default `~/.codex/sessions`) in memory. Logs may contain chat and commands. Missing, truncated or changed logs and parallel tasks can cause missed or inaccurate alerts. No chats or keys are sent to Dubias.
-- The three prompts ask for 307, 319 and 331 integers from 1 to 355. Pulse combines distinct samples within 30 minutes for the same session, model, provider and effort. Earlier replies may influence later ones.
-- Optional Mac tests use the signed-in Codex CLI with supported OpenAI GPT models. Confirming a quick check consumes one request, a separate fingerprint test three. Pulse uses a temporary read-only workspace, ignores user config and excludes the original chat and project. Custom routing may differ. A new test cannot identify the model behind a past reply.
+- Active checks need a signed-in Codex CLI (codex.exe on Windows). The one-request check supports OpenAI GPT models in the library. It uses a temporary read-only workspace and ignores user configuration. Custom routes may differ. A separate test cannot identify the model behind a past reply.
 - Windows keeps results in memory. Mac retains badge and notification preferences plus up to 12 summaries containing session identifiers, settings, time and missed question indices or fingerprint results. Only results from the last 30 minutes for matching settings and session apply.
 
 </details>
 
 ### 🛠 Updates and development
 
-Quit Pulse before updating. Replace the existing Mac app in its original location or rerun Setup on Windows. On Mac you can quit `CodexPulse` in Activity Monitor and move the app to Trash to uninstall. On Windows uninstall from Settings → Apps. Disable the older [chat alerts plugin](docs/plugin.md) to avoid duplicate alerts.
+Quit Pulse before updating. Replace the existing Mac app in its original location or rerun Setup on Windows. On Mac you can quit Pulse from the menu bar and move the app to Trash to uninstall. On Windows uninstall from Settings → Apps. Disable the older [chat alerts plugin](docs/plugin.md) to avoid duplicate alerts.
 
 <details>
 <summary>Build and test from source</summary>
@@ -136,3 +148,7 @@ Tests use synthetic samples. Run `python3 -m unittest discover -s tests -v` for 
 ### 🤝 Credits
 
 [ModelTrace](https://github.com/xqy2006/ModelTrace/tree/9dfc8ae9e6a162b5a7f27e088bf7db7e2ecca6ab/codex-plugin/modeltrace-guard) supplies the local fingerprint library and scorer, with the [original license](vendor/ModelTrace/LICENSE) and [provenance](vendor/ModelTrace/provenance.json). [Dubias](https://github.com/Ikaleio/dubias) inspired the sampling workflow. Codex Pulse is an independent project.
+
+### License
+
+Original Codex Pulse code is licensed under [GNU GPL v2.0 only](LICENSE). Third-party components retain their respective licenses as described in [NOTICE](NOTICE). [Download the corresponding source and build scripts](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Source.zip).

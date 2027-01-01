@@ -1,6 +1,6 @@
 # Codex Pulse · 纯插件版
 
-无需另装常驻 App。由 Codex 按需运行本地 Python 脚本，通过 Hooks 检查回答，并提供可在对话中打开的页面。模型选择器旁的常驻浮标、直接填入和 ModelTrace 数字指纹由[桌面版](../README.zh-CN.md)提供。
+无需另装常驻 App。由 Codex 按需运行本地 Python 脚本，通过 Hooks 检查回答，并提供可在对话中打开的页面。模型选择器旁的常驻浮标、一键检测和 ModelTrace 模型指纹由[桌面版](../README.zh-CN.md)提供。
 
 [查看模拟页面](plugin-zh.png) · [查看桌面版的折叠面板](options-zh.png)
 
