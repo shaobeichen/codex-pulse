@@ -8,16 +8,21 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
+BUNDLED = getattr(sys, "frozen", False)
+ROOT = Path(sys._MEIPASS) if BUNDLED else Path(__file__).resolve().parents[1]
 TRANSLATIONS = json.loads((ROOT / "shared/ui.json").read_text("utf8"))
 TEMPLATES = json.loads((ROOT / "shared/prompts.json").read_text("utf8"))
 
 
-_spec = importlib.util.spec_from_file_location("rules", ROOT / "plugins/codex-pulse/pulse.py")
-rules = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(rules)
+if BUNDLED:
+    import pulse as rules
+else:
+    _spec = importlib.util.spec_from_file_location("rules", ROOT / "plugins/codex-pulse/pulse.py")
+    rules = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(rules)
 LANG = rules.language()
 PROMPTS = {**TEMPLATES, **TEMPLATES.get(LANG, {})}
 
@@ -35,7 +40,7 @@ def numbers(n, lang=LANG):
 
 
 def score(samples):
-    node = shutil.which("node.exe" if os.name == "nt" else "node")
+    node = str(ROOT / "node.exe") if BUNDLED else shutil.which("node.exe" if os.name == "nt" else "node")
     if not node:
         raise RuntimeError(t("node"))
     proc = subprocess.run([node, str(ROOT / "windows/score.mjs")], input=json.dumps(samples),

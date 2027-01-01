@@ -266,6 +266,11 @@ if __name__ == "__main__":
     panel = Pulse(window)
     if "--smoke" in sys.argv:
         from unittest.mock import patch
+        if getattr(sys, "frozen", False):
+            from monitor import score
+            assert (ROOT / "windows/insert.ps1").is_file()
+            assert score([[(37*j+i)%355+1 for j in range(n)]
+                          for i,n in enumerate((307,319,331))])["ranking"]
         controls = [widget for widget in window.winfo_children() if isinstance(widget, (tk.Label,tk.Frame))]
         assert controls[0].winfo_children()[1].cget("text") == "Codex Pulse"
         assert panel.logo.width() == 32

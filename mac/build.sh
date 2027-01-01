@@ -9,7 +9,14 @@ export MACOSX_DEPLOYMENT_TARGET=13.0
 ICON=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$APP/Contents/Info.plist")
 cp "mac/Resources/$ICON" "$APP/Contents/Resources/"
 test -s "$APP/Contents/Resources/$ICON"
-xcrun swiftc -module-cache-path "$PWD/build/modules" -O mac/*.swift -o "$APP/Contents/MacOS/CodexPulse"
+if [ "${PULSE_UNIVERSAL:-0}" = 1 ]; then
+    for arch in arm64 x86_64; do
+        xcrun swiftc -module-cache-path "$PWD/build/modules" -O -target "$arch-apple-macosx13.0" mac/*.swift -o "build/CodexPulse-$arch"
+    done
+    lipo -create build/CodexPulse-arm64 build/CodexPulse-x86_64 -output "$APP/Contents/MacOS/CodexPulse"
+else
+    xcrun swiftc -module-cache-path "$PWD/build/modules" -O mac/*.swift -o "$APP/Contents/MacOS/CodexPulse"
+fi
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"
 "$APP/Contents/MacOS/CodexPulse" --test-bank
