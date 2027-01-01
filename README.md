@@ -1,8 +1,4 @@
-<p align="center">
-  <img src="docs/banner.svg" alt="Codex Pulse" width="100%">
-</p>
-
-<h1 align="center">Codex Pulse</h1>
+<h1 align="center"><img src="plugins/codex-pulse/assets/pulse.png" width="34" alt=""> Codex Pulse</h1>
 
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
@@ -14,36 +10,26 @@
   <a href="https://github.com/shaobeichen/codex-pulse/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/shaobeichen/codex-pulse?style=flat&amp;color=efb441"></a>
 </p>
 
-> Is Codex getting dumber? Hover over the badge to see what went wrong. Run a fingerprint check to see which model your samples resemble most.
+**Is Codex getting dumber?** Hover over the badge by the model picker to see why an answer was flagged. Click for the quality check and closest model fingerprint. Routine monitoring runs locally with **zero extra model requests**.
 
-<p align="center">⭐ A star would make our day &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star on GitHub</a></p>
+| Installation | How it works |
+| --- | --- |
+| [Install directly](#direct) | [Download the source ZIP](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip) to build on Mac or extract and run on Windows |
+| [Install through Codex](#installer) | Add the project marketplace, select **Codex Pulse Installer** and ask Codex to install the same desktop badge |
 
 <p align="center"><img src="docs/pulse-en.png" width="354" alt="Simulated Codex quality check showing 2/4 correct and a top model fingerprint weight of 91.5%"></p>
 
-**Why is the badge red with a 91.5% match?** In this simulated example, the number samples look like the selected model, but it missed two out of four reasoning questions. A close fingerprint match can coexist with poor answers.
+Simulated result. 🟢 No signs of decline · 🟡 Review suggested · 🔴 Likely quality drop.
 
-## ✨ What does Codex Pulse check?
+<a id="direct"></a>
 
-Codex Pulse is a local **Codex quality monitor and model fingerprint tool** for macOS and Windows. It checks local session logs for signs of model degradation with **zero extra model requests** during everyday use. Hover for a reason, click for details or drag the badge to reposition it.
-
-| Badge | What triggered it | What to try |
-| --- | --- | --- |
-| 🟢 No signs of decline | No local quality flags, or 4/4 on the quick check | Continue working and verify important answers |
-| 🟡 Possible quality drop | One missed requirement, an empty reply, an identical long reply to a different question, or one wrong test answer | Ask again with just the missed constraint |
-| 🔴 Likely quality drop | A missed requirement this turn and at least two misses in the last five checkable replies, or two or more wrong test answers | Compare a similar task in a fresh chat with the same settings |
-| ⚪ Waiting or paused | No usable reply yet, an interrupted request or paused monitoring | Check the session and local logs |
-
-Long chats, context compaction, a model change or a different fingerprint alone won't turn the badge red. Green means the checks found no issue. Pulse cannot verify every answer or see hidden routing or compute allocation.
-
-## 🚀 Get started
-
-You need a Codex client that writes local session logs. On launch the panel and shortcuts follow your system language. Pulse supports English, Simplified Chinese and Japanese, with English as the fallback. Restart Pulse after changing languages.
-
-**Prefer to skip the desktop app?** Install the [local Codex plugin](docs/plugin.md) with `sh install.sh` from the repository on macOS or Linux, review Hooks and start a new chat. On desktop clients with thread entrypoints, open Codex Pulse to view the latest local check, copy a test and refresh the result. Choose the desktop version below for a floating badge, fingerprint scoring and prompt insertion.
+## Option 1 · Install directly
 
 ### macOS 13+
 
-Install Apple Command Line Tools with `xcode-select --install` if needed. Once ready, run the following in Terminal.
+Install Apple Command Line Tools with `xcode-select --install` if needed.
+
+If you already downloaded the ZIP, open Terminal in the extracted folder and run `sh install-mac.command`. Otherwise use Git.
 
 ```sh
 git clone https://github.com/shaobeichen/codex-pulse.git
@@ -58,6 +44,45 @@ This builds, locally signs and launches `~/Applications/Codex Pulse.app`. No adm
 1. Install [Python 3.10+ with Tk](https://www.python.org/downloads/windows/). Fingerprint scoring also needs [Node.js 22+](https://nodejs.org/).
 2. [Download the ZIP](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip), extract the entire folder and double-click [Codex-Pulse-Windows.cmd](Codex-Pulse-Windows.cmd). Alternatively, run `py -3 windows/app.py` from the repository.
 3. Open Codex and click the badge next to the model picker. Monitoring continues when minimized. Windows supports local checks and both prompt shortcuts. Separate CLI tests are Mac-only.
+
+<a id="installer"></a>
+
+## Option 2 · Install through Codex
+
+1. Open **Plugins → Add → Add marketplace** in Codex desktop. Paste `https://github.com/shaobeichen/codex-pulse.git`. Refresh the marketplace if you already added Pulse.
+2. Find and install **Codex Pulse Installer**. In a new chat, select its **Install Codex Pulse** skill and ask “Install the Codex Pulse desktop badge on this computer.”
+3. Approve the download and installation when prompted. The installer verifies the source and launches the app. Open a local Codex chat and drag the badge into place if needed.
+
+**Installing the plugin adds a skill. Run it once to install the app.** The same platform requirements apply. The Mac skill uses Python 3 from Apple Command Line Tools. Windows installs to `%LOCALAPPDATA%\Programs\Codex Pulse`. You can disable Installer afterwards. No monitoring hooks are required.
+
+<details>
+<summary>Add the installer from Codex CLI</summary>
+
+```sh
+codex plugin marketplace add https://github.com/shaobeichen/codex-pulse.git
+codex plugin add codex-pulse-installer@pulse-local
+```
+
+For an existing marketplace, replace the first line with `codex plugin marketplace upgrade pulse-local`. Then invoke `$codex-pulse-installer:install-codex-pulse` in a new chat.
+
+</details>
+
+You need a Codex client that writes local session logs. On launch the panel and shortcuts follow your system language. Pulse supports English, Simplified Chinese and Japanese, with English as the fallback. Restart Pulse after changing languages.
+
+<p align="center">⭐ A star would make our day &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star on GitHub</a></p>
+
+## ✨ What does Codex Pulse check?
+
+| Badge | What triggered it | What to try |
+| --- | --- | --- |
+| 🟢 No signs of decline | No local quality flags, or 4/4 on the quick check | Continue working and verify important answers |
+| 🟡 Possible quality drop | One missed requirement, an empty reply, an identical long reply to a different question, or one wrong test answer | Ask again with just the missed constraint |
+| 🔴 Likely quality drop | A missed requirement this turn and at least two misses in the last five checkable replies, or two or more wrong test answers | Compare a similar task in a fresh chat with the same settings |
+| ⚪ Waiting or paused | No usable reply yet, an interrupted request or paused monitoring | Check the session and local logs |
+
+Codex Pulse checks local session logs for signs of model degradation. Long chats, context compaction, a model change or a different fingerprint alone won't turn the badge red. Green means the checks found no issue. Pulse cannot verify every answer or see hidden routing or compute allocation.
+
+**Why is the badge red with a 91.5% match?** In this simulated example, the number samples look like the selected model, but it missed two out of four reasoning questions. A close fingerprint match can coexist with poor answers.
 
 ## ⚡ Three shortcuts
 
@@ -89,7 +114,7 @@ This builds, locally signs and launches `~/Applications/Codex Pulse.app`. No adm
 
 ## 🛠 Updates and development
 
-On Mac, quit `CodexPulse` in Activity Monitor, move the old app aside and run `git pull --ff-only && ./install-mac.command` in the checkout. On Windows close the panel and replace the extracted folder. Remove the app or extracted folder to uninstall. The optional [Codex plugin](docs/plugin.md) work separately. Disable them to avoid duplicate alerts.
+To update, quit the app, move the old app or folder aside and use either method above. On Mac you can quit `CodexPulse` in Activity Monitor. Remove the app or folder to uninstall. The older [chat alerts plugin](docs/plugin.md) is independent of the installer. Disable it to avoid duplicate alerts.
 
 ```sh
 sh mac/build.sh

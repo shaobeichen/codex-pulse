@@ -1,8 +1,4 @@
-<p align="center">
-  <img src="docs/banner.svg" alt="Codex Pulse" width="100%">
-</p>
-
-<h1 align="center">Codex Pulse</h1>
+<h1 align="center"><img src="plugins/codex-pulse/assets/pulse.png" width="34" alt=""> Codex Pulse</h1>
 
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
@@ -14,36 +10,26 @@
   <a href="https://github.com/shaobeichen/codex-pulse/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/shaobeichen/codex-pulse?style=flat&amp;color=efb441"></a>
 </p>
 
-> Codex 降智了吗？看模型旁边的小图标。点开看这轮哪里出了问题，做完数字指纹还能看到最像哪个模型。
+**Codex 降智了吗？** 看模型名旁的浮标。悬停看原因，点开看本轮质量和最匹配的模型指纹。日常监测在本机完成，**不额外消耗模型额度**。
 
-<p align="center">⭐ 顺手留颗 Star，作者能高兴一整天 &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">行，给你一颗 Star</a></p>
+| 安装方式 | 怎么选 |
+| --- | --- |
+| [直接安装](#direct) | [下载源码 ZIP](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip)，在 Mac 上本地编译，Windows 上解压运行 |
+| [从 Codex 插件安装](#installer) | 添加项目的插件市场，选择 **Codex Pulse Installer**，再让 Codex 安装同一个桌面浮标 |
 
 <p align="center"><img src="docs/pulse-zh.png" width="354" alt="Codex 降智检测模拟示例，能力快测答对 2/4 题，指纹第一名的库内权重为 91.5%"></p>
 
-**指纹有 91.5%，怎么还亮红灯？** 这张模拟图里，数字样本最像所选模型，但四道推理题只答对了两道。一个看输出特征，一个看答题表现，两件事可以同时发生。
+上图是模拟结果。🟢 未见降智迹象 · 🟡 需要复核 · 🔴 明显异常。[查看展开后的面板](docs/options-zh.png)
 
-## ✨ Codex Pulse 能看出什么？
+<a id="direct"></a>
 
-Codex Pulse 是一款在本机运行的 Codex 降智检测和模型指纹工具，支持 macOS 和 Windows。平时读取本地会话记录，**不额外发请求**。悬停看原因，点击看结果，拖动浮标就能调整位置。
-
-| 浮标 | 什么时候会看到 | 接下来怎么做 |
-| --- | --- | --- |
-| 🟢 未见降智迹象 | 本轮未触发质量提醒，或能力快测答对 4 题 | 照常使用，重要答案仍需核对 |
-| 🟡 疑似轻度降智 | 漏掉一次明确要求、回复为空、不同问题重复同一长回答，或快测错 1 题 | 把遗漏的条件单独再问一遍 |
-| 🔴 明显异常，疑似降智 | 本轮漏要求，且最近 5 次可核验回复中至少 2 次漏要求，或快测错了至少 2 题 | 同样设置开个新对话，换一道等难度的题对照 |
-| ⚪ 等待或暂停 | 还没有可用回复、请求中断或暂停监测 | 检查会话和本地记录 |
-
-长对话、上下文压缩、切换模型、指纹不匹配都不会单独让质量灯变红。绿灯只表示规则没发现异常。Pulse 无法验证所有答案，也看不到服务端实际分配的算力或隐藏路由。
-
-## 🚀 怎么装？
-
-两端都需要 Codex 在本机写入会话记录。启动时跟随系统语言，支持简体中文、英语、日本語，其他语言默认英语。切换语言后重新启动 Pulse。
-
-**不想装独立 App？** 可以只用[纯 Codex 插件](docs/plugin.md)。在 macOS / Linux 的本机源码目录运行 `sh install.sh`，审核 Hooks 后新开对话。在支持插件标签页的 Codex 桌面端打开 Codex Pulse，即可查看最近一次检查、复制短测题和刷新结果。需要模型旁的常驻浮标、数字指纹和快捷填入时，再选下方的桌面版。[查看底部折叠面板](docs/options-zh.png)
+## 方式一 · 直接安装
 
 ### macOS 13 及以上
 
-先安装 Apple 命令行工具，缺少时运行 `xcode-select --install`。安装完成后在终端执行以下命令。
+先安装 Apple 命令行工具，缺少时运行 `xcode-select --install`。
+
+已下载 ZIP 的用户，在解压后的项目目录打开终端，执行 `sh install-mac.command`。也可以直接用 Git 安装。
 
 ```sh
 git clone https://github.com/shaobeichen/codex-pulse.git
@@ -58,6 +44,45 @@ cd codex-pulse
 1. 安装带 Tk 的 [Python 3.10+](https://www.python.org/downloads/windows/)。数字指纹评分还需 [Node.js 22+](https://nodejs.org/)。
 2. [下载 ZIP](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip)，完整解压，双击 [Codex-Pulse-Windows.cmd](Codex-Pulse-Windows.cmd)，或在项目目录运行 `py -3 windows/app.py`。
 3. 打开 Codex 对话，点击模型旁的浮标。最小化面板仍会监测。Windows 提供本地检查和两项快捷提示词，独立 CLI 抽测仅限 Mac。
+
+<a id="installer"></a>
+
+## 方式二 · 从 Codex 插件安装
+
+1. 在 Codex 桌面端打开 **插件 → 添加 → 添加插件市场**，粘贴 `https://github.com/shaobeichen/codex-pulse.git`。如果已经添加过 Pulse，先刷新市场。
+2. 搜索并安装 **Codex Pulse Installer**。在新对话里选择该插件的 **Install Codex Pulse** 技能，发送「请在这台电脑上安装 Codex Pulse 桌面浮标」。
+3. 按提示允许下载和安装。安装器校验源码后启动 App。打开一条本机 Codex 对话，查看模型旁的浮标。位置有偏差可以直接拖动。
+
+**安装插件后还要调用一次安装技能。** 两种方式的系统要求相同。Mac 安装技能会用到 Apple 命令行工具里的 Python 3。Windows 版安装到 `%LOCALAPPDATA%\Programs\Codex Pulse`。装好后可以停用 Installer，无需启用 Hooks。
+
+<details>
+<summary>用 Codex CLI 添加安装器</summary>
+
+```sh
+codex plugin marketplace add https://github.com/shaobeichen/codex-pulse.git
+codex plugin add codex-pulse-installer@pulse-local
+```
+
+已添加过市场时，将第一行换为 `codex plugin marketplace upgrade pulse-local`。然后在新对话里调用 `$codex-pulse-installer:install-codex-pulse`。
+
+</details>
+
+两端都需要 Codex 在本机写入会话记录。启动时跟随系统语言，支持简体中文、英语、日本語，其他语言默认英语。切换语言后重新启动 Pulse。
+
+<p align="center">⭐ 顺手留颗 Star，作者能高兴一整天 &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">行，给你一颗 Star</a></p>
+
+## ✨ Codex Pulse 能看出什么？
+
+| 浮标 | 什么时候会看到 | 接下来怎么做 |
+| --- | --- | --- |
+| 🟢 未见降智迹象 | 本轮未触发质量提醒，或能力快测答对 4 题 | 照常使用，重要答案仍需核对 |
+| 🟡 疑似轻度降智 | 漏掉一次明确要求、回复为空、不同问题重复同一长回答，或快测错 1 题 | 把遗漏的条件单独再问一遍 |
+| 🔴 明显异常，疑似降智 | 本轮漏要求，且最近 5 次可核验回复中至少 2 次漏要求，或快测错了至少 2 题 | 同样设置开个新对话，换一道等难度的题对照 |
+| ⚪ 等待或暂停 | 还没有可用回复、请求中断或暂停监测 | 检查会话和本地记录 |
+
+Codex 降智检测只依据本机能观察到的信号。长对话、上下文压缩、切换模型、指纹不匹配都不会单独让质量灯变红。绿灯只表示规则没发现异常。Pulse 无法验证所有答案，也看不到服务端实际分配的算力或隐藏路由。
+
+**指纹有 91.5%，怎么还亮红灯？** 这张模拟图里，数字样本最像所选模型，但四道推理题只答对了两道。一个看输出特征，一个看答题表现，两件事可以同时发生。
 
 ## ⚡ 三个常用操作
 
@@ -89,7 +114,7 @@ cd codex-pulse
 
 ## 🛠 更新与开发
 
-Mac 在「活动监视器」退出 `CodexPulse` 后移走旧应用，再到源码目录运行 `git pull --ff-only && ./install-mac.command`。Windows 关闭窗口后换成新解压的文件夹。卸载时移除应用或解压目录。日常使用无需安装[纯 Codex 插件](docs/plugin.md)，已装的可停用以免重复提示。
+更新前先退出桌面版，把旧应用或目录移走，再按上面的任一方式安装。Mac 可在「活动监视器」退出 `CodexPulse`。卸载时移除应用或解压目录。旧版[聊天提醒插件](docs/plugin.md)与安装器相互独立，使用桌面浮标时可停用旧版，避免重复提示。
 
 ```sh
 sh mac/build.sh

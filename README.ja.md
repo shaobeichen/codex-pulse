@@ -1,8 +1,4 @@
-<p align="center">
-  <img src="docs/banner.svg" alt="Codex Pulse" width="100%">
-</p>
-
-<h1 align="center">Codex Pulse</h1>
+<h1 align="center"><img src="plugins/codex-pulse/assets/pulse.png" width="34" alt=""> Codex Pulse</h1>
 
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
@@ -14,36 +10,26 @@
   <a href="https://github.com/shaobeichen/codex-pulse/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/shaobeichen/codex-pulse?style=flat&amp;color=efb441"></a>
 </p>
 
-> 最近、Codex の回答の質が落ちた？ モデル名の横のアイコンで原因を確認。数字テストをすると、出力の傾向が最も近いモデルもわかります。
+**Codex の回答品質が落ちた？** モデル名の横のアイコンにカーソルを合わせると警告の理由がわかります。クリックすると検査結果と最も近いモデル指紋を表示します。普段の監視は端末内で行い、**追加のモデルリクエストはありません**。
 
-<p align="center">⭐ Star で応援してもらえると嬉しいです &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star を贈る</a></p>
+| インストール方法 | 手順 |
+| --- | --- |
+| [直接インストール](#direct) | [ソース ZIP](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip) をダウンロード。Mac はビルド、Windows は展開して実行 |
+| [Codex 経由でインストール](#installer) | マーケットプレイスにある **Codex Pulse Installer** から同じデスクトップ版を導入 |
 
 <p align="center"><img src="docs/pulse-ja.png" width="354" alt="Codex の回答品質チェックの模擬例。推論テストは 4 問中 2 問正解で、モデル指紋の最有力候補は 91.5%"></p>
 
-**一致度が 91.5% なのに、なぜ赤いの？** この模擬例では、数字の並びは選択したモデルに似ています。一方、推論テストでは 4 問のうち 2 問を間違えました。モデルの特徴が似ていても、正しい答えが返るとは限りません。
+画像は模擬例です。🟢 劣化の兆候なし · 🟡 要確認 · 🔴 品質低下の疑いが強い
 
-## ✨ Codex Pulse で何がわかる？
+<a id="direct"></a>
 
-Codex Pulse は macOS と Windows で使える **Codex の回答品質低下・モデル劣化の兆候を検出するツール**です。普段はローカルの会話ログを読み、**モデルへの追加リクエストはありません**。アイコンにカーソルを合わせて理由を確認し、クリックで詳細を開きます。位置はドラッグで調整できます。
-
-| 表示 | 検出したこと | 次に試すこと |
-| --- | --- | --- |
-| 🟢 劣化の兆候なし | 品質に関する警告なし、または推論テストで全問正解 | 通常どおり使い、重要な回答は個別に確認 |
-| 🟡 品質低下の可能性 | 指示の見落としが 1 回、空の回答、別の質問に同じ長文で回答、またはテストで 1 問不正解 | 見落とした条件だけを改めて指定 |
-| 🔴 品質低下の疑いが強い | 今回を含め、直近の検証可能な回答 5 件で 2 回以上の指示違反、またはテストで 2 問以上不正解 | 同じ設定で新しい会話を開き、同程度の問題を比較 |
-| ⚪ 待機中・一時停止中 | 回答待ち、リクエストの中断、監視の一時停止 | 会話とログを確認 |
-
-長い会話、コンテキスト圧縮、モデル変更、指紋の不一致だけで赤にはなりません。緑は検査範囲内で問題が見つからなかったことを示します。すべての回答の正しさやサーバー内部の経路、計算資源の割り当てまでは確認できません。
-
-## 🚀 インストール
-
-ローカルに会話ログを残す Codex が必要です。起動時にシステムの表示言語に合わせて、日本語・簡体字中国語・英語を自動選択します。その他の言語では英語を使います。言語の変更後は Pulse を再起動してください。
-
-**単独アプリなしで使うには？** macOS / Linux でリポジトリのルートから `sh install.sh` を実行し、[ローカル版の Codex プラグイン](docs/plugin.md)を追加します。Hooks を確認して新しい会話を開きます。対応するデスクトップ版では会話内の Codex Pulse タブで最新の検査を表示し、問題のコピーと結果の更新ができます。常駐アイコン、指紋の採点、入力補助には以下のデスクトップ版を使います。
+## 方法 1 · 直接インストール
 
 ### macOS 13 以降
 
-Apple のコマンドラインツールがない場合は `xcode-select --install` でインストールします。完了したらターミナルで次のコマンドを実行します。
+Apple のコマンドラインツールがない場合は `xcode-select --install` でインストールします。
+
+ZIP をダウンロード済みの場合は展開先で `sh install-mac.command` を実行します。Git で取得する場合は次の手順です。
 
 ```sh
 git clone https://github.com/shaobeichen/codex-pulse.git
@@ -58,6 +44,45 @@ cd codex-pulse
 1. [Tk 付き Python 3.10 以上](https://www.python.org/downloads/windows/) をインストールします。指紋の採点には [Node.js 22 以上](https://nodejs.org/) も必要です。
 2. [ZIP をダウンロード](https://github.com/shaobeichen/codex-pulse/archive/refs/heads/main.zip)してすべて展開し、[Codex-Pulse-Windows.cmd](Codex-Pulse-Windows.cmd) をダブルクリックします。リポジトリ内で `py -3 windows/app.py` を実行しても起動できます。
 3. Codex の会話を開き、モデル名の横のアイコンをクリックします。最小化しても監視は続きます。Windows ではローカル検査と 2 つの入力ショートカットが使えます。CLI を使う独立テストは Mac 限定です。
+
+<a id="installer"></a>
+
+## 方法 2 · Codex プラグインからインストール
+
+1. Codex デスクトップ版の **プラグイン → 追加 → マーケットプレイスを追加** で `https://github.com/shaobeichen/codex-pulse.git` を入力します。Pulse を追加済みの場合はマーケットプレイスを更新します。
+2. **Codex Pulse Installer** を探してインストールします。新しい会話で **Install Codex Pulse** スキルを選択し、「このパソコンに Codex Pulse デスクトップ版をインストールして」と送ります。
+3. 画面の案内に従ってダウンロードとインストールを許可します。ソースの検証後にアプリが起動します。ローカルの Codex の会話を開き、必要に応じてアイコンをドラッグします。
+
+**プラグインを追加した後に、インストール用スキルを一度実行してください。** 上記と同じ動作環境が必要です。Mac のスキルでは Apple コマンドラインツールの Python 3 を使用します。Windows のインストール先は `%LOCALAPPDATA%\Programs\Codex Pulse` です。導入後は Installer を無効にできます。Hooks の設定は不要です。
+
+<details>
+<summary>Codex CLI でインストーラーを追加する</summary>
+
+```sh
+codex plugin marketplace add https://github.com/shaobeichen/codex-pulse.git
+codex plugin add codex-pulse-installer@pulse-local
+```
+
+追加済みの場合、1 行目は `codex plugin marketplace upgrade pulse-local` に変更します。新しい会話で `$codex-pulse-installer:install-codex-pulse` を実行します。
+
+</details>
+
+ローカルに会話ログを残す Codex が必要です。起動時にシステムの表示言語に合わせて、日本語・簡体字中国語・英語を自動選択します。その他の言語では英語を使います。言語の変更後は Pulse を再起動してください。
+
+<p align="center">⭐ Star で応援してもらえると嬉しいです &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star を贈る</a></p>
+
+## ✨ Codex Pulse で何がわかる？
+
+| 表示 | 検出したこと | 次に試すこと |
+| --- | --- | --- |
+| 🟢 劣化の兆候なし | 品質に関する警告なし、または推論テストで全問正解 | 通常どおり使い、重要な回答は個別に確認 |
+| 🟡 品質低下の可能性 | 指示の見落としが 1 回、空の回答、別の質問に同じ長文で回答、またはテストで 1 問不正解 | 見落とした条件だけを改めて指定 |
+| 🔴 品質低下の疑いが強い | 今回を含め、直近の検証可能な回答 5 件で 2 回以上の指示違反、またはテストで 2 問以上不正解 | 同じ設定で新しい会話を開き、同程度の問題を比較 |
+| ⚪ 待機中・一時停止中 | 回答待ち、リクエストの中断、監視の一時停止 | 会話とログを確認 |
+
+Codex の回答品質低下の検出にはローカルで確認できる情報を使います。長い会話、コンテキスト圧縮、モデル変更、指紋の不一致だけで赤にはなりません。緑は検査範囲内で問題が見つからなかったことを示します。すべての回答の正しさやサーバー内部の経路、計算資源の割り当てまでは確認できません。
+
+**一致度が 91.5% なのに、なぜ赤いの？** この模擬例では、数字の並びは選択したモデルに似ています。一方、推論テストでは 4 問のうち 2 問を間違えました。モデルの特徴が似ていても、正しい答えが返るとは限りません。
 
 ## ⚡ 3 つのショートカット
 
@@ -89,7 +114,7 @@ cd codex-pulse
 
 ## 🛠 更新と開発
 
-Mac はアクティビティモニタで `CodexPulse` を終了し、旧アプリを移動してからソースのディレクトリで `git pull --ff-only && ./install-mac.command` を実行します。Windows はウィンドウを閉じて展開済みフォルダを入れ替えます。削除する場合はアプリまたはフォルダを取り除きます。[Codex プラグイン](docs/plugin.md)は任意です。通知が重複する場合は無効にしてください。
+更新するにはアプリを終了し、古いアプリまたはフォルダを移動して上記の方法で再インストールします。Mac ではアクティビティモニタで `CodexPulse` を終了できます。削除する場合はアプリまたはフォルダを取り除きます。以前の[チャット通知プラグイン](docs/plugin.md)はインストーラーと別に動作します。通知が重複する場合は無効にしてください。
 
 ```sh
 sh mac/build.sh
