@@ -22,6 +22,8 @@ jobs:
           persist-credentials: false
       - id: version
         run: echo "version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' mac/Info.plist)" >> "$GITHUB_OUTPUT"
+      - name: Check JavaScriptCore against upstream fixtures
+        run: sh mac/test.sh --core
       - run: PULSE_UNIVERSAL=1 sh mac/build.sh
       - run: sh mac/package.sh
       - run: git archive --format=zip --prefix=codex-pulse/ -o build/Codex-Pulse-Source.zip HEAD

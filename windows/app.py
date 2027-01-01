@@ -107,7 +107,7 @@ class Pulse:
         self.session = tk.Label(self.options,bg="#f3f6fa",fg="#334562",padx=10,pady=9,
                                 wraplength=346,anchor="w",justify="left")
         self.session.pack(fill="x")
-        tk.Label(self.options,text=t("weight"),padx=10,pady=9,wraplength=346,anchor="w",
+        tk.Label(self.options,text=t("singleInfo"),padx=10,pady=9,wraplength=346,anchor="w",
                  justify="left",bg="#f3f6fa",fg="#334562").pack(fill="x",pady=7)
         links = tk.Frame(self.options,bg="white")
         links.pack(fill="x")
@@ -226,9 +226,11 @@ class Pulse:
             if time.monotonic() - stamp >= 1800:
                 self.single = None
             elif scope == self.current:
-                model, value, accepted = result
-                label = t("singleResult" if accepted else "singleWeak")
-                weight = f"{label}  {value:.1%}"
+                key = result["label"]
+                model = t("fp") if key in ("fpReplay", "fpShape", "fpSplit") else result["model"]
+                weight = t(key)
+                if key in ("fpMatch", "fpDiff"):
+                    weight += f'  {result["weight"]:.1%}'
         self.model.config(text=model)
         self.weight.config(text=weight)
         self.check.config(state="normal" if self.current and not self.checking else "disabled")
@@ -238,6 +240,8 @@ class Pulse:
             return
         scope = self.current
         self.checking = True
+        self.single = None
+        self.update_match()
         self.check.config(state="disabled", text=t("running"))
         self.feedback.pack_forget()
         def worker():
@@ -290,6 +294,7 @@ if __name__ == "__main__":
         from unittest.mock import patch
         if getattr(sys, "frozen", False):
             from monitor import score
+            assert score(dict(model="gpt-6.3-astra",count=307,text=str([10]*307)))["label"] == "fpShape"
             assert score([[(37*j+i)%355+1 for j in range(n)]
                           for i,n in enumerate((307,319,331))])["ranking"]
         controls = [widget for widget in window.winfo_children() if isinstance(widget, (tk.Label,tk.Frame))]

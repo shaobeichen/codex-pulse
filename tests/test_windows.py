@@ -119,10 +119,14 @@ class SingleCheck(unittest.TestCase):
             self.assertEqual(kwargs["stdin"], subprocess.DEVNULL)
             Path(args[args.index("-o")+1]).write_text(json.dumps(list(range(1,326))),"utf8")
         def scorer(samples):
-            self.assertEqual(len(samples), 1)
-            return {"ranking":[["gpt-6.3-astra",.6]],"accepted":None}
+            self.assertEqual(set(samples), {"model","count","text"})
+            self.assertIn(samples["count"],range(292,333))
+            self.assertEqual(samples["model"],"gpt-6.3-astra")
+            self.assertIn(str(samples["count"]),requests[0][-1])
+            self.assertEqual(json.loads(samples["text"]),list(range(1,326)))
+            return {"label":"fpShape"}
         args = dict(cli="codex.exe",runner=fake,scorer=scorer)
-        self.assertEqual(check_once(("gpt-6.3-astra","high","openai"),**args),("gpt-6.3-astra",.6,False))
+        self.assertEqual(check_once(("gpt-6.3-astra","high","openai"),**args),{"label":"fpShape"})
         for model, provider in [("gpt-6.3-astra","custom"),("unknown","openai")]:
             with self.assertRaises(RuntimeError):
                 check_once((model,"high",provider),**args)

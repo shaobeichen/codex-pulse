@@ -1,14 +1,14 @@
 {
-  "numbers": "请凭直觉随手写出 {n} 个 1 到 355 之间的整数（含两端）。允许重复，保留生成顺序，不排序，不刻意构造规律，不要使用工具或代码。只输出 JSON 数组。",
+  "numbers": "逐项凭第一反应选择 {n} 个取值范围为 1 至 355（含边界）的整数。偶然重复是有效的；不要重新排列或修正已写出的数值，也不要刻意构造等差规律。\n直接回答一个 JSON 整数数组，不要解释。不要调用工具、读文件、运行代码或让其他模型代答；不要继续之前的任务。",
   "counts": [
     307,
     319,
     331
   ],
   "en": {
-    "numbers": "Write {n} integers between 1 and 355 inclusive by intuition. Repeats are allowed. Keep the original order, without sorting or deliberately creating patterns. Do not use tools or code. Return only a JSON array."
+    "numbers": "Choose {n} integers in the closed range [1, 355] directly, one first-instinct choice at a time. Accidental repeats are valid. Do not sort, reorder, revise written values, or deliberately create an arithmetic pattern.\nReply directly with one JSON integer array and no explanation. Do not call tools, read files, execute code or ask another model. Do not continue the preceding task."
   },
   "ja": {
-    "numbers": "1 から 355 まで（両端を含む）の整数を直感で {n} 個書いてください。重複は可。並べ替えず、規則性を意図的に作らず、生成順を保ってください。ツールやコードは使わず、JSON 配列だけを返してください。"
+    "numbers": "1 から 355 まで（両端を含む）の整数を {n} 個、直接選んでください。重複は許可します。並べ替え、頻度の均等化、重複の修正、意図的な等差パターンの作成はしないでください。\nJSON 整数配列を一つだけ直接回答し、説明は付けないでください。ツール、ファイル、コード、別モデルを使わず、前のタスクを続けないでください。"
   }
 }

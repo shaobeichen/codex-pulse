@@ -5,6 +5,8 @@ APP="$PWD/build/Codex Pulse.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/modules
 cp mac/Info.plist "$APP/Contents/"
 cp plugins/codex-pulse/assets/pulse.png shared/ui.json shared/prompts.json LICENSE NOTICE vendor/ModelTrace/*.json vendor/ModelTrace/*.mjs "$APP/Contents/Resources/"
+cp vendor/ModelTrace/guard.js vendor/Dubias/detector.js vendor/Dubias/shared_detector.bin shared/single.js "$APP/Contents/Resources/"
+cp vendor/Dubias/LICENSE "$APP/Contents/Resources/Dubias-LICENSE"
 cp vendor/ModelTrace/LICENSE "$APP/Contents/Resources/ModelTrace-LICENSE"
 export MACOSX_DEPLOYMENT_TARGET=13.0
 ICON=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$APP/Contents/Info.plist")

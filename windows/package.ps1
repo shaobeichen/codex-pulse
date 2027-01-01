@@ -5,6 +5,7 @@ if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
 $argsForBuild = @(
     '--noconfirm','--onedir','--windowed','--clean','--name','Codex Pulse',
     '--icon','plugins/codex-pulse/assets/pulse.png','--paths','plugins/codex-pulse',
+    '--add-data','vendor/Dubias:vendor/Dubias',
     '--add-data','shared:shared','--add-data','vendor/ModelTrace:vendor/ModelTrace',
     '--add-data','plugins/codex-pulse/assets:plugins/codex-pulse/assets',
     '--add-data','windows/score.mjs:windows',

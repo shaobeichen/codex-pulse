@@ -78,7 +78,7 @@ def check_once(scope, *, cli=None, runner=subprocess.run, scorer=score):
     cli = cli or find_cli()
     if not cli:
         raise RuntimeError(t("missing"))
-    n = random.SystemRandom().randint(308, 342)
+    n = random.SystemRandom().randint(292, 332)
     with tempfile.TemporaryDirectory(prefix="pulse-") as work:
         result = Path(work) / "result.txt"
         args = [str(cli), "exec", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config",
@@ -89,14 +89,12 @@ def check_once(scope, *, cli=None, runner=subprocess.run, scorer=score):
         runner(args + [numbers(n)], cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                stderr=subprocess.DEVNULL, timeout=180, check=True,
                creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-        batch = Batch()
-        if not result.is_file() or result.stat().st_size > 5000:
+        if not result.is_file() or result.stat().st_size > 20000:
             raise RuntimeError(t("retry"))
-        batch.add(n, result.read_text("utf8").strip(), scorer)
-        if not batch.ranking:
-            raise RuntimeError(batch.warning or t("retry"))
-        model, weight = batch.ranking[0]
-        return model, weight, batch.accepted
+        outcome = scorer({"model": model, "count": n, "text": result.read_bytes().decode("utf8")})
+        if "error" in outcome:
+            raise RuntimeError(t(outcome["error"]))
+        return outcome
 
 
 class Batch:

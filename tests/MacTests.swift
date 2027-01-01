@@ -84,7 +84,8 @@ enum Tests {
         let array = "[" + Array(repeating:"100", count:325).joined(separator:",") + "]"
         precondition((try? Fingerprint.validate(array, expected: 325)) == array)
         precondition((try? Fingerprint.validate("hello" + array, expected: 325)) == nil)
-        let library = Fingerprint(resources: URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("vendor/ModelTrace"))
+        let library = Fingerprint(resources: Bundle.main.resourceURL!)
+        try SingleTests.run(library)
         precondition(!Rules("JSON 配列だけを返してください。").failures("{}").isEmpty)
         precondition(!Rules("JSON の例を見せてください。").active)
         let prompts = Shortcuts.shared!
@@ -130,11 +131,11 @@ enum Tests {
         precondition(steps == [1,2,3])
         var once = [Int]()
         let one = try Probe().run(model,library:library,kind:.single,cli:fake) { once.append($0) }
-        precondition(once == [1] && one.kind.cost == 1 && one.top != nil)
+        precondition(once == [1] && one.kind.cost == 1 && one.single?.label == "fpShape")
         model.thread = "current"
-        let measured = TestRecord(model,kind:.single,top:one.top)
+        let measured = TestRecord(model,kind:.single,single:one.single)
         let id = Assessment(model,records:[measured]).identity
-        precondition(id.label == t("singleWeak") && id.weight != nil)
+        precondition(id.label == t("fpShape") && id.weight == nil && id.model == nil)
         model.thread = "other"
         precondition(Assessment(model,records:[measured]).identity.model == nil)
         model.provider = "custom"

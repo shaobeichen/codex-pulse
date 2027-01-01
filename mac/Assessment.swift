@@ -46,9 +46,10 @@ struct TestRecord: Codable {
     let misses: [Int]?
     let candidate: String?
     let top: Match?
+    let single: SingleResult?
 
-    init(_ report: Report, kind: TestKind, misses: [Int]? = nil, candidate: String? = nil, top: Match? = nil, date: Date = Date()) {
-        self.top = top; self.kind = kind; self.misses = misses; self.candidate = candidate
+    init(_ report: Report, kind: TestKind, misses: [Int]? = nil, candidate: String? = nil, top: Match? = nil, single: SingleResult? = nil, date: Date = Date()) {
+        self.single = single; self.top = top; self.kind = kind; self.misses = misses; self.candidate = candidate
         self.date = date; thread = report.thread; model = report.model
         effort = report.effort; provider = report.provider
     }
@@ -58,12 +59,12 @@ struct TestRecord: Codable {
     }
     var summary: String {
         if kind == .quick { return misses.map { t("quickScore",4-$0.count) } ?? t("invalidQuick") }
+        if let sample = single { return t(sample.label) }
         return candidate ?? t("weak")
     }
 }
 
-/// Local checks and identification are independent. Only show a weight for
-/// complete batches. A rejected top match always carries an explicit caveat.
+/// Identity is independent of answer quality. Never infer a Dubias probability from one sample.
 struct Identity {
     let model: String?
     let weight: Double?
@@ -72,14 +73,17 @@ struct Identity {
     init(_ r: Report, _ record: TestRecord?) {
         let batch = r.conversation
         if let fp = record, fp.date > batch.sampled {
+            if let sample = fp.single {
+                model = sample.showModel ? sample.model : nil
+                weight = sample.showWeight ? sample.weight : nil
+                label = t(sample.label)
+                source = t("singleInfo")
+                return
+            }
             model = fp.top?.model ?? fp.candidate
             weight = fp.top?.in_library_probability
             source = t("external")
-            if fp.kind == .single {
-                label = t(fp.candidate == nil ? "singleWeak" : "singleResult")
-            } else {
-                label = t(fp.candidate == nil ? "weak" : (fp.candidate == r.model ? "top" : "different"))
-            }
+            label = t(fp.candidate == nil ? "weak" : (fp.candidate == r.model ? "top" : "different"))
         } else {
             model = batch.ranking.first?.model
             weight = batch.count == 3 ? batch.ranking.first?.in_library_probability : nil
@@ -112,7 +116,7 @@ struct Assessment {
     init(_ r: Report, records: [TestRecord], now: Date = Date()) {
         let valid = records.filter { $0.applies(to:r,now:now) }.sorted { $0.date > $1.date }
         let quick = valid.first { $0.kind == .quick }
-        let fp = valid.first { $0.kind != .quick }
+        let fp = valid.first { $0.kind == .fingerprint || $0.single != nil }
         samples = [quick,fp].compactMap { $0 }
         identity = Identity(r,fp)
         let issue = r.qualityIssue ?? ""

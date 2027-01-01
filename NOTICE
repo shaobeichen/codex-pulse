@@ -14,5 +14,7 @@ archive. See mac/build.sh, mac/package.sh, windows/package.ps1 and
 
 Separately licensed components keep their own notices. ModelTrace, copyright
 (c) 2026 xqy2006, is supplied under the MIT license in vendor/ModelTrace/LICENSE.
+Dubias detector and data, copyright (c) 2026 xqy2006, are supplied under
+the MIT license in vendor/Dubias/LICENSE.
 The Windows distribution includes Python, Tcl/Tk and a separate Node.js
 runtime. Their respective notices accompany the distribution.

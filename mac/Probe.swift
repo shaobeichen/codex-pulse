@@ -13,6 +13,15 @@ enum ProbeError: String, Error {
     case cancelled
 }
 
+struct SingleResult: Codable {
+    let model, label, outcome, decision: String
+    let dubias: String?
+    let weight: Double
+    let replay: Bool
+    var showWeight: Bool { ["fpMatch", "fpDiff"].contains(label) }
+    var showModel: Bool { showWeight || label == "singleWeak" }
+}
+
 struct Fingerprint {
     let resources: URL
     var models: [String] {
@@ -34,8 +43,8 @@ struct Fingerprint {
         guard samples.count == 3 else { throw ProbeError.invalid }
         return try analyze(samples).candidate
     }
-    func analyze(_ samples: [String]) throws -> (candidate: String?, ranking: [Match]) {
-        guard (1...3).contains(samples.count), let js = JSContext(),
+    private func context() throws -> JSContext {
+        guard let js = JSContext(),
               let bank = try? String(contentsOf: resources.appendingPathComponent("unified_bank.json"), encoding: .utf8),
               let src = try? String(contentsOf: resources.appendingPathComponent("fingerprint-core.mjs"), encoding: .utf8)
         else { throw ProbeError.bank }
@@ -48,6 +57,45 @@ struct Fingerprint {
         js.evaluateScript(src.replacingOccurrences(of: "(?m)^export ", with: "", options: .regularExpression))
         guard js.exception == nil else { throw ProbeError.bank }
         js.setObject(bank, forKeyedSubscript: "bankText" as NSString)
+        return js
+    }
+
+    func single(_ answer: String, count: Int, model: String) throws -> SingleResult {
+        let js = try context()
+        for name in ["guard.js", "detector.js", "single.js"] {
+            guard let source = try? String(contentsOf: resources.appendingPathComponent(name), encoding: .utf8)
+                else { throw ProbeError.bank }
+            js.evaluateScript(source)
+            guard js.exception == nil else { throw ProbeError.bank }
+        }
+        // JSCore lacks the browser's UTF-8 TextDecoder. Only the detector header uses it.
+        let utf8: @convention(block) (JSValue) -> String = { value in
+            guard let ctx = value.context?.jsGlobalContextRef,
+                  let obj = JSValueToObject(ctx, value.jsValueRef, nil) else { return "" }
+            let size = JSObjectGetTypedArrayByteLength(ctx, obj, nil)
+            let offset = JSObjectGetTypedArrayByteOffset(ctx, obj, nil)
+            guard let ptr = JSObjectGetTypedArrayBytesPtr(ctx, obj, nil) else { return "" }
+            return String(decoding: UnsafeRawBufferPointer(start: ptr.advanced(by: offset), count: size), as: UTF8.self)
+        }
+        js.setObject(utf8, forKeyedSubscript: "decodeUTF8" as NSString)
+        js.evaluateScript("globalThis.TextDecoder = class { decode(bytes) { return decodeUTF8(bytes) } }")
+        guard let bytes = try? Data(contentsOf: resources.appendingPathComponent("shared_detector.bin"), options: .mappedIfSafe),
+              let buffer = JSObjectMakeTypedArray(js.jsGlobalContextRef, kJSTypedArrayTypeUint8Array, bytes.count, nil),
+              let destination = JSObjectGetTypedArrayBytesPtr(js.jsGlobalContextRef, buffer, nil) else { throw ProbeError.bank }
+        bytes.copyBytes(to: destination.assumingMemoryBound(to: UInt8.self), count: bytes.count)
+        js.setObject(JSValue(jsValueRef:buffer, in:js), forKeyedSubscript:"detectorBytes" as NSString)
+        js.setObject(["text":answer, "count":count, "model":model] as Object, forKeyedSubscript:"challenge" as NSString)
+        guard let value = js.evaluateScript("checkFingerprint(challenge, analyzeGlobalOutputs, JSON.parse(bankText), detectorBytes)"),
+              js.exception == nil, let result = value.toDictionary() as? Object else { throw ProbeError.bank }
+        if result["error"] != nil { throw ProbeError.invalid }
+        guard let data = try? JSONSerialization.data(withJSONObject:result),
+              let record = try? JSONDecoder().decode(SingleResult.self, from:data) else { throw ProbeError.bank }
+        return record
+    }
+
+    func analyze(_ samples: [String]) throws -> (candidate: String?, ranking: [Match]) {
+        guard (1...3).contains(samples.count) else { throw ProbeError.invalid }
+        let js = try context()
         js.setObject(samples, forKeyedSubscript: "samples" as NSString)
         let value = js.evaluateScript("analyzeGlobalOutputs(samples.map(text => ({text})), JSON.parse(bankText))")
         guard js.exception == nil, let result = value, result.forProperty("used_outputs")?.toInt32() == Int32(samples.count),
@@ -92,10 +140,14 @@ final class Probe {
             return TestRecord(report, kind: .quick, misses: test.grade(text))
         }
         var samples = [String]()
-        for (i,n) in Array(308...342).shuffled().prefix(kind.cost).enumerated() {
+        for (i,n) in Array(292...332).shuffled().prefix(kind.cost).enumerated() {
             progress(i+1)
             guard let prompt = Shortcuts.shared?.prompt(n) else { throw ProbeError.bank }
             let answer = try request(executable, report, prompt)
+            if kind == .single {
+                let result = try library.single(answer, count:n, model:report.model)
+                return TestRecord(report, kind:kind, single:result)
+            }
             samples.append(try Fingerprint.validate(answer, expected: n))
         }
         let result = try library.analyze(samples)

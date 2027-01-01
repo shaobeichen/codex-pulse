@@ -66,6 +66,7 @@ final class PulseState: ObservableObject {
     }
     func checkOnce() {
         guard !working && !asking && !paused && !report.model.isEmpty else { return }
+        records.removeAll { $0.kind != .quick && $0.applies(to: report, now: Date()) }
         selection = .single
         progress = ""
         start(report)
@@ -233,7 +234,7 @@ struct Panel: View {
                 Spacer()
                 Text(fp.label).foregroundColor(.secondary).font(.callout)
             }
-        }.help(fp.source + " · " + t("weight"))
+        }.help(fp.source == t("singleInfo") ? fp.source : fp.source + " · " + t("weight"))
     }
 
     var body: some View {

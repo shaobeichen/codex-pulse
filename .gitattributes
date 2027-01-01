@@ -1,0 +1,7 @@
+# Fingerprint inputs have pinned byte checksums on both platforms.
+vendor/ModelTrace/*.mjs text eol=lf
+vendor/ModelTrace/*.json text eol=lf
+vendor/ModelTrace/*.js text eol=lf
+vendor/Dubias/*.js text eol=lf
+vendor/Dubias/*.bin binary
+shared/prompts.json text eol=lf

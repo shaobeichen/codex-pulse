@@ -510,13 +510,38 @@
     "ja": "Codex CLI の既定のログインで 1 回分の利用枠を使います。会話は送りません。"
   },
   "singleWeak": {
-    "zh": "单次 · 证据弱",
-    "en": "1 sample · weak",
-    "ja": "1 回・参考値"
+    "zh": "单次 · 证据不足",
+    "en": "Inconclusive",
+    "ja": "単発・根拠不足"
   },
-  "singleResult": {
-    "zh": "单次参考",
-    "en": "1 sample",
-    "ja": "1 回の参考値"
+  "fpMatch": {
+    "zh": "单次相符",
+    "en": "Consistent",
+    "ja": "単発・一致"
+  },
+  "fpDiff": {
+    "zh": "单次差异",
+    "en": "Mismatch signal",
+    "ja": "単発・差異"
+  },
+  "fpSplit": {
+    "zh": "两库排名不一致",
+    "en": "Rankings differ",
+    "ja": "両者の順位が不一致"
+  },
+  "fpShape": {
+    "zh": "样本特征异常",
+    "en": "Atypical sample",
+    "ja": "特徴が異常です"
+  },
+  "fpReplay": {
+    "zh": "样本与库中记录重复",
+    "en": "Repeated sample",
+    "ja": "既存の標本と重複"
+  },
+  "singleInfo": {
+    "zh": "单次检测的百分比来自 ModelTrace Guard。Dubias 单样本只排名。",
+    "en": "The single-check percentage comes from ModelTrace Guard. Dubias ranks one sample without a percentage.",
+    "ja": "単発の数値は ModelTrace Guard の重みです。Dubias の単発結果は順位のみです。"
   }
 }

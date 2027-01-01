@@ -5,6 +5,8 @@ on:
       - 'windows/**'
       - 'shared/**'
       - 'vendor/ModelTrace/**'
+      - 'vendor/Dubias/**'
+      - 'tests/fingerprint.json'
       - 'tests/*.py'
       - 'plugins/codex-pulse/**'
       - 'plugins/codex-pulse-installer/**'

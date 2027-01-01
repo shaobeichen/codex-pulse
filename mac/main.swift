@@ -53,6 +53,9 @@ if args.contains("--test-bank") {
     }
     do {
         guard fp.models.count == 23 else { throw ProbeError.bank }
+        let one = try fp.single(arrays[0], count:325, model:"gpt-6.3-astra")
+        guard one.decision == "partial", one.dubias != nil else { throw ProbeError.bank }
+        print("ModelTrace Guard + Dubias single:", one.label)
         let result = try fp.score(arrays)
         print("Scored three synthetic samples against \(fp.models.count) entries:", result ?? "abstain")
     } catch { print(error); exit(1) }
