@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Codex 降智检测与模型指纹排查 | Codex Pulse</title>
-<meta name="description" content="Codex Pulse 在本机检查回答有没有漏掉明确要求，日常监测不额外消耗额度。怀疑模型换了？点「一键检测」，用 Dubias 和 ModelTrace 交叉核对模型指纹。">
+<title>Codex 降智了？回答变笨、质量下降与模型降级检测 | Codex Pulse</title>
+<meta name="description" content="Codex 变笨了，还是漏了指令？Codex Pulse 在本机检查回答，日常监测不额外消耗额度。怀疑模型降级时，可用 Dubias 和 ModelTrace 交叉核对指纹。">
 <link rel="canonical" href="https://shaobeichen.github.io/codex-pulse/zh/">
 <link rel="alternate" hreflang="en" href="https://shaobeichen.github.io/codex-pulse/">
 <link rel="alternate" hreflang="zh-Hans" href="https://shaobeichen.github.io/codex-pulse/zh/">
@@ -13,8 +13,8 @@
 <link rel="alternate" hreflang="x-default" href="https://shaobeichen.github.io/codex-pulse/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Codex Pulse">
-<meta property="og:title" content="Codex 降智检测与模型指纹排查 | Codex Pulse">
-<meta property="og:description" content="Codex Pulse 在本机检查回答有没有漏掉明确要求，日常监测不额外消耗额度。怀疑模型换了？点「一键检测」，用 Dubias 和 ModelTrace 交叉核对模型指纹。">
+<meta property="og:title" content="Codex 降智了？回答变笨、质量下降与模型降级检测 | Codex Pulse">
+<meta property="og:description" content="Codex 变笨了，还是漏了指令？Codex Pulse 在本机检查回答，日常监测不额外消耗额度。怀疑模型降级时，可用 Dubias 和 ModelTrace 交叉核对指纹。">
 <meta property="og:url" content="https://shaobeichen.github.io/codex-pulse/zh/">
 <meta property="og:image" content="https://shaobeichen.github.io/codex-pulse/pulse-zh.png">
 <meta property="og:image:alt" content="Codex Pulse 示例，回答未触发提醒，指纹与所选模型相符">
@@ -27,9 +27,15 @@
   "@graph": [
     {
       "@type": "SoftwareApplication",
+      "@id": "https://shaobeichen.github.io/codex-pulse/#app",
       "name": "Codex Pulse",
       "url": "https://shaobeichen.github.io/codex-pulse/zh/",
-      "description": "Codex Pulse 在本机检查回答有没有漏掉明确要求，日常监测不额外消耗额度。怀疑模型换了？点「一键检测」，用 Dubias 和 ModelTrace 交叉核对模型指纹。",
+      "description": "Codex 变笨了，还是漏了指令？Codex Pulse 在本机检查回答，日常监测不额外消耗额度。怀疑模型降级时，可用 Dubias 和 ModelTrace 交叉核对指纹。",
+      "keywords": [
+        "回答质量下降",
+        "Codex 变笨",
+        "模型降级"
+      ],
       "inLanguage": "zh-Hans",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": [
@@ -46,6 +52,38 @@
       "inLanguage": "zh-Hans",
       "url": "https://shaobeichen.github.io/codex-pulse/zh/#faq",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Codex 更新后降智了，怎么判断？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "把完成时间和测试通过率分开记。用更新前保存的同一任务、代码和设置复测。缺少更新前的对照时，可以记录当前错误，但无法把原因归到更新上。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "长对话里 Codex 越用越笨怎么办？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "查看早期要求是否被后续修改覆盖，或会话是否发生过上下文压缩。把验收条件写进新对话，用相同文件重试。若结果恢复，优先排查上下文。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Codex 偷懒、不听指令，怎么核对有没有跑测试？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "要求列出测试命令、退出码和失败用例，再查执行日志。如果权限或依赖阻止了执行，先排除这些因素。把未执行和执行失败分别记录。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎么区分服务异常和模型被替换？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "先查看服务状态，再对照所选模型和服务商日志。Pulse 的独立指纹使用新样本，无法确认上一条回复由哪个模型生成。"
+          }
+        },
         {
           "@type": "Question",
           "name": "一键检测会消耗额度吗？",
@@ -71,6 +109,22 @@
           }
         }
       ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Codex 降智怎么测？先做一道可以核对答案的题",
+      "url": "https://shaobeichen.github.io/codex-pulse/zh/#test",
+      "inLanguage": "zh-Hans",
+      "keywords": [
+        "回答质量下降",
+        "Codex 变笨",
+        "模型降级"
+      ],
+      "about": {
+        "@id": "https://shaobeichen.github.io/codex-pulse/#app"
+      },
+      "articleBody": "保持模型和推理强度相同，把下面这道题分别发到原对话和新对话。发送题目会正常消耗 Codex 额度。 Pulse 短测。给定序列 [17, 62, 35, 48, 91, 24, 53, 80]，只保留奇数，分别乘以 3 后从大到小排序。只输出 JSON 数组。 预期的 JSON [273, 159, 105, 51] 分别核对数值、顺序和格式。用 Markdown 代码块包裹数组也算格式错误。若只有长对话答错，再从同一个代码版本复测实际任务。单次错误无法证明模型降级。",
+      "citation": "https://github.com/shaobeichen/codex-pulse/blob/main/plugins/codex-pulse/pulse.py"
     }
   ]
 }</script>
@@ -81,29 +135,34 @@
 <main>
 <section class="hero">
 <div><small>macOS 13+　/　Windows 10 &amp; 11 x64</small>
-<h1>Codex 降智了？</h1><p>Codex Pulse 在本机检查回答有没有漏掉明确要求，日常监测不额外消耗额度。怀疑模型换了？点「一键检测」，用 Dubias 和 ModelTrace 交叉核对模型指纹。</p>
+<h1>Codex 降智了？</h1><p>Codex 变笨了，还是漏了指令？Codex Pulse 在本机检查回答，日常监测不额外消耗额度。怀疑模型降级时，可用 Dubias 和 ModelTrace 交叉核对指纹。</p>
 <div class="links"><a class="primary" href="#install">通过 Codex 安装 ↓</a><a href="#check">先看排查步骤 →</a></div></div>
 <figure><img src="../pulse-zh.png" width="708" height="536" alt="Codex Pulse 示例，回答未触发提醒，指纹与所选模型相符"><figcaption>面板示例 · 模拟数据</figcaption></figure>
 </section>
-<section id="check"><h2>怎么判断 Codex 是否真的降智？</h2><div class="cases"><article><b>01</b><h3>回答漏了要求</h3><p>先把要求写成能判对错的条件。比如要求只输出 JSON，收到 Markdown 代码块就记一次失败。浮标变黄或红时，悬停查看原因。绿色只代表没有触发当前规则。</p></article><article><b>02</b><h3>同一任务表现变差</h3><p>固定代码版本、测试命令、模型和推理强度，在新对话和原对话里各跑同一任务。比较测试退出码、遗漏项和实际改动。只有长对话出错时，先检查上下文和冲突指令。</p></article><article><b>03</b><h3>怀疑模型被切换</h3><p>记录所选模型、时间和实际请求走的服务商，再看独立指纹。使用自定义代理时，先从代理日志核对路由。独立检测无法还原刚才那条回复。</p></article></div></section>
+<section id="check"><div class="topics"><a href="#check">回答质量下降</a><a href="#test">Codex 变笨</a><a href="#fingerprint">模型降级</a></div><h2>怎么判断 Codex 是否真的降智？</h2><div class="cases"><article><b>01</b><h3>回答漏了要求</h3><p>先把要求写成能判对错的条件。比如要求只输出 JSON，收到 Markdown 代码块就记一次失败。浮标变黄或红时，悬停查看原因。绿色只代表没有触发当前规则。</p></article><article><b>02</b><h3>同一任务表现变差</h3><p>固定代码版本、测试命令、模型和推理强度，在新对话和原对话里各跑同一任务。比较测试退出码、遗漏项和实际改动。只有长对话出错时，先检查上下文和冲突指令。</p></article><article><b>03</b><h3>怀疑模型被切换</h3><p>记录所选模型、时间和实际请求走的服务商，再看独立指纹。使用自定义代理时，先从代理日志核对路由。独立检测无法还原刚才那条回复。</p></article></div></section>
+<section id="test"><h2>Codex 降智怎么测？先做一道可以核对答案的题</h2><p>保持模型和推理强度相同，把下面这道题分别发到原对话和新对话。发送题目会正常消耗 Codex 额度。</p>
+<div class="copy"><code>Pulse 短测。给定序列 [17, 62, 35, 48, 91, 24, 53, 80]，只保留奇数，分别乘以 3 后从大到小排序。只输出 JSON 数组。</code><button type="button" aria-live="polite" hidden>复制测试题</button></div>
+<strong>预期的 JSON</strong> <code>[273, 159, 105, 51]</code>
+<p>分别核对数值、顺序和格式。用 Markdown 代码块包裹数组也算格式错误。若只有长对话答错，再从同一个代码版本复测实际任务。单次错误无法证明模型降级。</p><a href="https://github.com/shaobeichen/codex-pulse/blob/main/plugins/codex-pulse/pulse.py">查看示例判定规则 ↗</a></section>
 <section id="fingerprint"><h2>模型指纹 94.1%，能证明换模型了吗？</h2><p>不能。示例里的 94.1% 只表示第一候选在 Dubias 参考库内的相对权重。库外模型也可能得到高分。回答质量和模型指纹分开判断。</p><p>以 Dubias 的 89 个候选身份版本为例，在固定测试集里，标记为 GPT-6.2 Sol 的两组都把 Sol 排在第一，GPT-6.3 Astra 的两组也都排对了。四组均标记为证据不足。每个方向只观察到 0/2 次交叉误判，无法推算真实会话的误判率。</p>
 <div class="links"><a href="https://github.com/Ikaleio/dubias/blob/fec1f13a4a747eddbe6b787dd07d4d70a6eb5c08/holdout/report/latest.md">查看原始报告 ↗</a><a href="https://github.com/shaobeichen/codex-pulse/blob/main/scripts/check-holdout.py">复核这四组数据 ↗</a><a href="https://github.com/shaobeichen/codex-pulse/blob/main/docs/fingerprint.md">查看评分逻辑 ↗</a></div></section>
 <section id="install"><h2>安装 Codex Pulse</h2><ol><li>打开桌面端 Codex，选择「插件 → 添加 → 添加插件市场」，粘贴下面的仓库链接。
 <div class="copy"><code>https://github.com/shaobeichen/codex-pulse.git</code><button type="button" aria-live="polite" hidden>复制链接</button></div></li>
-<li>在 Pulse 市场安装 Codex Pulse Installer。新建对话，输入 @，选择 Install Codex Pulse，发送「请帮我安装 Codex Pulse」并确认安装。</li></ol>
+<li>在 Pulse 市场安装 Codex Pulse Installer。新建对话，输入 @，选择 Install Codex Pulse，发送「请帮我安装 Codex Pulse」并确认安装。 Windows 用户可在安装向导首屏选择「简体中文」。</li></ol>
 <div class="links"><a href="https://github.com/shaobeichen/codex-pulse/blob/main/README.zh-CN.md#installer">图文教程 ↗</a><a href="https://github.com/shaobeichen/codex-pulse/releases/latest">直接下载 Mac 或 Windows 版 ↗</a></div></section>
-<section id="faq"><h2>常见问题</h2><details><summary>一键检测会消耗额度吗？</summary><p>会。点击后会用已登录的 Codex CLI 发出三次独立数字请求，不附带聊天记录。两个评分器在本机分析同一批样本。</p></details><details><summary>检测走我设置的中转站吗？</summary><p>不一定。独立检测会忽略用户配置，可能走不同的服务。样本无效、重复或结论冲突时，请保留疑问。</p></details><details><summary>能监测 ChatGPT 网页或多个会话吗？</summary><p>Pulse 跟踪最近写入的本地 Codex 主会话。并行使用时显示的会话可能切换。它不读取 ChatGPT 网页聊天。</p></details></section>
+<section id="faq"><h2>Codex 为什么感觉变笨了？</h2><details><summary>Codex 更新后降智了，怎么判断？</summary><p>把完成时间和测试通过率分开记。用更新前保存的同一任务、代码和设置复测。缺少更新前的对照时，可以记录当前错误，但无法把原因归到更新上。</p></details><details><summary>长对话里 Codex 越用越笨怎么办？</summary><p>查看早期要求是否被后续修改覆盖，或会话是否发生过上下文压缩。把验收条件写进新对话，用相同文件重试。若结果恢复，优先排查上下文。</p></details><details><summary>Codex 偷懒、不听指令，怎么核对有没有跑测试？</summary><p>要求列出测试命令、退出码和失败用例，再查执行日志。如果权限或依赖阻止了执行，先排除这些因素。把未执行和执行失败分别记录。</p></details><details><summary>怎么区分服务异常和模型被替换？</summary><p>先查看服务状态，再对照所选模型和服务商日志。Pulse 的独立指纹使用新样本，无法确认上一条回复由哪个模型生成。</p></details><details><summary>一键检测会消耗额度吗？</summary><p>会。点击后会用已登录的 Codex CLI 发出三次独立数字请求，不附带聊天记录。两个评分器在本机分析同一批样本。</p></details><details><summary>检测走我设置的中转站吗？</summary><p>不一定。独立检测会忽略用户配置，可能走不同的服务。样本无效、重复或结论冲突时，请保留疑问。</p></details><details><summary>能监测 ChatGPT 网页或多个会话吗？</summary><p>Pulse 跟踪最近写入的本地 Codex 主会话。并行使用时显示的会话可能切换。它不读取 ChatGPT 网页聊天。</p></details><div class="links"><a href="https://status.openai.com/">查看 OpenAI 服务状态 ↗</a></div></section>
 </main>
 <footer><span>独立开源项目，与 OpenAI 无隶属关系。Windows 版为预览版。</span><a href="https://github.com/shaobeichen/codex-pulse/blob/main/LICENSE">GPL-2.0-only</a></footer>
 <script>
-const button = document.querySelector("button"), code = document.querySelector("code");
-if (navigator.clipboard) {
+for (const button of document.querySelectorAll(".copy button")) {
+  if (!navigator.clipboard) break;
+  const code = button.previousElementSibling, label = button.textContent;
   button.hidden = false;
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(code.textContent);
       button.textContent = "已复制";
-      setTimeout(() => button.textContent = "复制链接", 1800);
+      setTimeout(() => button.textContent = label, 1800);
     } catch {
       window.getSelection().selectAllChildren(code);
     }

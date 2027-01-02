@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Codex の回答品質が落ちた？性能低下とモデル変更の調べ方 | Codex Pulse</title>
+<title>Codex の回答が劣化した？性能低下とモデル変更の調べ方 | Codex Pulse</title>
 <meta name="description" content="Codex Pulse は指示の見落としをローカルで検出します。通常の監視に追加リクエストは不要です。モデルの変更が気になるときは「今すぐ検査」で Dubias と ModelTrace の判定を照合できます。">
 <link rel="canonical" href="https://shaobeichen.github.io/codex-pulse/ja/">
 <link rel="alternate" hreflang="en" href="https://shaobeichen.github.io/codex-pulse/">
@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://shaobeichen.github.io/codex-pulse/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Codex Pulse">
-<meta property="og:title" content="Codex の回答品質が落ちた？性能低下とモデル変更の調べ方 | Codex Pulse">
+<meta property="og:title" content="Codex の回答が劣化した？性能低下とモデル変更の調べ方 | Codex Pulse">
 <meta property="og:description" content="Codex Pulse は指示の見落としをローカルで検出します。通常の監視に追加リクエストは不要です。モデルの変更が気になるときは「今すぐ検査」で Dubias と ModelTrace の判定を照合できます。">
 <meta property="og:url" content="https://shaobeichen.github.io/codex-pulse/ja/">
 <meta property="og:image" content="https://shaobeichen.github.io/codex-pulse/pulse-ja.png">
@@ -27,9 +27,15 @@
   "@graph": [
     {
       "@type": "SoftwareApplication",
+      "@id": "https://shaobeichen.github.io/codex-pulse/#app",
       "name": "Codex Pulse",
       "url": "https://shaobeichen.github.io/codex-pulse/ja/",
       "description": "Codex Pulse は指示の見落としをローカルで検出します。通常の監視に追加リクエストは不要です。モデルの変更が気になるときは「今すぐ検査」で Dubias と ModelTrace の判定を照合できます。",
+      "keywords": [
+        "回答品質の低下",
+        "性能劣化",
+        "モデル変更"
+      ],
       "inLanguage": "ja",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": [
@@ -46,6 +52,38 @@
       "inLanguage": "ja",
       "url": "https://shaobeichen.github.io/codex-pulse/ja/#faq",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "アップデートで Codex の性能が劣化した？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "処理時間とテストの合格率を分けて記録します。更新前と同じコード、指示、モデル設定で比較します。以前の結果がない場合、更新が原因だとは判断できません。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "長い会話で Codex の回答が雑になるのはなぜ？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "以前の指示と新しい指示が競合していないか、履歴の圧縮があったかを確認します。新しい会話で完了条件を伝え直し、同じファイルで再試行します。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "指示したテストを実行したか確認するには？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "コマンド、終了コード、失敗したテスト名を求め、実行ログと照合します。権限や依存関係も確認し、未実行と実行後の失敗を区別します。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "サービス障害とモデル変更はどう区別する？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "稼働状況を確認し、選択したモデルとプロバイダーのログを照合します。新しい指紋検査だけでは過去の応答に使われたモデルを特定できません。"
+          }
+        },
         {
           "@type": "Question",
           "name": "「今すぐ検査」は利用枠を消費しますか？",
@@ -71,6 +109,22 @@
           }
         }
       ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Codex の性能が落ちた？同じ問題で比較する",
+      "url": "https://shaobeichen.github.io/codex-pulse/ja/#test",
+      "inLanguage": "ja",
+      "keywords": [
+        "回答品質の低下",
+        "性能劣化",
+        "モデル変更"
+      ],
+      "about": {
+        "@id": "https://shaobeichen.github.io/codex-pulse/#app"
+      },
+      "articleBody": "モデルと推論の強度をそろえ、元の会話と新しい会話の両方で次の問題を試します。送信すると通常の利用枠を消費します。 Pulse テスト。[17, 62, 35, 48, 91, 24, 53, 80] から奇数だけを残し、それぞれを 3 倍して降順に並べてください。JSON 配列だけを返してください。 期待する JSON [273, 159, 105, 51] 数値、順序、形式を別々に確認します。Markdown のコードブロック付きなら形式の条件を満たしません。長い会話だけで失敗した場合は、同じコミットから実際の作業も試してください。1 回の失敗だけでモデルの変更は判断できません。",
+      "citation": "https://github.com/shaobeichen/codex-pulse/blob/main/plugins/codex-pulse/pulse.py"
     }
   ]
 }</script>
@@ -85,25 +139,30 @@
 <div class="links"><a class="primary" href="#install">Codex からインストール ↓</a><a href="#check">原因を調べる →</a></div></div>
 <figure><img src="../pulse-ja.png" width="708" height="536" alt="品質の警告がなく、モデル指紋が選択と一致した Codex Pulse の表示例"><figcaption>画面例 · サンプルデータ</figcaption></figure>
 </section>
-<section id="check"><h2>Codex の性能低下をどう調べる？</h2><div class="cases"><article><b>01</b><h3>指示を守らない</h3><p>守れたか判断できる条件を決めます。例えば JSON だけを求めたのにコードブロックが付いたら失敗です。黄色や赤のアイコンにカーソルを合わせると理由が分かります。緑は監視対象のルールに該当しなかったことを示します。</p></article><article><b>02</b><h3>同じコードで失敗する</h3><p>コミット、テストコマンド、モデル、推論の強度をそろえ、元の会話と新しい会話で同じ課題を試します。終了コード、指示漏れ、変更差分を比較し、長い会話だけで失敗した場合は指示の競合を確認します。</p></article><article><b>03</b><h3>モデルが変わった気がする</h3><p>選択したモデル、時刻、プロバイダーを記録します。独自の経路を使う場合はゲートウェイのログも確認します。新しい指紋検査だけでは過去の応答を処理したサーバーを特定できません。</p></article></div></section>
+<section id="check"><div class="topics"><a href="#check">回答品質の低下</a><a href="#test">性能劣化</a><a href="#fingerprint">モデル変更</a></div><h2>Codex の性能低下をどう調べる？</h2><div class="cases"><article><b>01</b><h3>指示を守らない</h3><p>守れたか判断できる条件を決めます。例えば JSON だけを求めたのにコードブロックが付いたら失敗です。黄色や赤のアイコンにカーソルを合わせると理由が分かります。緑は監視対象のルールに該当しなかったことを示します。</p></article><article><b>02</b><h3>同じコードで失敗する</h3><p>コミット、テストコマンド、モデル、推論の強度をそろえ、元の会話と新しい会話で同じ課題を試します。終了コード、指示漏れ、変更差分を比較し、長い会話だけで失敗した場合は指示の競合を確認します。</p></article><article><b>03</b><h3>モデルが変わった気がする</h3><p>選択したモデル、時刻、プロバイダーを記録します。独自の経路を使う場合はゲートウェイのログも確認します。新しい指紋検査だけでは過去の応答を処理したサーバーを特定できません。</p></article></div></section>
+<section id="test"><h2>Codex の性能が落ちた？同じ問題で比較する</h2><p>モデルと推論の強度をそろえ、元の会話と新しい会話の両方で次の問題を試します。送信すると通常の利用枠を消費します。</p>
+<div class="copy"><code>Pulse テスト。[17, 62, 35, 48, 91, 24, 53, 80] から奇数だけを残し、それぞれを 3 倍して降順に並べてください。JSON 配列だけを返してください。</code><button type="button" aria-live="polite" hidden>問題をコピー</button></div>
+<strong>期待する JSON</strong> <code>[273, 159, 105, 51]</code>
+<p>数値、順序、形式を別々に確認します。Markdown のコードブロック付きなら形式の条件を満たしません。長い会話だけで失敗した場合は、同じコミットから実際の作業も試してください。1 回の失敗だけでモデルの変更は判断できません。</p><a href="https://github.com/shaobeichen/codex-pulse/blob/main/plugins/codex-pulse/pulse.py">サンプルの判定ルール ↗</a></section>
 <section id="fingerprint"><h2>指紋の 94.1% はモデル変更の確率？</h2><p>いいえ。画面例の 94.1% は Dubias の参照ライブラリ内で最上位の候補が占める相対的な重みです。未登録のモデルでも高い値が出ることがあります。回答の品質は別に判定します。</p><p>Dubias の 89 候補版の固定評価では、GPT-6.2 Sol と GPT-6.3 Astra がそれぞれ 2 組とも正しい候補を 1 位にしました。全 4 組に証拠不足の印が付いています。相互の取り違えは各方向で 0/2 件で、実際の誤判定率は推定できません。</p>
 <div class="links"><a href="https://github.com/Ikaleio/dubias/blob/fec1f13a4a747eddbe6b787dd07d4d70a6eb5c08/holdout/report/latest.md">評価レポート ↗</a><a href="https://github.com/shaobeichen/codex-pulse/blob/main/scripts/check-holdout.py">集計を再現する ↗</a><a href="https://github.com/shaobeichen/codex-pulse/blob/main/docs/fingerprint.md">判定の仕組み ↗</a></div></section>
 <section id="install"><h2>Codex Pulse のインストール</h2><ol><li>デスクトップ版の Codex で「プラグイン → 追加 → マーケットプレイスを追加」を選び、次のリンクを貼り付けます。
 <div class="copy"><code>https://github.com/shaobeichen/codex-pulse.git</code><button type="button" aria-live="polite" hidden>リンクをコピー</button></div></li>
-<li>Pulse から Codex Pulse Installer をインストールします。新しいチャットで @ を入力し、Install Codex Pulse を選び、「このパソコンに Codex Pulse をインストールして」と送信してインストールを承認します。</li></ol>
+<li>Pulse から Codex Pulse Installer をインストールします。新しいチャットで @ を入力し、Install Codex Pulse を選び、「このパソコンに Codex Pulse をインストールして」と送信してインストールを承認します。 Windows では最初の画面で「日本語」を選択できます。</li></ol>
 <div class="links"><a href="https://github.com/shaobeichen/codex-pulse/blob/main/README.ja.md#installer">図解ガイド ↗</a><a href="https://github.com/shaobeichen/codex-pulse/releases/latest">Mac・Windows 版を直接ダウンロード ↗</a></div></section>
-<section id="faq"><h2>よくある質問</h2><details><summary>「今すぐ検査」は利用枠を消費しますか？</summary><p>はい。ログイン中の Codex CLI から会話履歴を含まない数列のリクエストを 3 回送ります。両方の判定器が同じサンプルをローカルで評価します。</p></details><details><summary>設定したプロバイダーを検査できますか？</summary><p>独立した検査ではユーザー設定を読み込まないため、経路が異なる場合があります。無効なサンプルや重複、判定の不一致があれば結論を保留してください。</p></details><details><summary>ブラウザーや複数の会話に対応していますか？</summary><p>直近に書き込まれたローカルの Codex メインセッションを監視します。並行作業中は表示対象が切り替わります。ブラウザー版 ChatGPT は対象外です。</p></details></section>
+<section id="faq"><h2>Codex の回答が以前より悪く感じるのはなぜ？</h2><details><summary>アップデートで Codex の性能が劣化した？</summary><p>処理時間とテストの合格率を分けて記録します。更新前と同じコード、指示、モデル設定で比較します。以前の結果がない場合、更新が原因だとは判断できません。</p></details><details><summary>長い会話で Codex の回答が雑になるのはなぜ？</summary><p>以前の指示と新しい指示が競合していないか、履歴の圧縮があったかを確認します。新しい会話で完了条件を伝え直し、同じファイルで再試行します。</p></details><details><summary>指示したテストを実行したか確認するには？</summary><p>コマンド、終了コード、失敗したテスト名を求め、実行ログと照合します。権限や依存関係も確認し、未実行と実行後の失敗を区別します。</p></details><details><summary>サービス障害とモデル変更はどう区別する？</summary><p>稼働状況を確認し、選択したモデルとプロバイダーのログを照合します。新しい指紋検査だけでは過去の応答に使われたモデルを特定できません。</p></details><details><summary>「今すぐ検査」は利用枠を消費しますか？</summary><p>はい。ログイン中の Codex CLI から会話履歴を含まない数列のリクエストを 3 回送ります。両方の判定器が同じサンプルをローカルで評価します。</p></details><details><summary>設定したプロバイダーを検査できますか？</summary><p>独立した検査ではユーザー設定を読み込まないため、経路が異なる場合があります。無効なサンプルや重複、判定の不一致があれば結論を保留してください。</p></details><details><summary>ブラウザーや複数の会話に対応していますか？</summary><p>直近に書き込まれたローカルの Codex メインセッションを監視します。並行作業中は表示対象が切り替わります。ブラウザー版 ChatGPT は対象外です。</p></details><div class="links"><a href="https://status.openai.com/">OpenAI の稼働状況 ↗</a></div></section>
 </main>
 <footer><span>OpenAI とは独立したオープンソースプロジェクトです。Windows 版はプレビュー提供中です。</span><a href="https://github.com/shaobeichen/codex-pulse/blob/main/LICENSE">GPL-2.0-only</a></footer>
 <script>
-const button = document.querySelector("button"), code = document.querySelector("code");
-if (navigator.clipboard) {
+for (const button of document.querySelectorAll(".copy button")) {
+  if (!navigator.clipboard) break;
+  const code = button.previousElementSibling, label = button.textContent;
   button.hidden = false;
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(code.textContent);
       button.textContent = "コピー済み";
-      setTimeout(() => button.textContent = "リンクをコピー", 1800);
+      setTimeout(() => button.textContent = label, 1800);
     } catch {
       window.getSelection().selectAllChildren(code);
     }

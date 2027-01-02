@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Is Codex getting dumber? Check quality drops and model changes | Codex Pulse</title>
-<meta name="description" content="Codex Pulse flags missed instructions on your computer without extra requests. If you suspect a model downgrade, compare a fresh sample with Dubias and ModelTrace in one click.">
+<title>Is Codex getting dumber? Check for degraded answers | Codex Pulse</title>
+<meta name="description" content="Has Codex quality degraded? Codex Pulse flags missed instructions locally and helps you check for a possible model downgrade with Dubias and ModelTrace.">
 <link rel="canonical" href="https://shaobeichen.github.io/codex-pulse/">
 <link rel="alternate" hreflang="en" href="https://shaobeichen.github.io/codex-pulse/">
 <link rel="alternate" hreflang="zh-Hans" href="https://shaobeichen.github.io/codex-pulse/zh/">
@@ -13,8 +13,8 @@
 <link rel="alternate" hreflang="x-default" href="https://shaobeichen.github.io/codex-pulse/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Codex Pulse">
-<meta property="og:title" content="Is Codex getting dumber? Check quality drops and model changes | Codex Pulse">
-<meta property="og:description" content="Codex Pulse flags missed instructions on your computer without extra requests. If you suspect a model downgrade, compare a fresh sample with Dubias and ModelTrace in one click.">
+<meta property="og:title" content="Is Codex getting dumber? Check for degraded answers | Codex Pulse">
+<meta property="og:description" content="Has Codex quality degraded? Codex Pulse flags missed instructions locally and helps you check for a possible model downgrade with Dubias and ModelTrace.">
 <meta property="og:url" content="https://shaobeichen.github.io/codex-pulse/">
 <meta property="og:image" content="https://shaobeichen.github.io/codex-pulse/pulse-en.png">
 <meta property="og:image:alt" content="Codex Pulse example with no quality warning and a matching model fingerprint">
@@ -27,9 +27,15 @@
   "@graph": [
     {
       "@type": "SoftwareApplication",
+      "@id": "https://shaobeichen.github.io/codex-pulse/#app",
       "name": "Codex Pulse",
       "url": "https://shaobeichen.github.io/codex-pulse/",
-      "description": "Codex Pulse flags missed instructions on your computer without extra requests. If you suspect a model downgrade, compare a fresh sample with Dubias and ModelTrace in one click.",
+      "description": "Has Codex quality degraded? Codex Pulse flags missed instructions locally and helps you check for a possible model downgrade with Dubias and ModelTrace.",
+      "keywords": [
+        "Degraded performance",
+        "Getting dumber",
+        "Model downgrade"
+      ],
       "inLanguage": "en",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": [
@@ -46,6 +52,46 @@
       "inLanguage": "en",
       "url": "https://shaobeichen.github.io/codex-pulse/#faq",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Has Codex been nerfed or dumbed down?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A weaker answer alone cannot establish an intentional change. Compare the same task with a saved result from before the change. Record the model, reasoning effort, tool access and failing tests. Report the specific regression you can reproduce."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is Codex getting dumber in long chats?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Earlier requirements may be buried under later edits or affected by context compaction. Restate the acceptance criteria in a new chat and rerun the task from the same files. A recovery points to context as a factor."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Has Codex performance degraded after an update?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Separate slower responses from lower accuracy. Record time to completion and test results separately. Hold the repository, instructions and model settings constant. Without an earlier baseline, you can document a failure but cannot attribute it to the update."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is Codex lazy or ignoring instructions to run tests?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ask for the exact test command, exit code and failing test names. Check the execution log for a real run. If permissions or dependencies blocked the command, resolve that first. Track skipped tests separately from failed tests."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Codex degraded right now, or did the model change?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Check the service status for an active incident and compare your selected model with available provider logs. Pulse monitors local replies. Its optional fingerprint measures a new sample and cannot identify the model behind an earlier reply."
+          }
+        },
         {
           "@type": "Question",
           "name": "Does Check now use quota?",
@@ -71,6 +117,22 @@
           }
         }
       ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Has Codex gotten worse? Try a repeatable test",
+      "url": "https://shaobeichen.github.io/codex-pulse/#test",
+      "inLanguage": "en",
+      "keywords": [
+        "Degraded performance",
+        "Getting dumber",
+        "Model downgrade"
+      ],
+      "about": {
+        "@id": "https://shaobeichen.github.io/codex-pulse/#app"
+      },
+      "articleBody": "Use the same model and reasoning effort in a fresh chat and in the thread where Codex struggled. Paste the prompt below in each. Sending it uses your usual Codex quota. Pulse check. From [17, 62, 35, 48, 91, 24, 53, 80], keep only odd numbers, triple each and sort in descending order. Return only a JSON array. Expected JSON [273, 159, 105, 51] Compare the values, order and format. A Markdown code block fails the JSON-only requirement. If the fresh chat passes and the long chat fails, repeat with a real task from the same commit before drawing conclusions. One missed instruction cannot establish a model downgrade.",
+      "citation": "https://github.com/shaobeichen/codex-pulse/blob/main/plugins/codex-pulse/pulse.py"
     }
   ]
 }</script>
@@ -81,29 +143,34 @@
 <main>
 <section class="hero">
 <div><small>macOS 13+　/　Windows 10 &amp; 11 x64</small>
-<h1>Is Codex getting dumber?</h1><p>Codex Pulse flags missed instructions on your computer without extra requests. If you suspect a model downgrade, compare a fresh sample with Dubias and ModelTrace in one click.</p>
+<h1>Is Codex getting dumber?</h1><p>Has Codex quality degraded? Codex Pulse flags missed instructions locally and helps you check for a possible model downgrade with Dubias and ModelTrace.</p>
 <div class="links"><a class="primary" href="#install">Install via Codex ↓</a><a href="#check">Diagnose a quality drop →</a></div></div>
 <figure><img src="./pulse-en.png" width="708" height="536" alt="Codex Pulse example with no quality warning and a matching model fingerprint"><figcaption>Example panel · simulated data</figcaption></figure>
 </section>
-<section id="check"><h2>How to check for Codex quality degradation</h2><div class="cases"><article><b>01</b><h3>Codex ignored an instruction</h3><p>Choose a condition you can verify. If you asked for JSON only, a Markdown code fence is a failure. Hover over a yellow or red badge for the reason. Green means no monitored rule fired.</p></article><article><b>02</b><h3>A coding task got worse</h3><p>Keep the commit, test command, model and reasoning effort fixed. Repeat the same task in a fresh chat and the original thread. Compare exit codes, missed requirements and diffs. If only the long thread fails, check its context for conflicting instructions.</p></article><article><b>03</b><h3>You suspect a model switch</h3><p>Record the selection, time and provider. Check your gateway logs if you use custom routing. Compare a fresh fingerprint separately. A new probe cannot identify which server handled a past reply.</p></article></div></section>
+<section id="check"><div class="topics"><a href="#check">Degraded performance</a><a href="#test">Getting dumber</a><a href="#fingerprint">Model downgrade</a></div><h2>How to check for a Codex quality regression</h2><div class="cases"><article><b>01</b><h3>Codex ignored an instruction</h3><p>Choose a condition you can verify. If you asked for JSON only, a Markdown code fence is a failure. Hover over a yellow or red badge for the reason. Green means no monitored rule fired.</p></article><article><b>02</b><h3>Codex got worse at coding</h3><p>Keep the commit, test command, model and reasoning effort fixed. Repeat the same task in a fresh chat and the original thread. Compare exit codes, missed requirements and diffs. If only the long thread fails, check its context for conflicting instructions.</p></article><article><b>03</b><h3>You suspect a model downgrade</h3><p>Record the selection, time and provider. Check your gateway logs if you use custom routing. Compare a fresh fingerprint separately. A new probe cannot identify which server handled a past reply.</p></article></div></section>
+<section id="test"><h2>Has Codex gotten worse? Try a repeatable test</h2><p>Use the same model and reasoning effort in a fresh chat and in the thread where Codex struggled. Paste the prompt below in each. Sending it uses your usual Codex quota.</p>
+<div class="copy"><code>Pulse check. From [17, 62, 35, 48, 91, 24, 53, 80], keep only odd numbers, triple each and sort in descending order. Return only a JSON array.</code><button type="button" aria-live="polite" hidden>Copy prompt</button></div>
+<strong>Expected JSON</strong> <code>[273, 159, 105, 51]</code>
+<p>Compare the values, order and format. A Markdown code block fails the JSON-only requirement. If the fresh chat passes and the long chat fails, repeat with a real task from the same commit before drawing conclusions. One missed instruction cannot establish a model downgrade.</p><a href="https://github.com/shaobeichen/codex-pulse/blob/main/plugins/codex-pulse/pulse.py">Inspect the example’s scoring rules ↗</a></section>
 <section id="fingerprint"><h2>Does a 94.1% fingerprint prove a model switch?</h2><p>No. In this example, 94.1% is the leading candidate’s relative weight within the Dubias library. Even an unlisted model can produce a high score. Response quality is evaluated separately.</p><p>In the 89-candidate Dubias holdout, both groups labeled GPT-6.2 Sol ranked Sol first. Both GPT-6.3 Astra groups ranked Astra first. All four carried an insufficient-evidence flag. With just 0/2 crossovers observed in each direction, the real-world error rate remains unknown.</p>
 <div class="links"><a href="https://github.com/Ikaleio/dubias/blob/fec1f13a4a747eddbe6b787dd07d4d70a6eb5c08/holdout/report/latest.md">Read the report ↗</a><a href="https://github.com/shaobeichen/codex-pulse/blob/main/scripts/check-holdout.py">Reproduce the counts ↗</a><a href="https://github.com/shaobeichen/codex-pulse/blob/main/docs/fingerprint.md">Scoring rules ↗</a></div></section>
 <section id="install"><h2>Install Codex Pulse</h2><ol><li>In the Codex desktop interface, choose Plugins → Add → Add marketplace. Paste this repository link.
 <div class="copy"><code>https://github.com/shaobeichen/codex-pulse.git</code><button type="button" aria-live="polite" hidden>Copy link</button></div></li>
-<li>Install Codex Pulse Installer from the Pulse marketplace. Start a new chat, type @, pick Install Codex Pulse and send “Install Codex Pulse on this computer.” Confirm the installation.</li></ol>
+<li>Install Codex Pulse Installer from the Pulse marketplace. Start a new chat, type @, pick Install Codex Pulse and send “Install Codex Pulse on this computer.” Confirm the installation. On Windows, choose your language in Setup.</li></ol>
 <div class="links"><a href="https://github.com/shaobeichen/codex-pulse/blob/main/README.md#installer">Illustrated instructions ↗</a><a href="https://github.com/shaobeichen/codex-pulse/releases/latest">Download for Mac or Windows ↗</a></div></section>
-<section id="faq"><h2>Common questions</h2><details><summary>Does Check now use quota?</summary><p>Yes. The signed-in Codex CLI sends three independent number prompts without chat history. Both scorers evaluate the same samples locally.</p></details><details><summary>Will it test my custom provider?</summary><p>The independent check ignores user configuration and may take a different route. Treat invalid samples, replays and conflicting rankings as inconclusive.</p></details><details><summary>Can I monitor ChatGPT in a browser or follow several chats?</summary><p>Pulse follows the most recently written local Codex main session. Parallel sessions can change which one appears. Browser chats are outside its scope.</p></details></section>
+<section id="faq"><h2>Why does Codex feel worse?</h2><details><summary>Has Codex been nerfed or dumbed down?</summary><p>A weaker answer alone cannot establish an intentional change. Compare the same task with a saved result from before the change. Record the model, reasoning effort, tool access and failing tests. Report the specific regression you can reproduce.</p></details><details><summary>Why is Codex getting dumber in long chats?</summary><p>Earlier requirements may be buried under later edits or affected by context compaction. Restate the acceptance criteria in a new chat and rerun the task from the same files. A recovery points to context as a factor.</p></details><details><summary>Has Codex performance degraded after an update?</summary><p>Separate slower responses from lower accuracy. Record time to completion and test results separately. Hold the repository, instructions and model settings constant. Without an earlier baseline, you can document a failure but cannot attribute it to the update.</p></details><details><summary>Why is Codex lazy or ignoring instructions to run tests?</summary><p>Ask for the exact test command, exit code and failing test names. Check the execution log for a real run. If permissions or dependencies blocked the command, resolve that first. Track skipped tests separately from failed tests.</p></details><details><summary>Is Codex degraded right now, or did the model change?</summary><p>Check the service status for an active incident and compare your selected model with available provider logs. Pulse monitors local replies. Its optional fingerprint measures a new sample and cannot identify the model behind an earlier reply.</p></details><details><summary>Does Check now use quota?</summary><p>Yes. The signed-in Codex CLI sends three independent number prompts without chat history. Both scorers evaluate the same samples locally.</p></details><details><summary>Will it test my custom provider?</summary><p>The independent check ignores user configuration and may take a different route. Treat invalid samples, replays and conflicting rankings as inconclusive.</p></details><details><summary>Can I monitor ChatGPT in a browser or follow several chats?</summary><p>Pulse follows the most recently written local Codex main session. Parallel sessions can change which one appears. Browser chats are outside its scope.</p></details><div class="links"><a href="https://status.openai.com/">Check OpenAI service status ↗</a></div></section>
 </main>
 <footer><span>Independent open-source project, unaffiliated with OpenAI. Windows is in preview.</span><a href="https://github.com/shaobeichen/codex-pulse/blob/main/LICENSE">GPL-2.0-only</a></footer>
 <script>
-const button = document.querySelector("button"), code = document.querySelector("code");
-if (navigator.clipboard) {
+for (const button of document.querySelectorAll(".copy button")) {
+  if (!navigator.clipboard) break;
+  const code = button.previousElementSibling, label = button.textContent;
   button.hidden = false;
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(code.textContent);
       button.textContent = "Copied";
-      setTimeout(() => button.textContent = "Copy link", 1800);
+      setTimeout(() => button.textContent = label, 1800);
     } catch {
       window.getSelection().selectAllChildren(code);
     }

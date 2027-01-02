@@ -15,11 +15,11 @@
   <a href="https://github.com/shaobeichen/codex-pulse/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/shaobeichen/codex-pulse?style=flat&amp;color=efb441"></a>
 </p>
 
-**Is Codex getting dumber?** Codex Pulse checks for missed instructions in local Codex replies. Hover over the badge beside the model name to see what went wrong, or click for details. Routine monitoring uses no extra requests. Choose **Check now** to compare model fingerprints.
+**Is Codex getting dumber?** If Codex quality has degraded, Codex Pulse helps you spot missed instructions in local replies on macOS and Windows. Hover over the badge beside the model name to see what went wrong, or click for details. Routine monitoring uses no extra requests. Choose **Check now** to compare model fingerprints.
 
 <p align="center">⭐ A star would make our day &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star on GitHub</a></p>
 
-<p align="center"><a href="https://shaobeichen.github.io/codex-pulse/#check">How to check for Codex quality degradation or a model downgrade</a></p>
+<p align="center"><a href="https://shaobeichen.github.io/codex-pulse/#check">Diagnose a quality regression</a> · <a href="https://shaobeichen.github.io/codex-pulse/#test">Try a repeatable Codex test</a></p>
 
 ## Preview
 
@@ -85,6 +85,14 @@ The Mac app is not notarized. The DMG includes [first-launch instructions](mac/F
 1. Open **Codex Pulse** from Applications. Dismiss the verification alert.
 2. Only if you trust the download from the [project release](https://github.com/shaobeichen/codex-pulse/releases), go to **Apple menu → System Settings → Privacy & Security** and scroll to **Security**.
 3. Next to **Codex Pulse**, click **Open Anyway** and confirm. If the option is missing, try opening the app again.
+
+## Has Codex been nerfed or dumbed down?
+
+If Codex got worse after an update, compare the same task on the same commit with the same model, reasoning effort and tool access. Record the test command, exit code and missed instructions. A slower reply and a failed test measure different things.
+
+- **Codex gets dumber in long chats.** Run the [same prompt with a known answer](https://shaobeichen.github.io/codex-pulse/#test) in a fresh chat and the original thread. Compare the values, order and output format.
+- **Codex is ignoring instructions or skipping tests.** Check the execution log for the command and its result. A missing dependency can prevent a test from running.
+- **You suspect a model downgrade.** Check routing records if available. A new fingerprint cannot identify the model that handled an earlier request.
 
 ## Reading a fingerprint check
 

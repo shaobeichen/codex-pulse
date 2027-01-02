@@ -43,3 +43,7 @@ summary {font-weight:650;cursor:pointer}
   #fingerprint {padding:24px 18px}
   .links {column-gap:16px}
 }
+.topics {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.topics a {background:#eaf7f3;padding:4px 12px;border-radius:16px;font-size:.86rem}
+.copy code {flex:1 1 26rem;min-width:0;white-space:pre-wrap}
+#test .copy {max-width:85ch}

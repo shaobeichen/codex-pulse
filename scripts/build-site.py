@@ -26,15 +26,22 @@ def page(k):
                   (' aria-current="page"' if key == k else '') + f'>{name}</a>'
                   for key, (code, name, _) in LANG.items())
     alternates = "\n".join(f'<link rel="alternate" hreflang="{tag}" href="{link}">' for tag, link in ALT.items())
+    tags = "".join(f'<a href="#{section}">{escape(label)}</a>'
+                   for section, label in zip(("check", "test", "fingerprint"), p["tags"]))
     schema = {"@context": "https://schema.org", "@graph": [
-        {"@type": "SoftwareApplication", "name": "Codex Pulse", "url": url,
-         "description": p["intro"], "inLanguage": lang, "applicationCategory": "DeveloperApplication",
+        {"@type": "SoftwareApplication", "@id": BASE + "#app", "name": "Codex Pulse", "url": url,
+         "description": p["intro"], "keywords": p["tags"], "inLanguage": lang, "applicationCategory": "DeveloperApplication",
          "operatingSystem": ["macOS 13+", "Windows 10/11 x64 (preview)"],
          "screenshot": BASE + image, "license": REPO + "/blob/main/LICENSE",
          "downloadUrl": REPO + "/releases/latest", "sameAs": REPO},
         {"@type": "FAQPage", "inLanguage": lang, "url": url + "#faq", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
-            for q, a in p["questions"]]}]}
+            for q, a in p["questions"]]},
+        {"@type": "TechArticle", "headline": p["example"], "url": url + "#test",
+         "inLanguage": lang, "keywords": p["tags"], "about": {"@id": BASE + "#app"},
+         "articleBody": " ".join([p["exampleIntro"], p["prompt"], p["expected"],
+                                  "[273, 159, 105, 51]", p["interpret"]]),
+         "citation": REPO + "/blob/main/plugins/codex-pulse/pulse.py"}]}
     cases = "".join(f'<article><b>0{i}</b><h3>{title}</h3><p>{body}</p></article>'
                     for i, (title, body) in enumerate(p["cases"], 1))
     faq = "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in p["questions"])
@@ -71,25 +78,30 @@ def page(k):
 <div class="links"><a class="primary" href="#install">{p["start"]} ↓</a><a href="#check">{p["guide"]} →</a></div></div>
 <figure><img src="{prefix}{image}" width="708" height="536" alt="{p["alt"]}"><figcaption>{p["caption"]}</figcaption></figure>
 </section>
-<section id="check"><h2>{p["check"]}</h2><div class="cases">{cases}</div></section>
+<section id="check"><div class="topics">{tags}</div><h2>{p["check"]}</h2><div class="cases">{cases}</div></section>
+<section id="test"><h2>{p["example"]}</h2><p>{p["exampleIntro"]}</p>
+<div class="copy"><code>{escape(p["prompt"])}</code><button type="button" aria-live="polite" hidden>{p["copyPrompt"]}</button></div>
+<strong>{p["expected"]}</strong> <code>[273, 159, 105, 51]</code>
+<p>{p["interpret"]}</p><a href="{REPO}/blob/main/plugins/codex-pulse/pulse.py">{p["ref"]} ↗</a></section>
 <section id="fingerprint"><h2>{p["evidence"]}</h2><p>{p["answer"]}</p><p>{p["study"]}</p>
 <div class="links"><a href="{REPORT}">{p["report"]} ↗</a><a href="{REPO}/blob/main/scripts/check-holdout.py">{p["reproduce"]} ↗</a><a href="{REPO}/blob/main/docs/fingerprint.md">{p["method"]} ↗</a></div></section>
 <section id="install"><h2>{p["install"]}</h2><ol><li>{p["steps"][0]}
 <div class="copy"><code>{REPO}.git</code><button type="button" aria-live="polite" hidden>{p["copy"]}</button></div></li>
 <li>{p["steps"][1]}</li></ol>
 <div class="links"><a href="{REPO}/blob/main/{readme}#installer">{p["tutorial"]} ↗</a><a href="{REPO}/releases/latest">{p["direct"]} ↗</a></div></section>
-<section id="faq"><h2>{p["faq"]}</h2>{faq}</section>
+<section id="faq"><h2>{p["faq"]}</h2>{faq}<div class="links"><a href="https://status.openai.com/">{p["status"]} ↗</a></div></section>
 </main>
 <footer><span>{p["note"]}</span><a href="{REPO}/blob/main/LICENSE">GPL-2.0-only</a></footer>
 <script>
-const button = document.querySelector("button"), code = document.querySelector("code");
-if (navigator.clipboard) {{
+for (const button of document.querySelectorAll(".copy button")) {{
+  if (!navigator.clipboard) break;
+  const code = button.previousElementSibling, label = button.textContent;
   button.hidden = false;
   button.onclick = async () => {{
     try {{
       await navigator.clipboard.writeText(code.textContent);
       button.textContent = "{p['done']}";
-      setTimeout(() => button.textContent = "{p['copy']}", 1800);
+      setTimeout(() => button.textContent = label, 1800);
     }} catch {{
       window.getSelection().selectAllChildren(code);
     }}

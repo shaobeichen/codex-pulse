@@ -29,6 +29,24 @@ class SiteTest(unittest.TestCase):
                 readme = ROOT / site['LANG'][key][2]
                 self.assertIn(url + '#check', readme.read_text(encoding='utf8'))
 
+    def test_examples_use_real_pulse_rules(self):
+        rules = runpy.run_path(str(ROOT / "plugins/codex-pulse/pulse.py"))
+        for key in site["LANG"]:
+            with self.subTest(language=key):
+                content = json.loads((ROOT / f"scripts/site/{key}.json").read_text("utf8"))
+                page = site["page"](key)
+                example = page.split('<section id="test">')[1].split('</section>')[0]
+                answer = example.split('<code>')[-1].split('</code>')[0]
+                self.assertIn(content['prompt'], example)
+                checks = rules["rules_for"](content["prompt"])
+                self.assertIn("probe", checks)
+                self.assertFalse(rules["violations"](checks, answer))
+                self.assertTrue(rules["violations"](checks, "[]"))
+                for tag in content["tags"]:
+                    self.assertIn(f">{tag}</a>", page)
+                self.assertIn('<code>' + site["REPO"] + '.git</code>', page)
+                self.assertIn('id="test"', page)
+
     def test_discovery(self):
         locations = ET.parse(DOCS / 'sitemap.xml').findall('.//{*}loc')
         self.assertCountEqual([loc.text for loc in locations], site['URLS'].values())

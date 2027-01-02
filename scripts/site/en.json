@@ -1,18 +1,88 @@
 {
-  "title":"Is Codex getting dumber? Check quality drops and model changes | Codex Pulse",
-  "heading":"Is Codex getting dumber?",
-  "intro":"Codex Pulse flags missed instructions on your computer without extra requests. If you suspect a model downgrade, compare a fresh sample with Dubias and ModelTrace in one click.",
-  "start":"Install via Codex", "guide":"Diagnose a quality drop", "caption":"Example panel · simulated data", "alt":"Codex Pulse example with no quality warning and a matching model fingerprint",
-  "install":"Install Codex Pulse", "copy":"Copy link", "done":"Copied",
-  "steps":["In the Codex desktop interface, choose Plugins → Add → Add marketplace. Paste this repository link.","Install Codex Pulse Installer from the Pulse marketplace. Start a new chat, type @, pick Install Codex Pulse and send “Install Codex Pulse on this computer.” Confirm the installation."],
-  "tutorial":"Illustrated instructions", "direct":"Download for Mac or Windows",
-  "check":"How to check for Codex quality degradation",
-  "cases":[["Codex ignored an instruction","Choose a condition you can verify. If you asked for JSON only, a Markdown code fence is a failure. Hover over a yellow or red badge for the reason. Green means no monitored rule fired."],["A coding task got worse","Keep the commit, test command, model and reasoning effort fixed. Repeat the same task in a fresh chat and the original thread. Compare exit codes, missed requirements and diffs. If only the long thread fails, check its context for conflicting instructions."],["You suspect a model switch","Record the selection, time and provider. Check your gateway logs if you use custom routing. Compare a fresh fingerprint separately. A new probe cannot identify which server handled a past reply."]],
-  "evidence":"Does a 94.1% fingerprint prove a model switch?",
-  "answer":"No. In this example, 94.1% is the leading candidate’s relative weight within the Dubias library. Even an unlisted model can produce a high score. Response quality is evaluated separately.",
-  "study":"In the 89-candidate Dubias holdout, both groups labeled GPT-6.2 Sol ranked Sol first. Both GPT-6.3 Astra groups ranked Astra first. All four carried an insufficient-evidence flag. With just 0/2 crossovers observed in each direction, the real-world error rate remains unknown.",
-  "report":"Read the report", "reproduce":"Reproduce the counts", "method":"Scoring rules",
-  "faq":"Common questions",
-  "questions":[["Does Check now use quota?","Yes. The signed-in Codex CLI sends three independent number prompts without chat history. Both scorers evaluate the same samples locally."],["Will it test my custom provider?","The independent check ignores user configuration and may take a different route. Treat invalid samples, replays and conflicting rankings as inconclusive."],["Can I monitor ChatGPT in a browser or follow several chats?","Pulse follows the most recently written local Codex main session. Parallel sessions can change which one appears. Browser chats are outside its scope."]],
-  "note":"Independent open-source project, unaffiliated with OpenAI. Windows is in preview."
+  "title": "Is Codex getting dumber? Check for degraded answers | Codex Pulse",
+  "heading": "Is Codex getting dumber?",
+  "intro": "Has Codex quality degraded? Codex Pulse flags missed instructions locally and helps you check for a possible model downgrade with Dubias and ModelTrace.",
+  "start": "Install via Codex",
+  "guide": "Diagnose a quality drop",
+  "caption": "Example panel · simulated data",
+  "alt": "Codex Pulse example with no quality warning and a matching model fingerprint",
+  "install": "Install Codex Pulse",
+  "copy": "Copy link",
+  "done": "Copied",
+  "steps": [
+    "In the Codex desktop interface, choose Plugins → Add → Add marketplace. Paste this repository link.",
+    "Install Codex Pulse Installer from the Pulse marketplace. Start a new chat, type @, pick Install Codex Pulse and send “Install Codex Pulse on this computer.” Confirm the installation. On Windows, choose your language in Setup."
+  ],
+  "tutorial": "Illustrated instructions",
+  "direct": "Download for Mac or Windows",
+  "check": "How to check for a Codex quality regression",
+  "cases": [
+    [
+      "Codex ignored an instruction",
+      "Choose a condition you can verify. If you asked for JSON only, a Markdown code fence is a failure. Hover over a yellow or red badge for the reason. Green means no monitored rule fired."
+    ],
+    [
+      "Codex got worse at coding",
+      "Keep the commit, test command, model and reasoning effort fixed. Repeat the same task in a fresh chat and the original thread. Compare exit codes, missed requirements and diffs. If only the long thread fails, check its context for conflicting instructions."
+    ],
+    [
+      "You suspect a model downgrade",
+      "Record the selection, time and provider. Check your gateway logs if you use custom routing. Compare a fresh fingerprint separately. A new probe cannot identify which server handled a past reply."
+    ]
+  ],
+  "evidence": "Does a 94.1% fingerprint prove a model switch?",
+  "answer": "No. In this example, 94.1% is the leading candidate’s relative weight within the Dubias library. Even an unlisted model can produce a high score. Response quality is evaluated separately.",
+  "study": "In the 89-candidate Dubias holdout, both groups labeled GPT-6.2 Sol ranked Sol first. Both GPT-6.3 Astra groups ranked Astra first. All four carried an insufficient-evidence flag. With just 0/2 crossovers observed in each direction, the real-world error rate remains unknown.",
+  "report": "Read the report",
+  "reproduce": "Reproduce the counts",
+  "method": "Scoring rules",
+  "faq": "Why does Codex feel worse?",
+  "questions": [
+    [
+      "Has Codex been nerfed or dumbed down?",
+      "A weaker answer alone cannot establish an intentional change. Compare the same task with a saved result from before the change. Record the model, reasoning effort, tool access and failing tests. Report the specific regression you can reproduce."
+    ],
+    [
+      "Why is Codex getting dumber in long chats?",
+      "Earlier requirements may be buried under later edits or affected by context compaction. Restate the acceptance criteria in a new chat and rerun the task from the same files. A recovery points to context as a factor."
+    ],
+    [
+      "Has Codex performance degraded after an update?",
+      "Separate slower responses from lower accuracy. Record time to completion and test results separately. Hold the repository, instructions and model settings constant. Without an earlier baseline, you can document a failure but cannot attribute it to the update."
+    ],
+    [
+      "Why is Codex lazy or ignoring instructions to run tests?",
+      "Ask for the exact test command, exit code and failing test names. Check the execution log for a real run. If permissions or dependencies blocked the command, resolve that first. Track skipped tests separately from failed tests."
+    ],
+    [
+      "Is Codex degraded right now, or did the model change?",
+      "Check the service status for an active incident and compare your selected model with available provider logs. Pulse monitors local replies. Its optional fingerprint measures a new sample and cannot identify the model behind an earlier reply."
+    ],
+    [
+      "Does Check now use quota?",
+      "Yes. The signed-in Codex CLI sends three independent number prompts without chat history. Both scorers evaluate the same samples locally."
+    ],
+    [
+      "Will it test my custom provider?",
+      "The independent check ignores user configuration and may take a different route. Treat invalid samples, replays and conflicting rankings as inconclusive."
+    ],
+    [
+      "Can I monitor ChatGPT in a browser or follow several chats?",
+      "Pulse follows the most recently written local Codex main session. Parallel sessions can change which one appears. Browser chats are outside its scope."
+    ]
+  ],
+  "note": "Independent open-source project, unaffiliated with OpenAI. Windows is in preview.",
+  "tags": [
+    "Degraded performance",
+    "Getting dumber",
+    "Model downgrade"
+  ],
+  "example": "Has Codex gotten worse? Try a repeatable test",
+  "exampleIntro": "Use the same model and reasoning effort in a fresh chat and in the thread where Codex struggled. Paste the prompt below in each. Sending it uses your usual Codex quota.",
+  "copyPrompt": "Copy prompt",
+  "prompt": "Pulse check. From [17, 62, 35, 48, 91, 24, 53, 80], keep only odd numbers, triple each and sort in descending order. Return only a JSON array.",
+  "expected": "Expected JSON",
+  "interpret": "Compare the values, order and format. A Markdown code block fails the JSON-only requirement. If the fresh chat passes and the long chat fails, repeat with a real task from the same commit before drawing conclusions. One missed instruction cannot establish a model downgrade.",
+  "status": "Check OpenAI service status",
+  "ref": "Inspect the example’s scoring rules"
 }

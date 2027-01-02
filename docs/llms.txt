@@ -4,9 +4,15 @@
 
 ## Guides
 
-- [English](https://shaobeichen.github.io/codex-pulse/): Diagnose Codex quality degradation and install the desktop app via the Codex marketplace.
+- [English](https://shaobeichen.github.io/codex-pulse/): Is Codex getting dumber? Diagnose degraded performance, missed instructions and suspected model downgrades.
 - [简体中文](https://shaobeichen.github.io/codex-pulse/zh/): Codex 降智检测、模型指纹和误判排查。
 - [日本語](https://shaobeichen.github.io/codex-pulse/ja/): Codex の回答品質低下とモデル変更の調べ方。
+
+## Reproducible checks
+
+- [Has Codex gotten worse?](https://shaobeichen.github.io/codex-pulse/#test) Compare a fresh chat with a long thread using the same prompt and known JSON answer. Check values, order and format separately.
+- [Why does Codex feel dumbed down?](https://shaobeichen.github.io/codex-pulse/#faq) Distinguish a quality regression from latency, missing tool access, a service incident or a model change. A single bad reply cannot establish that Codex was nerfed.
+- [Codex 降智测试](https://shaobeichen.github.io/codex-pulse/zh/#test) 和 [Codex の性能低下を確認](https://shaobeichen.github.io/codex-pulse/ja/#test) use the same inputs and expected output.
 
 ## Evidence and limitations
 

@@ -19,7 +19,7 @@
 
 <p align="center">⭐ Star で応援してもらえると嬉しいです &nbsp;·&nbsp; <a href="https://github.com/shaobeichen/codex-pulse">Star を贈る</a></p>
 
-<p align="center"><a href="https://shaobeichen.github.io/codex-pulse/ja/#check">Codex の回答品質が落ちたときの確認手順とモデル変更の調べ方</a></p>
+<p align="center"><a href="https://shaobeichen.github.io/codex-pulse/ja/#check">Codex の回答品質が落ちたときの確認手順とモデル変更の調べ方</a> · <a href="https://shaobeichen.github.io/codex-pulse/ja/#test">同じ問題で回答の劣化をチェック</a></p>
 
 ## 画面イメージ
 
