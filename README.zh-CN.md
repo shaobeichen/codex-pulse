@@ -7,7 +7,7 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.7-3268d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.8-3268d4"></a>
   <a href="LICENSE"><img alt="GPL-2.0-only" src="https://img.shields.io/badge/license-GPL--2.0--only-217a65"></a>
   <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
@@ -55,7 +55,7 @@ https://github.com/shaobeichen/codex-pulse.git
 #### 3–4　安装并运行安装器
 
 3. 在 **Pulse** 市场搜索 **Codex Pulse Installer**，点击 **安装**。
-4. **新建对话**，在输入框键入 `@`，选择 **Install Codex Pulse** 技能，发送「请帮我安装 Codex Pulse」。按提示确认下载和安装。Windows 上请跟着安装向导完成最后一步。
+4. **新建对话**，在输入框键入 `@`，选择 **Install Codex Pulse** 技能，发送「请帮我安装 Codex Pulse」。按提示确认下载和安装。Windows 会弹出语言选择框，确认「简体中文」后按向导完成安装。
 
 ![操作示意图，安装 Codex Pulse Installer 后在新聊天中选择 Install Codex Pulse](docs/installer-zh.svg)
 
@@ -73,6 +73,8 @@ https://github.com/shaobeichen/codex-pulse.git
 | --- | --- | --- |
 | macOS 13+ · Apple 芯片 / Intel | [**下载 DMG**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | 打开 DMG，将 **Codex Pulse** 拖到 **Applications（应用程序）**，再从那里打开它。 |
 | Windows 10 / 11 · x64 预览版 | [**下载 EXE**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | 双击 **Codex-Pulse-Setup.exe**，按向导完成安装。以后可从开始菜单打开。 |
+
+**Windows 语言选择**　安装向导会根据系统显示语言预选。需要改成中文时，在第一个窗口选择 **简体中文**。已安装的用户请先退出 Codex Pulse，再运行上方的 EXE 选择语言，无需卸载。
 
 Windows 安装包未签名，首次运行可能出现系统提示。
 
@@ -102,6 +104,6 @@ Mac 版尚未经过 Apple 公证。DMG 内附有[首次打开说明](mac/First-O
 - **会话范围**　浮标跟踪最近写入本地日志的 Codex 主会话。并行工作时可能切换到其他会话，普通 ChatGPT 网页不在监测范围内。
 - **额度与隐私**　日常监测在本机读取 `$CODEX_HOME/sessions`，默认目录为 `~/.codex/sessions`。聊天和密钥不会发给指纹项目。一键检测仅支持指纹库内的 OpenAI GPT 模型，独立请求忽略用户配置，可能与自定义代理走不同路由，无法证明之前的回答由哪个模型生成。
 - **菜单与设置**　「更多功能」可暂停监测或开关浮标。Mac 右键点击菜单栏图标可管理登录时启动、打开[设置](docs/settings-zh.png)或退出。浮标可手动拖动，只有自动定位需要[辅助功能权限](docs/guide-zh.png)。
-- **语言**　跟随系统显示简体中文、英语或日语。其他语言默认显示英语。
+- **语言**　默认跟随系统显示简体中文、英语或日语。其他语言默认显示英语。
 
 [源代码与构建脚本](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Source.zip) · [GPL-2.0-only](LICENSE) · [第三方声明](NOTICE)

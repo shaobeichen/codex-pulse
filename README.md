@@ -7,7 +7,7 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.7-3268d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.8-3268d4"></a>
   <a href="LICENSE"><img alt="GPL-2.0-only" src="https://img.shields.io/badge/license-GPL--2.0--only-217a65"></a>
   <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
@@ -55,7 +55,7 @@ https://github.com/shaobeichen/codex-pulse.git
 #### 3–4　Install and run the installer
 
 3. In the **Pulse** marketplace, search for **Codex Pulse Installer** and select **Install**.
-4. Open a **new chat**, type `@` in the composer, select **Install Codex Pulse** and send “Install Codex Pulse on this computer.” Approve the download and installation when prompted. On Windows, follow the Setup wizard to finish.
+4. Open a **new chat**, type `@` in the composer, select **Install Codex Pulse** and send “Install Codex Pulse on this computer.” Approve the download and installation when prompted. On Windows, select the language in the first Setup dialog and finish installation.
 
 ![Illustration of Codex Pulse Installer and the Install Codex Pulse skill in a new chat](docs/installer-en.svg)
 
@@ -73,6 +73,8 @@ If you don’t see **Add marketplace**, download the same desktop app below. Cho
 | --- | --- | --- |
 | macOS 13+ · Apple silicon / Intel | [**Download DMG**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | Open the DMG, drag **Codex Pulse** into **Applications** and open it from there. |
 | Windows 10 / 11 · x64 preview | [**Download EXE**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | Double-click **Codex-Pulse-Setup.exe** and follow Setup. Reopen the app from the Start menu. |
+
+**Windows language selection.** Setup preselects the Windows display language when supported. Choose English, 简体中文 or 日本語 in the first dialog. To change the app language later, quit Pulse and run the EXE above again. No uninstall is needed.
 
 The Windows installer is unsigned and may trigger a system warning.
 
@@ -102,6 +104,6 @@ The **94.1%** example shows the top candidate’s relative weight in the Dubias 
 - **Session scope.** Pulse follows the most recently written local Codex main session. Parallel work can change which session appears. Browser chats on ChatGPT are outside its scope.
 - **Privacy and quota.** Monitoring reads `$CODEX_HOME/sessions` locally, typically `~/.codex/sessions`. Pulse sends neither chats nor keys to the fingerprint projects. Active checks require an OpenAI GPT model in the reference bank. The independent CLI request ignores user configuration, so custom proxy routing may differ. A probe cannot identify the server behind an earlier reply.
 - **Controls.** Use More options to pause monitoring or hide the badge. On Mac, right-click the menu bar icon to toggle Open at Login, open [Settings](docs/settings-en.png) or quit. Drag the badge to move it. Only automatic positioning needs [Accessibility](docs/guide-en.png).
-- **Language.** Pulse follows the system language and supports English, Simplified Chinese and Japanese. Other languages default to English.
+- **Language.** By default, Pulse follows the system language and supports English, Simplified Chinese and Japanese. Other languages default to English.
 
 [Source and build scripts](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Source.zip) · [GPL-2.0-only](LICENSE) · [Third-party notices](NOTICE)

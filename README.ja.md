@@ -7,7 +7,7 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.7-3268d4"></a>
+  <a href="https://github.com/shaobeichen/codex-pulse/releases/latest"><img alt="Desktop version" src="https://img.shields.io/badge/desktop-v0.7.8-3268d4"></a>
   <a href="LICENSE"><img alt="GPL-2.0-only" src="https://img.shields.io/badge/license-GPL--2.0--only-217a65"></a>
   <a href="#download"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-253552?logo=apple"></a>
   <a href="#download"><img alt="Windows 10/11 preview" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20preview-0078d4"></a>
@@ -55,7 +55,7 @@ https://github.com/shaobeichen/codex-pulse.git
 #### 3–4　インストーラーを追加して実行
 
 3. **Pulse** マーケットプレイスで **Codex Pulse Installer** を検索し、**インストール** をクリックします。
-4. **新しいチャット** を開き、入力欄に `@` を入力します。**Install Codex Pulse** スキルを選び、「このパソコンに Codex Pulse をインストールして」と送ります。ダウンロードとインストールを承認し、Windows ではセットアップ画面の案内に従います。
+4. **新しいチャット** を開き、入力欄に `@` を入力します。**Install Codex Pulse** スキルを選び、「このパソコンに Codex Pulse をインストールして」と送ります。ダウンロードとインストールを承認し、Windows では最初に「日本語」を選び、セットアップを完了します。
 
 ![Codex Pulse Installer を追加し、新しいチャットで Install Codex Pulse を選ぶ操作例](docs/installer-ja.svg)
 
@@ -73,6 +73,8 @@ https://github.com/shaobeichen/codex-pulse.git
 | --- | --- | --- |
 | macOS 13 以降 · Apple シリコン / Intel | [**DMG をダウンロード**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse.dmg) | DMG を開き、**Codex Pulse** を **Applications（アプリケーション）** にドラッグし、そこから起動します。 |
 | Windows 10 / 11 · x64 プレビュー版 | [**EXE をダウンロード**](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Setup.exe) | **Codex-Pulse-Setup.exe** をダブルクリックして案内に従います。次回からスタートメニューで起動できます。 |
+
+**Windows の言語選択**　対応する言語がある場合は Windows の表示言語が初期選択されます。最初の画面で「日本語」を選択してください。言語を変更するには、Pulse を終了して上の EXE を再実行します。アンインストールは不要です。
 
 Windows 版は未署名のため、起動時に警告が表示される場合があります。
 
@@ -102,6 +104,6 @@ Mac 版は Apple の公証を受けていません。DMG にも[初回起動の�
 - **対象の会話**　ローカルに最後に書き込まれた Codex のメインセッションを監視します。並行作業中は表示対象が切り替わる場合があります。ブラウザー版 ChatGPT は対象外です。
 - **利用枠とプライバシー**　通常の監視では端末内の `$CODEX_HOME/sessions`（既定は `~/.codex/sessions`）を読みます。会話や鍵を指紋プロジェクトへ送信しません。単発検査は参照データに含まれる OpenAI の GPT モデルに対応します。独立した CLI リクエストはユーザー設定を読み込まないため、独自プロキシと経路が異なることがあります。過去の回答を生成したモデルの特定はできません。
 - **操作**　「その他の機能」で監視を一時停止したりアイコンを非表示にしたりできます。Mac ではメニューバーを右クリックしてログイン時の起動、[設定](docs/settings-ja.png)、終了を選べます。アイコンはドラッグで移動でき、自動配置だけに[アクセシビリティの許可](docs/guide-ja.png)が必要です。
-- **表示言語**　システムに合わせて日本語、簡体字中国語、英語を表示します。その他の言語では英語になります。
+- **表示言語**　初期設定ではシステムに合わせて日本語、簡体字中国語、英語を表示します。その他の言語では英語になります。
 
 [ソースとビルド手順](https://github.com/shaobeichen/codex-pulse/releases/latest/download/Codex-Pulse-Source.zip) · [GPL-2.0-only](LICENSE) · [第三者の権利表示](NOTICE)

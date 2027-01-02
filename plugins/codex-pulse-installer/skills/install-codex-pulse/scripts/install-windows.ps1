@@ -3,8 +3,8 @@
     [string]$UICulture = [System.Globalization.CultureInfo]::CurrentUICulture.Name
 )
 $ErrorActionPreference = 'Stop'
-$url = 'https://github.com/shaobeichen/codex-pulse/releases/download/v0.7.7/Codex-Pulse-Setup.exe'
-$expected = '321050cc3fcd025dbe88dd3f3cc22c50e38e5648655061ec29f4890f0a289e18'
+$url = 'https://github.com/shaobeichen/codex-pulse/releases/download/v0.7.8/Codex-Pulse-Setup.exe'
+$expected = '5d61ecb12c167a1ee2a019937465aa8fb07697a8c3e5d6c28a45a38fb9ef47b8'
 
 # Keep UTF-8 BOM for Windows PowerShell 5.1 on non-English Windows.
 $language = switch -Regex ($UICulture) {

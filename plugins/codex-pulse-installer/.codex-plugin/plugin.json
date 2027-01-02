@@ -1,11 +1,11 @@
 {
   "name": "codex-pulse-installer",
-  "version": "0.7.7",
+  "version": "0.7.8",
   "description": "Install the Codex Pulse desktop badge on macOS or Windows on explicit request.",
   "interface": {
     "displayName": "Codex Pulse Installer",
-    "shortDescription": "Install the desktop badge",
-    "longDescription": "安装 Codex Pulse 桌面浮标。Select the installation skill to install the desktop app. No monitoring hooks or MCP server.",
+    "shortDescription": "安装桌面浮标 · Install Pulse · インストール",
+    "longDescription": "安装 Codex Pulse 桌面浮标。Windows 安装时可选择简体中文。Install on Windows or macOS. Windows では日本語を選択できます。",
     "category": "Productivity",
     "composerIcon": "./assets/pulse.png",
     "logo": "./assets/pulse.png",

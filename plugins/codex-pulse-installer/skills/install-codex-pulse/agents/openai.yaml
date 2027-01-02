@@ -1,6 +1,6 @@
 interface:
   display_name: "Install Codex Pulse"
-  short_description: "Install the local desktop badge"
+  short_description: "安装桌面浮标 · Install Pulse · インストール"
   default_prompt: "Use $codex-pulse-installer:install-codex-pulse to install Codex Pulse on this computer."
 policy:
   allow_implicit_invocation: false
