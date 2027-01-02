@@ -7,11 +7,11 @@ try {
     $env:LOCALAPPDATA = $temp
     $folder = New-Item -ItemType Directory -Path "$temp/Programs/Codex Pulse" -Force
     New-Item -ItemType File -Path "$folder/Codex Pulse.exe" | Out-Null
-    function Get-UICulture { return $script:mockCulture }
+    $systemMessage = & $installer
+    if (!$systemMessage) { throw 'No default language message' }
     $checks = @{ 'zh-CN' = '已安装'; 'zh-TW' = '已安装'; 'ja-JP' = 'すでに'; 'en-US' = 'already installed'; 'fr-FR' = 'already installed' }
     foreach ($name in $checks.Keys) {
-        $script:mockCulture = [System.Globalization.CultureInfo]::GetCultureInfo($name)
-        $message = (& $installer) -join ' '
+        $message = (& $installer -UICulture $name) -join ' '
         Write-Host "$name -> $message"
         if (!$message.Contains($checks[$name])) { throw "Wrong message for $name. Expected $($checks[$name]), got $message" }
     }

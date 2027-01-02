@@ -1,10 +1,17 @@
-﻿param([switch]$CheckOnly)
+﻿param(
+    [switch]$CheckOnly,
+    [string]$UICulture = [System.Globalization.CultureInfo]::CurrentUICulture.Name
+)
 $ErrorActionPreference = 'Stop'
 $url = 'https://github.com/shaobeichen/codex-pulse/releases/download/v0.7.7/Codex-Pulse-Setup.exe'
 $expected = '321050cc3fcd025dbe88dd3f3cc22c50e38e5648655061ec29f4890f0a289e18'
 
 # Keep UTF-8 BOM for Windows PowerShell 5.1 on non-English Windows.
-$language = (Get-UICulture).TwoLetterISOLanguageName
+$language = switch -Regex ($UICulture) {
+    '^zh([-_]|$)' { 'zh' }
+    '^ja([-_]|$)' { 'ja' }
+    default { 'en' }
+}
 $messages = @{
     en = @{
         unsupported = '64-bit Windows is required.'
@@ -40,7 +47,6 @@ $messages = @{
         installed = 'インストール先'
     }
 }
-if (!$messages.ContainsKey($language)) { $language = 'en' }
 $msg = $messages[$language]
 if (![Environment]::Is64BitOperatingSystem) { throw $msg.unsupported }
 $dest = Join-Path $env:LOCALAPPDATA 'Programs\Codex Pulse'
