@@ -49,7 +49,10 @@ class InstallerTest(unittest.TestCase):
 
     def test_windows_language_and_launch(self):
         setup = (ROOT / "windows/installer.iss").read_text("utf8")
-        self.assertIn(r"compiler:Languages\ChineseSimplified.isl", setup)
+        self.assertIn(r"windows\languages\ChineseSimplified.isl", setup)
+        chinese = (ROOT / "windows/languages/ChineseSimplified.isl").read_text("utf8")
+        for value in ("LanguageName=简体中文", "LanguageID=$0804", "LaunchProgram=运行 %1"):
+            self.assertIn(value, chinese)
         self.assertIn(r"compiler:Languages\Japanese.isl", setup)
         self.assertIn("LanguageDetectionMethod=uilanguage", setup)
         self.assertIn("UsePreviousLanguage=no", setup)

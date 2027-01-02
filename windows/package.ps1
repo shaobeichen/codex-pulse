@@ -20,6 +20,7 @@ $runtime = 'dist/Codex Pulse/_internal'
 Copy-Item LICENSE,NOTICE 'dist/Codex Pulse/'
 Copy-Item vendor/TclTk/Tcl-LICENSE,vendor/TclTk/Tk-LICENSE $runtime
 $node = (Get-Command node.exe).Source
+Copy-Item windows/languages/LICENSE.txt "$runtime/Inno-Setup-LICENSE.txt"
 Copy-Item $node "$runtime/node.exe"
 Copy-Item (Join-Path (Split-Path $node) 'LICENSE') "$runtime/node-LICENSE.txt"
 Copy-Item (Join-Path (python -c 'import sys;print(sys.base_prefix)') 'LICENSE.txt') "$runtime/python-LICENSE.txt"
