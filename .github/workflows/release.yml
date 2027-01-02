@@ -6,6 +6,7 @@ on:
       - '.github/workflows/release.yml'
       - 'mac/**'
       - 'windows/**'
+      - 'tests/installer-languages.ps1'
       - 'shared/**'
 permissions:
   contents: read

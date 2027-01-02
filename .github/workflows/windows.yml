@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'windows/**'
+      - 'tests/installer-languages.ps1'
       - 'shared/**'
       - 'vendor/ModelTrace/**'
       - 'vendor/Dubias/**'
@@ -37,6 +38,9 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
+      - name: Verify localized installer messages
+        shell: powershell
+        run: ./tests/installer-languages.ps1
       - name: Validate the public download using the plugin installer
         shell: powershell
         run: |
