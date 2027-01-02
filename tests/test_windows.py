@@ -53,7 +53,24 @@ class WindowsMonitor(unittest.TestCase):
         s.prompt("普通请求")
         self.assertIsNone(s.expected)
         s.settings({"model":"b"})
-        self.assertIn("模型",s.notice)
+        self.assertEqual(s.notice, "changed")
+
+    def test_translated_notices_survive_format_check(self):
+        from unittest.mock import patch
+        for lang in ("en", "zh", "ja"):
+            with self.subTest(lang=lang), patch("windows.monitor.LANG", lang):
+                s = Session()
+                s.begin("a")
+                s.prompt("Return only JSON.")
+                s.ingest({"type":"compacted", "payload":{}})
+                s.finish("{}", None)
+                self.assertEqual(s.status()[2], TRANSLATIONS["compact"][lang])
+                s.begin("b")
+                s.finish("", None)
+                self.assertEqual(s.status()[2], TRANSLATIONS["empty"][lang])
+                s.begin("c")
+                s.ingest({"type":"event_msg","payload":{"type":"turn_aborted"}})
+                self.assertEqual(s.status()[2], TRANSLATIONS["error"][lang])
 
     def test_grades_and_locale(self):
         s = Session()

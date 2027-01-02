@@ -321,7 +321,10 @@ if __name__ == "__main__":
     if "--smoke" in sys.argv:
         from unittest.mock import patch
         if getattr(sys, "frozen", False):
-            from monitor import score
+            from monitor import score, LANG
+            expected = os.environ.get("PULSE_SMOKE_EXPECT_LANGUAGE")
+            if expected:
+                assert LANG == expected, (LANG, expected)
             samples = [dict(count=n,text=str([(37*j+i)%355+1 for j in range(n)]))
                        for i,n in enumerate((307,319,331))]
             assert score(dict(model="gpt-6.3-astra",samples=samples))["model"]

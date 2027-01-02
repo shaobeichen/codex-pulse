@@ -25,7 +25,23 @@ else:
     _spec = importlib.util.spec_from_file_location("rules", ROOT / "plugins/codex-pulse/pulse.py")
     rules = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(rules)
-LANG = rules.language()
+
+
+def desktop_language():
+    # PULSE_LANGUAGE is also used by CI and by portable installations.
+    if sys.platform == "win32" and BUNDLED and not os.environ.get("PULSE_LANGUAGE"):
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\shaobeichen\Codex Pulse") as key:
+                selected = winreg.QueryValueEx(key, "Language")[0]
+            if selected in ("zh", "ja", "en"):
+                return selected
+        except OSError:
+            pass
+    return rules.language()
+
+
+LANG = desktop_language()
 PROMPTS = {**TEMPLATES, **TEMPLATES.get(LANG, {})}
 
 
@@ -46,7 +62,7 @@ def score(samples):
     if not node:
         raise RuntimeError(t("node"))
     proc = subprocess.run([node, str(ROOT / "windows/score.mjs")], input=json.dumps(samples),
-                          text=True, capture_output=True, timeout=20, cwd=ROOT,
+                          encoding="utf-8", capture_output=True, timeout=20, cwd=ROOT,
                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if proc.returncode:
         raise RuntimeError(t("bank"))
@@ -170,11 +186,11 @@ class Session:
         self.rules = {}
 
     def settings(self, p):
-        for name, label in (("model", "模型"), ("effort", "推理设置")):
+        for name in ("model", "effort"):
             new, old = p.get(name), getattr(self, name)
             if isinstance(new, str) and re.fullmatch(r"[\w./:+-]{1,96}", new):
                 if old and new != old:
-                    self.notice = f"{label}变化  {old} → {new}"
+                    self.notice = "changed"
                     self.batch = Batch()
                 setattr(self, name, new)
 
@@ -198,9 +214,9 @@ class Session:
         answer = answer.strip()
         self.answered = bool(answer)
         if not answer:
-            self.notice = "最终回复为空，请复核。"
+            self.notice = "empty"
         if self.last and len(answer) >= 80 and self.last[0] != self.prompt_hash and self.last[1] == hash(answer):
-            self.notice = "不同问题的长回复完全相同。"
+            self.notice = "repeat"
         self.last = self.prompt_hash, hash(answer)
         if answer and self.rules and not self.expected:
             self.checked = True
@@ -237,7 +253,7 @@ class Session:
             if not self.compacted:
                 self.compactions += 1
             self.compacted = True
-            self.notice = "上下文已压缩，请核对早期要求。"
+            self.notice = "compact"
         elif kind == "event_msg":
             if event == "task_started":
                 self.begin(turn)
@@ -251,7 +267,7 @@ class Session:
                 self.limit = info.get("model_context_window") or self.limit
                 self.usage = (info.get("last_token_usage") or {}).get("input_tokens") or self.usage
             elif event == "model_rerouted":
-                self.notice = "日志记录了模型重路由。"
+                self.notice = "changed"
                 self.settings({"model":p.get("to_model")})
             elif event == "item_completed":
                 it = p.get("item") or {}
@@ -263,9 +279,9 @@ class Session:
                     self.repeats = self.repeats + 1 if self.last_failed == key else 1
                     self.last_failed = key if failed else None
                     if failed and self.repeats >= 3:
-                        self.notice = "同一命令连续失败至少 3 次。"
+                        self.notice = "command"
             elif event in ("turn_aborted", "error"):
-                self.notice = "会话已中断或请求失败。"
+                self.notice = "error"
             elif event == "task_complete":
                 self.finish(p.get("last_agent_message"), row.get("timestamp"))
 
@@ -278,17 +294,17 @@ class Session:
             if sum(self.checks) >= 2:
                 return "#cc3544", t("risk"), t("repeatFail")
             return "#be8600", t("caution"), t("format" if "JSON" in self.problem else "miss")
-        if "相同" in self.notice or "为空" in self.notice:
-            return "#be8600", t("caution"), t("empty" if "为空" in self.notice else "repeat")
-        if not self.turn or "中断" in self.notice:
+        if self.notice in ("repeat", "empty"):
+            return "#be8600", t("caution"), t(self.notice)
+        if not self.turn or self.notice == "error":
             return "#676b76", t("idle"), t("error" if self.turn else "noSession")
         if not self.answered and not self.history:
             return "#676b76", t("idle" if self.done else "observe"), self.model
         reason = t("normal")
-        if self.checked:
+        if self.notice:
+            reason = t(self.notice)
+        elif self.checked:
             reason = t("passed")
-        elif self.notice:
-            reason = t("compact" if "压缩" in self.notice else "command" if "连续失败" in self.notice else "changed")
         elif self.load >= 80:
             reason = t("long",self.load)
         return "#087951", t("clear"), reason

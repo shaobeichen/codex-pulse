@@ -2,6 +2,9 @@ $ErrorActionPreference = "Stop"
 Set-Location "$PSScriptRoot/.."
 $version = ([xml](Get-Content mac/Info.plist -Raw)).SelectSingleNode("//key[.='CFBundleShortVersionString']/following-sibling::string[1]").InnerText
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
+New-Item -ItemType Directory -Force -Path build | Out-Null
+python -c "from PIL import Image; Image.open('plugins/codex-pulse/assets/pulse.png').save('build/pulse.ico', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128)])"
+if ($LASTEXITCODE) { throw 'Installer icon conversion failed' }
 $argsForBuild = @(
     '--noconfirm','--onedir','--windowed','--clean','--name','Codex Pulse',
     '--icon','plugins/codex-pulse/assets/pulse.png','--paths','plugins/codex-pulse',

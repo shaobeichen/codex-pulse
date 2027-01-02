@@ -46,3 +46,18 @@ class InstallerTest(unittest.TestCase):
                                 text=True, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("FAILED", result.stdout)
+
+    def test_windows_language_and_launch(self):
+        setup = (ROOT / "windows/installer.iss").read_text("utf8")
+        self.assertIn(r"compiler:Languages\ChineseSimplified.isl", setup)
+        self.assertIn(r"compiler:Languages\Japanese.isl", setup)
+        self.assertIn("LanguageDetectionMethod=uilanguage", setup)
+        self.assertIn("UsePreviousLanguage=no", setup)
+        self.assertIn("ShowLanguageDialog=yes", setup)
+        script = (SKILL / "scripts/install-windows.ps1").read_bytes()
+        self.assertTrue(script.startswith(b"\xef\xbb\xbf"))
+        content = script.decode("utf-8-sig")
+        for language in ("Select a language", "简体中文", "日本語"):
+            self.assertIn(language, content)
+        self.assertIn("$process.WaitForExit()", content)
+        self.assertNotRegex(content, r"Start-Process .* -Wait")
