@@ -305,7 +305,7 @@ class Pulse:
         self.root.after(2000,self.refresh)
 
 
-if __name__ == "__main__":
+def main():
     if sys.platform != "win32":
         raise SystemExit("Windows desktop required")
     init_win32()
@@ -355,3 +355,17 @@ if __name__ == "__main__":
             window.destroy()
         window.after(900,verify_closed)
     window.mainloop()
+
+
+if __name__ == "__main__":
+    if "--smoke" in sys.argv and getattr(sys, "frozen", False):
+        # Windowed PyInstaller otherwise waits for someone to close its error dialog in CI.
+        try:
+            main()
+        except Exception:
+            import traceback
+            with (Path(os.environ["TEMP"]) / "pulse-smoke-error.log").open("w", encoding="utf8") as log:
+                traceback.print_exc(file=log)
+            raise SystemExit(1)
+    else:
+        main()
